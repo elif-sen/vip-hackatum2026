@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIP · Virtual Interview Patient</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><b>VIP</b><span>Virtual Interview Patient</span></div>
+  <nav class="nav"><a href="/" aria-current="page">Interview</a><a href="/creator.html">Patient Constructor</a><a href="/lab.html">Supervisor lab</a></nav>
+  <div class="controls">
+    <label>Patient <select id="caseSel"></select></label>
+    <label>Language <select id="langSel"></select></label>
+    <label>Voice <select id="voiceSel"><option value="">case default</option></select></label>
+    <label title="How the patient is kept honest. Voice mode supports prompt-only and Director.">Supervisor <select id="stratSel"></select></label>
+    <div class="seg" role="radiogroup" aria-label="Mode">
+      <button type="button" data-mode="voice" aria-pressed="true">Voice</button>
+      <button type="button" data-mode="cascade" aria-pressed="false" title="Speech-to-text → text engine (any supervisor) → emotional TTS">Voice+</button>
+      <button type="button" data-mode="text" aria-pressed="false">Text</button>
+    </div>
+    <button type="button" id="startBtn" class="primary">Start interview</button>
+    <button type="button" id="hangBtn" class="danger" hidden>Hang up</button>
+    <button type="button" id="muteBtn" hidden>Mute mic (M)</button>
+    <label class="toggle"><input type="checkbox" id="xray" checked> X-ray</label>
+  </div>
+</header>
+
+<div id="banner" class="banner" hidden></div>
+
+<main class="layout">
+  <section class="col patient">
+    <div class="card patient-card">
+      <div id="avatar" class="avatar" data-emotion="neutral"></div>
+      <div>
+        <h2 id="pName">Pick a patient</h2>
+        <p id="pMeta" class="muted">Then press Start interview. Use a headset in loud rooms.</p>
+        <p id="status" class="status">idle</p>
+        <p class="emotion-line"><span class="muted">Mood</span> <b id="emotion">neutral</b> <span id="stratTag" class="tag"></span></p>
+      </div>
+      <div class="hud" title="Felt silence: from end of your speech to the patient's first sound">
+        <span>Latency</span><b id="latLast">—</b>
+        <small id="latStats">p50 — · p95 — · n 0</small>
+        <small id="costLine" title="Estimated from token usage and list prices">$0.000</small>
+      </div>
+    </div>
+
+    <div class="card transcript-card">
+      <div id="transcript" class="transcript" aria-live="polite"></div>
+      <form id="typeForm" class="typeform">
+        <input id="typeInput" autocomplete="off" placeholder="Type a question (works in voice mode too)" disabled>
+        <button type="submit" id="sendBtn" disabled>Send</button>
+      </form>
+    </div>
+  </section>
+
+  <aside class="col xray-only">
+    <div class="card">
+      <div class="chart-head">
+        <h3>Case chart</h3>
+        <span id="coverage" class="muted">0 / 0 facts</span>
+      </div>
+      <div class="trust"><span>Trust</span><span id="trustCells" class="cells"></span><b id="trustNum">2 / 5</b></div>
+      <div id="chart"></div>
+      <div id="quality" class="quality"></div>
+    </div>
+    <div class="card">
+      <h3>Director log</h3>
+      <div id="dirlog" class="dirlog"></div>
+    </div>
+  </aside>
+</main>
+
+<section id="reportWrap" class="report" hidden>
+  <div class="report-head">
+    <h2>Feedback</h2>
+    <button type="button" id="feedbackBtn" class="primary">Generate feedback</button>
+  </div>
+  <div id="report"></div>
+</section>
+
+<audio id="remoteAudio" autoplay></audio>
+<script src="avatar.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

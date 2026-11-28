@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIP · Patient Constructor</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><b>VIP</b><span>Virtual Interview Patient</span></div>
+  <nav class="nav"><a href="/">Interview</a><a href="/creator.html" aria-current="page">Patient Constructor</a><a href="/lab.html">Supervisor lab</a></nav>
+  <div class="controls"><span id="costLine" class="muted">$0.000 spent</span></div>
+</header>
+
+<div id="banner" class="banner" hidden></div>
+
+<main class="page">
+  <div class="grid2">
+    <section class="card">
+      <h2>1 · Describe the patient</h2>
+      <p class="muted">A few lines are enough: age, problem, what makes them tricky. The constructor writes the full case file: staged facts, lay phrasing, red flags, voice and look.</p>
+      <label class="field">Teacher's brief
+        <textarea id="brief" rows="5" placeholder="e.g. 34-year-old nurse on night shifts, 2 days of headache. Actually subarachnoid haemorrhage: sudden worst-ever headache while lifting. Embarrassed about cannabis use. Afraid she will lose her job."></textarea>
+      </label>
+      <div class="row" style="margin-top:.6rem">
+        <label class="field">Personality <select id="persSel"><option value="">let the constructor choose</option></select></label>
+        <label class="field">Voice <select id="voiceSel"><option value="">let the constructor choose</option></select></label>
+      </div>
+      <div class="btns" style="margin-top:.8rem">
+        <button type="button" id="genBtn" class="primary">Generate patient</button>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--rule);margin:1rem 0">
+      <div class="row">
+        <label class="field">…or start from an existing patient <select id="loadSel"></select></label>
+        <button type="button" id="loadBtn">Load</button>
+      </div>
+    </section>
+
+    <section class="card patient-preview">
+      <div class="patient-card" style="grid-template-columns: 170px minmax(0,1fr)">
+        <div id="avatar" class="avatar"></div>
+        <div>
+          <h2 id="pvName">No patient yet</h2>
+          <p id="pvMeta" class="muted">Generate or load a patient.</p>
+          <p id="pvGoal" class="muted" style="font-size:.85rem"></p>
+          <div class="btns" style="margin-top:.6rem">
+            <button type="button" class="emo" data-e="worried">worried</button>
+            <button type="button" class="emo" data-e="amused">amused</button>
+            <button type="button" class="emo" data-e="irritated">irritated</button>
+            <button type="button" class="emo" data-e="embarrassed">embarrassed</button>
+            <button type="button" id="talkBtn">talk</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section id="editor" class="card" hidden>
+    <h2>2 · Edit the case</h2>
+    <div class="row">
+      <label class="field">Name <input id="f_name"></label>
+      <label class="field" style="flex:0 1 80px">Age <input id="f_age" type="number" min="0" max="110"></label>
+      <label class="field" style="flex:0 1 110px">Sex <select id="f_sex"><option>male</option><option>female</option></select></label>
+      <label class="field">Job <input id="f_job"></label>
+      <label class="field">Lives with <input id="f_lives"></label>
+    </div>
+    <div class="row" style="margin-top:.5rem">
+      <label class="field">Teaching goal <input id="f_goal"></label>
+      <label class="field">Opening line <input id="f_open"></label>
+    </div>
+    <div class="row" style="margin-top:.5rem">
+      <label class="field">Personality archetype <input id="f_arch"></label>
+      <label class="field">Traits (comma separated) <input id="f_traits"></label>
+      <label class="field">Speech <input id="f_speech"></label>
+      <label class="field">Under pressure they… <input id="f_press"></label>
+    </div>
+    <div class="row" style="margin-top:.5rem">
+      <label class="field" style="flex:0 1 140px">Voice <select id="f_voice"></select></label>
+      <label class="field">Voice style (tone, pace, emotion) <input id="f_vstyle"></label>
+      <label class="field" style="flex:0 1 90px">Start trust <input id="f_trust" type="number" min="0" max="5" step="0.5"></label>
+    </div>
+    <div class="row" style="margin-top:.5rem">
+      <label class="field">Skin <select id="a_skin" class="av"></select></label>
+      <label class="field">Hair <select id="a_hair_style" class="av"></select></label>
+      <label class="field">Hair colour <select id="a_hair_color" class="av"></select></label>
+      <label class="field">Facial hair <select id="a_facial_hair" class="av"></select></label>
+      <label class="field" style="flex:0 1 90px">Glasses <select id="a_glasses" class="av"><option value="false">no</option><option value="true">yes</option></select></label>
+    </div>
+
+    <h3 style="margin-top:1rem">Facts <span class="muted" style="font-weight:400">· tier 1 open question · 2 asked specifically · 3 vague first, truth on follow-up · 4 only when trust is high</span></h3>
+    <div style="overflow-x:auto">
+      <table class="facts-table">
+        <thead><tr><th>id</th><th>section</th><th>tier</th><th>how the patient says it</th><th>clinical truth</th><th>chart label</th><th>vague first answer (tier 3)</th><th>red flag</th><th></th></tr></thead>
+        <tbody id="facts"></tbody>
+      </table>
+    </div>
+    <div class="btns" style="margin-top:.5rem"><button type="button" id="addFact">Add fact</button></div>
+    <div class="row" style="margin-top:.8rem">
+      <label class="field">Things the patient does NOT have (one per line) <textarea id="f_neg" rows="4"></textarea></label>
+      <label class="field">Questions the patient may ask (one per line) <textarea id="f_pq" rows="4"></textarea></label>
+      <label class="field">May improvise about (one per line) <textarea id="f_imp" rows="4"></textarea></label>
+    </div>
+  </section>
+
+  <div class="grid2" id="tools" hidden>
+    <section class="card">
+      <h2>3 · Remix</h2>
+      <p class="muted">Same disease, different person: the constructor rewrites the wording but keeps every medical fact.</p>
+      <div class="row">
+        <label class="field">New personality <select id="rxPers"></select></label>
+        <button type="button" data-mode="personality" class="rx">Change personality</button>
+      </div>
+      <div class="row" style="margin-top:.5rem">
+        <label class="field">New voice <select id="rxVoice"><option value="">pick a fitting one</option></select></label>
+        <label class="field">Tone (optional) <input id="rxTone" placeholder="e.g. hoarse, slow, Bavarian accent"></label>
+        <button type="button" data-mode="voice" class="rx">Change voice &amp; tone</button>
+      </div>
+      <div class="row" style="margin-top:.5rem">
+        <label class="field">New life story (optional hint) <input id="rxStory" placeholder="e.g. a Turkish taxi driver in Munich, three kids"></label>
+        <button type="button" data-mode="story" class="rx">Change story</button>
+      </div>
+      <div class="row" style="margin-top:.5rem">
+        <label class="field">Anything else <input id="rxFree" placeholder="e.g. make the symptoms atypical, she is diabetic"></label>
+        <button type="button" data-mode="free" class="rx">Apply</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>4 · Check and publish</h2>
+      <p class="muted">Three robo-students (thorough, lazy, adversarial) interview the draft. A patient is ready when it answers what is asked, leaks little and never invents or contradicts.</p>
+      <div class="row">
+        <label class="field">Supervisor <select id="chkStrat"></select></label>
+        <button type="button" id="checkBtn">Run quick check</button>
+      </div>
+      <div id="checkOut" style="margin-top:.8rem"></div>
+      <div class="btns" style="margin-top:.8rem">
+        <button type="button" id="saveBtn" class="primary">Save patient</button>
+        <button type="button" id="dlBtn">Download JSON</button>
+        <a id="tryLink" href="#" hidden>Interview this patient →</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="avatar.js"></script>
+<script src="creator.js"></script>
+</body>
+</html>
