@@ -352,3 +352,13 @@ table.lab .flag { font-weight: 700; width: 1rem; }
 .scanline { position: absolute; left: 0; right: 0; height: 3px; background: rgba(120, 230, 220, .7); box-shadow: 0 0 12px rgba(120, 230, 220, .8); top: 0; animation: scanline 1.8s linear; }
 .scan.done .scanline { display: none; }
 @keyframes scanline { from { top: 0; } to { top: 100%; } }
+
+/* OSCE timer and hints */
+.chip.timer { font-weight: 700; color: var(--ink); }
+.chip.timer.soon { background: #fff3d6; color: #8a5a00; }
+.chip.timer.last, .chip.timer.over { background: var(--danger-soft); color: var(--danger); }
+.msg.hint { align-self: center; max-width: 90%; background: #fff8e6; border: 1px dashed #e0b84d; color: #6b4e00; }
+.msg.hint .who { color: #8a5a00; }
+@media (prefers-color-scheme: dark) { .msg.hint { background: #2b2410; color: #f3d98c; border-color: #6b5520; } .chip.timer.soon { background: #3a2e10; color: #f3d98c; } }
+.station { margin: .2rem 0; }
+.setup #voiceSel { max-width: 170px; } .setup #langSel { max-width: 130px; } .setup #rotSel { max-width: 160px; } .setup #caseSel { max-width: 190px; }

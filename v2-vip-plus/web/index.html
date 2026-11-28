@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pico · Virtual Interview Patient</title>
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body class="app">
 <header class="bar">
@@ -30,6 +30,8 @@
       <button type="button" data-level="advanced" aria-pressed="false" title="History taking + physical examination">Advanced</button>
     </div>
   </div>
+  <label class="field" title="Like an OSCE station: a countdown, a warning one minute before the end. The interview does not stop by itself.">Timer
+    <select id="timerSel"><option value="0">Off</option><option value="5">5 min</option><option value="8">8 min</option><option value="12">12 min</option></select></label>
   <div class="actions">
     <button type="button" id="startBtn" class="primary big">Start interview</button>
     <button type="button" id="hangBtn" class="danger big" hidden>Hang up</button>
@@ -48,6 +50,7 @@
       <div class="chips">
         <span class="chip mood">Mood <b id="emotion">neutral</b></span>
         <span id="stratTag" class="chip"></span>
+        <span id="timer" class="chip timer" hidden></span>
       </div>
       <div class="rapport" title="How much the patient trusts you. Kind, open questions and empathy build it; private worries are shared at 4.">
         <span>Rapport</span><span id="trustCells" class="cells"></span>
@@ -76,6 +79,7 @@
       </div>
       <form id="typeForm" class="typeform">
         <input id="typeInput" autocomplete="off" placeholder="Type a question (works in voice mode too)" disabled>
+        <button type="button" id="hintBtn" title="Stuck? A nudge about what you have not covered yet. Hints are counted in the feedback." disabled>Hint</button>
         <button type="submit" id="sendBtn" class="primary" disabled>Send</button>
       </form>
     </div>
@@ -129,8 +133,8 @@
 </section>
 
 <audio id="remoteAudio" autoplay playsinline></audio>
-<script src="avatar.js?v=19"></script>
-<script src="exam.js?v=19"></script>
-<script src="app.js?v=19"></script>
+<script src="avatar.js?v=20"></script>
+<script src="exam.js?v=20"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>
