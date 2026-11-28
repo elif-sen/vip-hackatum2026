@@ -307,10 +307,7 @@ async function startVoice(s) {
   const audio = $("#remoteAudio");
   pc.ontrack = (e) => { audio.srcObject = e.streams[0]; attachMouth(e.streams[0]); };
 
-  st.mic = await navigator.mediaDevices.getUserMedia({
-    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-  });
-  pc.addTrack(st.mic.getTracks()[0]);
+  pc.addTrack(st.mic.getTracks()[0]);  // the mic was opened in start(), right on the click
 
   const dc = pc.createDataChannel("oai-events");
   st.dc = dc;
@@ -543,6 +540,21 @@ async function start() {
   $("#latLast").textContent = "—"; $("#latStats").textContent = "p50 — · p95 — · n 0";
   $("#startBtn").disabled = true;
   setStatus("connecting…");
+  if (st.mode === "voice") {
+    // Ask for the microphone first, directly on the click: phones (iOS Safari especially) refuse it after
+    // an await, and a refused mic should not cost a voice session.
+    $("#remoteAudio").play().catch(() => {});  // unlock audio playback while we still have the user gesture
+    try {
+      st.mic = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      });
+    } catch (e) {
+      $("#startBtn").disabled = false;
+      setStatus("idle");
+      micHelp(e);
+      return;
+    }
+  }
   try {
     const s = await api("/api/session", {
       random: $("#caseSel").value === RANDOM,
@@ -575,6 +587,21 @@ async function start() {
   } finally {
     $("#startBtn").disabled = false;
   }
+}
+
+function micHelp(e) {
+  const inApp = /Instagram|FBAN|FBAV|WhatsApp|Line\/|Discord|LinkedIn|Twitter/i.test(navigator.userAgent);
+  const why = !window.isSecureContext ? "This page is not on https, so the browser blocks the microphone."
+    : inApp ? "This link opened inside an app, which blocks the microphone. Open it in Safari or Chrome instead."
+    : e?.name === "NotFoundError" ? "No microphone was found."
+    : "The microphone was blocked. Allow it for this site (tap the lock / aA icon next to the address → Microphone → Allow) and press Start again.";
+  const b = $("#banner");
+  b.hidden = false; b.className = "banner error";
+  b.innerHTML = `${esc(why)} <button type="button" id="toText">Use Text mode instead</button>`;
+  $("#toText").addEventListener("click", () => {
+    document.querySelector('.seg button[data-mode="text"]').click();
+    banner("Text mode: press Start and type your questions.");
+  });
 }
 
 function stopMedia() {

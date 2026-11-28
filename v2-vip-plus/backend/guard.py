@@ -6,7 +6,6 @@ Turn it on with PUBLIC_DEMO=1 in .env. Then:
 - realtime voice sessions are limited (MAX_VOICE_SESSIONS, default 25), each one reserving an estimated
   VOICE_RESERVE_USD (default 0.35, about 10 minutes on gpt-realtime-mini),
 - every IP gets at most RATE_PER_MIN (default 40) API calls per minute,
-- saving patients in the Patient Constructor is switched off, so the patient list cannot be changed.
 """
 
 import json

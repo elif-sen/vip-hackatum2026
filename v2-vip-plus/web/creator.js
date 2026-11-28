@@ -227,10 +227,6 @@ async function init() {
   try {
     const [o, h] = await Promise.all([api("/api/options"), api("/api/health"), loadList()]);
     st.opts = o;
-    if (o.public_demo) {  // the shared patient list can't be changed from the public demo
-      $("#saveBtn").disabled = true;
-      $("#saveBtn").title = "Saving is switched off in the public demo. Use Download JSON.";
-    }
     if (!h.has_key) banner("No OpenAI key on the server: generating, remixing and checking need OPENAI_API_KEY in .env. Editing and saving work without it.");
     $("#persSel").innerHTML += o.personalities.map((p) => opt(p, p.replace("_", " "))).join("");
     $("#rxPers").innerHTML = o.personalities.map((p) => opt(p, p.replace("_", " "))).join("");

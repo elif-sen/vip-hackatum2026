@@ -414,8 +414,6 @@ async def creator_validate(body: CaseIn):
 
 @app.post("/api/creator/save")
 async def creator_save(body: CaseIn):
-    if guard.PUBLIC:
-        raise HTTPException(403, "Saving patients is switched off in the public demo. Use Download JSON instead.")
     case = creator.validate_case(body.case)
     try:
         case_id = save_case(case, body.overwrite)
