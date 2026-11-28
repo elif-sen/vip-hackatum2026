@@ -1,0 +1,17 @@
+# Render blueprint: the public demo of Pico (free web service, Docker).
+# OPENAI_API_KEY is entered in the Render dashboard; it is never in the repo.
+services:
+  - type: web
+    name: pico
+    runtime: docker
+    plan: free
+    dockerfilePath: ./v2-vip-plus/Dockerfile
+    dockerContext: ./v2-vip-plus
+    healthCheckPath: /api/health
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: PUBLIC_DEMO
+        value: "1"
+      - key: SPEND_CAP_USD
+        value: "10"
