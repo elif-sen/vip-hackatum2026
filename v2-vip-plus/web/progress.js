@@ -26,11 +26,12 @@ function render() {
   }
   const avg = (arr) => (arr.length ? (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1) : "—");
   const dxRight = all.filter((s) => s.diagnosis === "correct").length;
+  const dxTried = all.filter((s) => s.diagnosis && s.diagnosis !== "skipped").length;
   const specs = [...new Set(all.map((s) => s.specialty))];
   $("#stats").innerHTML = [
     ["Sessions", all.length], ["Average score", avg(all.map((s) => s.overall))],
     ["Last 3 average", avg(all.slice(-3).map((s) => s.overall))],
-    ["Diagnosis right", `${dxRight}/${all.length}`], ["Rotations", specs.length ? specs.join(", ") : "—"],
+    ["Diagnosis right", dxTried ? `${dxRight}/${dxTried}` : "—"], ["Rotations", specs.length ? specs.join(", ") : "—"],
   ].map(([k, v]) => `<div class="stat"><span>${k}</span><b>${esc(v)}</b></div>`).join("");
   $("#trend").innerHTML = trend(all.map((s) => s.overall));
 

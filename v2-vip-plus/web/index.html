@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pico · Virtual Interview Patient</title>
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body class="app">
 <header class="bar">
@@ -53,7 +53,7 @@
         <span>Rapport</span><span id="trustCells" class="cells"></span>
       </div>
       <p id="status" class="status">idle</p>
-      <div class="hud" title="Felt silence: from the end of your speech to the patient's first sound">
+      <div class="hud xray-only" title="Felt silence: from the end of your speech to the patient's first sound">
         <span>Latency <b id="latLast">—</b></span>
         <small id="latStats">p50 — · p95 — · n 0</small>
         <small id="costLine" title="Estimated from token usage and list prices">$0.000</small>
@@ -114,21 +114,23 @@
     <h2>Feedback</h2>
   </div>
   <div class="dx-entry">
-    <label class="field">Your working diagnosis (and differentials)
+    <p class="muted small" style="margin:0">The goal is a complete history. Guessing the diagnosis is optional.</p>
+    <label class="switch dx-switch"><input type="checkbox" id="dxOn"><span></span> I also want to guess the diagnosis</label>
+    <label class="field" id="dxField" hidden>Your working diagnosis (and differentials)
       <textarea id="dxInput" rows="2" placeholder="e.g. Most likely unstable angina; differentials: reflux, musculoskeletal pain"></textarea>
     </label>
     <div class="dx-actions">
       <label class="toggle" title="Stored only in this browser. Lets you see recurring mistakes and progress over time on 'My progress'.">
         <input type="checkbox" id="saveProgress"> Save to my progress</label>
-      <button type="button" id="feedbackBtn" class="primary">Check diagnosis &amp; get feedback</button>
+      <button type="button" id="feedbackBtn" class="primary">Get feedback</button>
     </div>
   </div>
   <div id="report"></div>
 </section>
 
 <audio id="remoteAudio" autoplay playsinline></audio>
-<script src="avatar.js?v=15"></script>
-<script src="exam.js?v=15"></script>
-<script src="app.js?v=15"></script>
+<script src="avatar.js?v=17"></script>
+<script src="exam.js?v=17"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>

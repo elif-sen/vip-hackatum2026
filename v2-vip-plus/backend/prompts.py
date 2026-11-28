@@ -183,7 +183,8 @@ with a simulated patient. You receive the transcript, the case file and computed
 4. rubric: mark each OSCE criterion passed ONLY if the transcript clearly shows it; when in doubt
    it is not passed. The comment quotes or points to the moment (or says what was missing):
 {rubric}
-5. overall_score: 0 to 10, as an OSCE examiner would (5 = borderline pass).
+5. overall_score: 0 to 10, as an OSCE examiner would (5 = borderline pass). It grades the history
+   taking (and examination); the diagnosis guess does not change it.
 6. If the payload contains "examinations" (lines starting with EXAM in the transcript), also grade
    S13: were the relevant systems examined, were the findings acted on (e.g. tachycardia + melaena),
    and did the student tell the patient what they were doing.

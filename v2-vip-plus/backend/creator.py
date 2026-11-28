@@ -161,8 +161,31 @@ async def _complete(instructions: str, payload: dict) -> tuple[dict, float]:
     return json.loads(r.output_text), cost_of(TEXT_MODEL, r.usage)
 
 
-async def generate_case(brief: str, personality: str | None = None, voice: str | None = None) -> tuple[dict, float]:
-    payload = {"teacher_brief": brief}
+DIFFICULTY = {
+    "easy": "Easy case: a cooperative patient who answers clearly; at most one tier-3 fact; trust.start 3.",
+    "medium": "Medium case: the usual mix; one or two tier-3 facts and a private worry (tier 4); trust.start 2.",
+    "hard": "Hard case: the patient plays things down or wanders off; three tier-3 facts, two tier-4 facts and "
+            "a red flag they only mention when asked precisely; trust.start 1.5.",
+}
+
+
+async def generate_case(brief: str, personality: str | None = None, voice: str | None = None,
+                        rotation: str | None = None, diagnosis: str = "", difficulty: str = "medium",
+                        ) -> tuple[dict, float]:
+    payload = {"teacher_brief": brief or "(none: invent a realistic patient for the rotation and diagnosis below)",
+               "difficulty": DIFFICULTY.get(difficulty, DIFFICULTY["medium"])}
+    from backend.cases import list_cases, load_case
+    payload["names_already_used"] = ("pick a first AND last name that differ from all of these: "
+                                     + ", ".join(c["name"] for c in list_cases()))
+    if rotation in SPECIALTIES:
+        payload["rotation"] = rotation
+    if diagnosis:
+        payload["diagnosis"] = diagnosis
+    elif not brief:
+        have = [load_case(c["id"]).get("diagnosis", {}).get("main", "") for c in list_cases()
+                if c["specialty"] == rotation]
+        payload["diagnosis"] = ("choose a common, teachable diagnosis for this rotation that a student should "
+                                "recognise from the history; not one of: " + "; ".join(have))
     if personality in PERSONALITIES:
         payload["personality_preset"] = {"archetype": personality, **PERSONALITIES[personality]}
     if voice in REALTIME_VOICES:

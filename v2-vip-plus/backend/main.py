@@ -337,7 +337,7 @@ class FeedbackIn(BaseModel):
     session_id: str
     latencies: list[float] = []
     voice_cost: float = 0.0  # USD, computed in the browser from realtime usage events
-    diagnosis: str = ""      # the student's working diagnosis and differentials
+    diagnosis: str | None = None  # the student's working diagnosis; None = the student chose not to guess
 
 
 @app.post("/api/feedback")
@@ -386,17 +386,21 @@ async def progress_coach(body: CoachIn):
 
 # ---------------------------------------------------------------- Patient Constructor
 class GenerateIn(BaseModel):
-    brief: str
+    brief: str = ""
     personality: str | None = None
     voice: str | None = None
+    rotation: str | None = None     # quick mode: rotation + diagnosis are enough
+    diagnosis: str | None = None
+    difficulty: Literal["easy", "medium", "hard"] = "medium"
 
 
 @app.post("/api/creator/generate")
 async def creator_generate(body: GenerateIn):
-    if len(body.brief.strip()) < 10:
-        raise HTTPException(422, "Describe the patient in at least a sentence.")
+    if len(body.brief.strip()) < 10 and not (body.rotation or (body.diagnosis or "").strip()):
+        raise HTTPException(422, "Pick a rotation or a diagnosis, or describe the patient in a sentence.")
     guard.check_budget()
-    case, cost = await creator.generate_case(body.brief, body.personality, body.voice)
+    case, cost = await creator.generate_case(body.brief, body.personality, body.voice, body.rotation,
+                                             (body.diagnosis or "").strip(), body.difficulty)
     guard.add_cost(cost)
     return {"case": case, "cost_usd": round(cost, 4)}
 

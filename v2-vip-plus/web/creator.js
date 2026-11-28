@@ -152,9 +152,11 @@ async function currentCase() {
 
 // ------------------------------------------------------------------ actions
 async function generate() {
-  const brief = $("#brief").value.trim();
-  if (brief.length < 10) return banner("Describe the patient in at least a sentence.", "error");
-  const r = await api("/api/creator/generate", { brief, personality: $("#persSel").value || null, voice: $("#voiceSel").value || null });
+  const brief = $("#brief").value.trim(), rotation = $("#qRot").value || null, diagnosis = $("#qDx").value.trim();
+  if (brief.length < 10 && !rotation && !diagnosis)
+    return banner("Pick a rotation or type a diagnosis (or describe the patient in a sentence).", "error");
+  const r = await api("/api/creator/generate", { brief, rotation, diagnosis, difficulty: $("#qDiff").value,
+                                                 personality: $("#persSel").value || null, voice: $("#voiceSel").value || null });
   renderForm(r.case);
   $("#editor").scrollIntoView({ behavior: "smooth" });
 }
@@ -228,6 +230,7 @@ async function init() {
     const [o, h] = await Promise.all([api("/api/options"), api("/api/health"), loadList()]);
     st.opts = o;
     if (!h.has_key) banner("No OpenAI key on the server: generating, remixing and checking need OPENAI_API_KEY in .env. Editing and saving work without it.");
+    $("#qRot").innerHTML += o.specialties.map((v) => opt(v, v)).join("");
     $("#persSel").innerHTML += o.personalities.map((p) => opt(p, p.replace("_", " "))).join("");
     $("#rxPers").innerHTML = o.personalities.map((p) => opt(p, p.replace("_", " "))).join("");
     $("#voiceSel").innerHTML += o.voices.map((v) => opt(v, o.voice_labels[v] || v)).join("");
@@ -235,6 +238,12 @@ async function init() {
   } catch (e) { banner(e.message, "error"); }
 
   $("#genBtn").addEventListener("click", (e) => busy(e.target, "Writing the case…", generate));
+  $("#surpriseBtn").addEventListener("click", (e) => {
+    const rots = st.opts.specialties;
+    $("#qRot").value = rots[Math.floor(Math.random() * rots.length)];
+    $("#qDx").value = ""; $("#brief").value = "";
+    busy(e.target, "Writing the case…", generate);
+  });
   $("#loadBtn").addEventListener("click", (e) => busy(e.target, "Loading…", async () => renderForm(await api(`/api/cases/${encodeURIComponent($("#loadSel").value)}`))));
   document.querySelectorAll(".rx").forEach((b) => b.addEventListener("click", () => busy(b, "Remixing…", () => remix(b.dataset.mode))));
   $("#checkBtn").addEventListener("click", (e) => busy(e.target, "Checking…", check));

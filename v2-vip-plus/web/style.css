@@ -249,7 +249,8 @@ details.transcript-box pre { white-space: pre-wrap; font-family: var(--mono); fo
 .lesion { width: 100%; max-width: 220px; border-radius: 10px; }
 
 /* ---- diagnosis + progress */
-.dx-entry { display: flex; flex-wrap: wrap; gap: .8rem; align-items: flex-end; margin-bottom: 1rem; }
+.dx-entry { display: flex; flex-direction: column; gap: .7rem; align-items: stretch; margin-bottom: 1rem; }
+.dx-actions { justify-content: flex-end; }
 .dx-entry .field { flex: 1 1 420px; }
 .dx-actions { display: flex; gap: .8rem; align-items: center; }
 .top-grid { margin-bottom: 1rem; }
@@ -297,3 +298,31 @@ details.transcript-box pre { white-space: pre-wrap; font-family: var(--mono); fo
   .transcript { min-height: 300px; height: 55vh; }
   .msg { max-width: 92%; }
 }
+
+/* ---- feedback report */
+.fb-top { display: grid; grid-template-columns: minmax(220px, .8fr) 1.4fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+@media (max-width: 900px) { .fb-top { grid-template-columns: 1fr; } }
+.fb-score .band { font-weight: 700; margin: .1rem 0 .6rem; }
+.fb-score.pass { border-color: var(--accent); } .fb-score.pass .band { color: var(--accent); }
+.fb-score.partly { border-color: var(--amber); } .fb-score.partly .band { color: var(--amber); }
+.fb-score.fail { border-color: var(--danger); } .fb-score.fail .band { color: var(--danger); }
+.fb-next { background: var(--accent-soft); }
+.fb-next ol { margin: .2rem 0 0; padding-left: 1.2rem; display: grid; gap: .5rem; }
+.fb-next li { line-height: 1.4; }
+.dx-box { margin-bottom: 1rem; }
+.count { float: right; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.warn { color: var(--danger); }
+ul.crit { list-style: none; padding: 0; margin: .3rem 0; display: grid; gap: .45rem; }
+ul.crit li { display: grid; grid-template-columns: 1.3rem 1fr; gap: .3rem; align-items: start; }
+ul.crit li div { display: flex; flex-direction: column; gap: .1rem; }
+ul.crit .mark { font-weight: 700; }
+ul.crit li.pass .mark { color: var(--accent); } ul.crit li.fail .mark { color: var(--danger); }
+details.fold { margin-top: .5rem; }
+details.fold > summary { cursor: pointer; color: var(--muted); font-size: .85rem; padding: .2rem 0; }
+details.sources { margin-top: 1rem; }
+.stats-mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin-bottom: .6rem; }
+.stats-mini div { display: flex; flex-direction: column; align-items: center; background: var(--sunken); border-radius: 10px; padding: .45rem .2rem; }
+.stats-mini b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.stats-mini span { font-size: .7rem; color: var(--muted); }
+table.hist tr.nc td:last-child { color: var(--muted); font-style: italic; }
+.fb-score.fail .score b { color: var(--danger); } .fb-score.partly .score b { color: var(--amber); }

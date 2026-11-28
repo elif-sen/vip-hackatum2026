@@ -1,0 +1,51 @@
+# Where Pico's feedback comes from
+
+Pico grades a history-taking interview the way an OSCE station does. There are two parts:
+
+1. **Case-specific checklist.** A short list of what an examiner expects you to ask *this* patient. Examples: "asked whether the pain comes on with exertion" or "quantified smoking". It is stored in each case file (`checklist`) and shown as *History checklist*.
+2. **Communication criteria.** The same 12 criteria for every patient (S01–S12), plus S13 for the examination in the advanced level. They are shown as *Communication*.
+
+The overall score (0–10, 5 = borderline pass) grades the history taking. Guessing the diagnosis is optional and does not change the score.
+
+## Sources for the format and the criteria
+
+| What | Source |
+|---|---|
+| OSCE: stations with a structured checklist per case | Harden RM, Gleeson FA. Assessment of clinical competence using an objective structured clinical examination (OSCE). *Med Educ* 1979;13(1):41–54. |
+| How OSCEs are built and quality-assured today | Khan KZ, Ramachandran S, Gaunt K, Pushkar P. The Objective Structured Clinical Examination (OSCE): AMEE Guide No. 81. Part I: an historical and theoretical perspective. *Med Teach* 2013;35(9):e1437–46. Part II: organisation & administration, e1447–63. |
+| Structure of the consultation (initiating, gathering information, relationship, explaining, closing) | Kurtz SM, Silverman JD. The Calgary-Cambridge Referenced Observation Guides: an aid to defining the curriculum and organizing the teaching in communication training programmes. *Med Educ* 1996;30(2):83–89. |
+| Essential communication tasks | Makoul G. Essential elements of communication in medical encounters: the Kalamazoo consensus statement. *Acad Med* 2001;76(4):390–393. |
+| Ideas, concerns and expectations (ICE) | Pendleton D, Schofield T, Tate P, Havelock P. *The Consultation: An Approach to Learning and Teaching.* Oxford University Press, 1984. |
+| Communication rated globally in German OSCEs (Charité) | Scheffer S, et al. Assessing students' communication skills: validation of a global rating. *Adv Health Sci Educ* 2008;13:583–592. (Berlin Global Rating) |
+| Limits of binary checklists | Hodges B, Regehr G, McNaughton N, Tiberius R, Hanson M. OSCE checklists do not capture increasing levels of expertise. *Acad Med* 1999;74(10):1129–1134. |
+| German learning objectives for history taking | NKLM 2.0, the national competence-based catalogue of learning objectives in medicine (2021), nklm.de. Also DEGAM S1 guideline *Anamnestisches Erstgespräch in der hausärztlichen Praxis* (AWMF 053-065, 2025). |
+| Do virtual patients help? | Kononowicz AA, et al. Virtual patient simulations in health professions education: systematic review and meta-analysis by the Digital Health Education Collaboration. *J Med Internet Res* 2019;21(7):e14676. 51 trials: a larger effect on skills than traditional teaching, and at least as good for knowledge. |
+
+## Which criterion comes from where
+
+| Pico | Criterion | Calgary-Cambridge | Kalamazoo |
+|---|---|---|---|
+| S01 | Introduced themselves and checked the patient's name | Initiating the session | Build the relationship / open the discussion |
+| S02 | Open question, let the patient talk | Initiating the session | Open the discussion |
+| S03 | Presenting complaint in detail (site, onset, character, radiation, associated symptoms, timing, modifiers, severity; the "SOCRATES" scheme) | Gathering information | Gather information |
+| S04 | Red flags of the presenting complaint | Gathering information | Gather information |
+| S05 | Past history, medication, adherence, allergies | Gathering information | Gather information |
+| S06 | Smoking and alcohol with amounts, family history | Gathering information | Gather information |
+| S07 | Work, home, effect on daily life | Patient's perspective | Understand the patient's perspective |
+| S08 | Ideas, concerns, expectations (Pendleton) | Patient's perspective | Understand the patient's perspective |
+| S09 | Responded to emotional cues with empathy | Building the relationship | Build the relationship |
+| S10 | Plain language | Explanation and planning | Share information |
+| S11 | Summarised, next steps, invited questions | Closing the session | Reach agreement / provide closure |
+| S12 | Uncovered the hidden worry | Patient's perspective | Understand the patient's perspective |
+| S13 | Examination fits the history (advanced level) | – | – (OSCE examination station) |
+
+## Where the case content comes from (honest version)
+
+- The first 10 patients were written during the hackathon with an AI coding assistant, based on typical textbook presentations. The 31 newer ones were generated with the Patient Constructor from short briefs we wrote: diagnosis, twist, personality, background.
+- The **medical content** of every case (facts, red flags, diagnosis and differentials, exam findings, case checklist) was written with an AI model. **No physician has reviewed it yet.** It should be checked before anyone uses it for teaching. The plan is a "reviewed by" flag per case.
+- The staging of facts follows how simulated-patient scripts are usually written. Some facts come out on an open question, some only on a specific question, some as a vague first answer, and private worries only with trust.
+
+## Known limits and next steps
+
+- Hodges et al. (1999) and Scheffer et al. (2008) show that experienced interviewers can score lower on binary checklists. A **global rating** (like the 4-item Berlin Global Rating) captures communication better. Adding one next to the checklist is the obvious next step.
+- An AI model grades the criteria and quotes the moment in the transcript for each one, so students can check the grade. It has not been calibrated against human examiners yet.

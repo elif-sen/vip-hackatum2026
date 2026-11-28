@@ -640,7 +640,7 @@ async function generateFeedback() {
     // wait for any audits still in flight
     await st.queue;
     const r = await api("/api/feedback", { session_id: st.session.session_id, latencies: st.latencies,
-                                           voice_cost: st.cost.voice, diagnosis: $("#dxInput").value });
+                                           voice_cost: st.cost.voice, diagnosis: $("#dxOn").checked ? $("#dxInput").value : null });
     setTextCost(r.cost_usd.text);
     renderReport(r);
     if ($("#saveProgress").checked) saveProgress(r);
@@ -658,7 +658,7 @@ function saveProgress(r) {
     advanced: r.case.advanced, overall: r.overall_score, scores: r.scores,
     failed: r.rubric.filter((x) => !x.passed).map((x) => `${x.id} ${x.criterion}`),
     missed_checklist: r.case_checklist.filter((x) => !x.done).map((x) => x.item),
-    red_flags_missed: r.coverage.red_flags_missed, diagnosis: r.diagnosis.verdict,
+    red_flags_missed: r.coverage.red_flags_missed, diagnosis: r.diagnosis ? r.diagnosis.verdict : "skipped",
     next_time: r.next_time.slice(0, 2),
   };
   try {
@@ -679,58 +679,84 @@ function sparkline(values) {
 }
 
 function renderReport(r) {
-  const c = r.coverage, m = r.communication, q = r.patient_quality, l = r.latency_ms;
-  const li = (arr) => arr.length ? `<ul>${arr.map((x) => `<li>${x}</li>`).join("")}</ul>` : '<p class="muted">None</p>';
-  const hist = Object.entries(r.history).map(([k, v]) =>
-    `<tr><td>${esc(k.replaceAll("_", " "))}</td><td>${esc(v)}</td></tr>`).join("");
-  const d = r.diagnosis, sc = r.scores || {};
-  const verdictClass = { correct: "pass", partly: "partly", incorrect: "fail", "not given": "fail" }[d.verdict];
-  $("#report").innerHTML = `
-  <div class="rgrid top-grid">
-    <div class="rbox dx-box ${verdictClass}"><h3>Diagnosis</h3>
+  const c = r.coverage, m = r.communication, q = r.patient_quality, l = r.latency_ms, sc = r.scores || {};
+  const li = (arr) => arr.length ? `<ul>${arr.map((x) => `<li>${x}</li>`).join("")}</ul>` : '<p class="muted small">None</p>';
+  const bar = (label, v) => `<div class="bar-row"><span>${label}</span><div class="bar-track"><div class="bar-fill" style="width:${v ?? 0}%"></div></div><span class="num">${v ?? "—"}%</span></div>`;
+  const band = r.overall_score >= 7 ? ["Good", "pass"] : r.overall_score >= 5 ? ["Borderline pass", "partly"] : ["Not there yet", "fail"];
+  // a criteria list: missed items first and open, passed items folded away
+  const crit = (rows, ok, label, text, extra = "") => {
+    const miss = rows.filter((x) => !ok(x)), hit = rows.filter(ok);
+    const row = (x) => `<li class="${ok(x) ? "pass" : "fail"}"><span class="mark">${ok(x) ? "✓" : "✗"}</span>
+      <div><b>${esc(label(x))}</b><span class="muted small">${esc(text(x))}</span></div></li>`;
+    return `${extra}<ul class="crit">${miss.map(row).join("")}</ul>
+      ${hit.length ? `<details class="fold"><summary>${hit.length} done well</summary><ul class="crit">${hit.map(row).join("")}</ul></details>` : ""}`;
+  };
+  const d = r.diagnosis;
+  const dx = d ? (() => {
+    const cls = { correct: "pass", partly: "partly", incorrect: "fail", "not given": "fail" }[d.verdict];
+    return `<div class="rbox dx-box ${cls}"><h3>Your diagnosis</h3>
       <p class="verdict">${esc(d.verdict === "partly" ? "partly right" : d.verdict)}</p>
       <p><span class="muted">You:</span> ${esc(d.student || "—")}<br><span class="muted">Case:</span> <b>${esc(d.expected?.main || "")}</b>
       ${d.expected?.differentials?.length ? `<br><span class="muted">Differentials:</span> ${esc(d.expected.differentials.join(", "))}` : ""}</p>
-      <p class="small">${esc(d.comment)}</p></div>
-    <div class="rbox"><h3>OSCE score</h3>
+      <p class="small">${esc(d.comment)}</p></div>`;
+  })() : "";
+  const hist = Object.entries(r.history).map(([k, v]) =>
+    `<tr class="${v === "not covered" ? "nc" : ""}"><td>${esc(k.replaceAll("_", " "))}</td><td>${esc(v)}</td></tr>`).join("");
+  const nCase = r.case_checklist.length, nCaseOk = r.case_checklist.filter((x) => x.done).length;
+  const nCom = r.rubric.length, nComOk = r.rubric.filter((x) => x.passed).length;
+
+  $("#report").innerHTML = `
+  <div class="fb-top">
+    <div class="rbox fb-score ${band[1]}">
       <div class="score"><b>${r.overall_score}</b><span>/ 10</span></div>
-      <div class="bars" style="margin-top:.6rem">
-        <div class="bar-row"><span>Communication</span><div class="bar-track"><div class="bar-fill" style="width:${sc.communication ?? 0}%"></div></div><span class="num">${sc.communication ?? "—"}%</span></div>
-        <div class="bar-row"><span>Case content</span><div class="bar-track"><div class="bar-fill" style="width:${sc.content ?? 0}%"></div></div><span class="num">${sc.content ?? "—"}%</span></div>
+      <p class="band">${band[0]}</p>
+      ${bar("History content", sc.content)}${bar("Communication", sc.communication)}
+      <p class="muted small">${c.found} of ${c.total} facts uncovered${c.red_flags_missed.length ? ` · <b class="warn">${c.red_flags_missed.length} red flag${c.red_flags_missed.length > 1 ? "s" : ""} missed</b>` : " · all red flags found"}</p>
+    </div>
+    <div class="rbox fb-next"><h3>Work on next time</h3>
+      <ol>${r.next_time.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>
+    <div class="rbox fb-good"><h3>What went well</h3>${li(r.strengths.map(esc))}</div>
+  </div>
+  ${dx}
+  <div class="rgrid fb-lists">
+    ${nCase ? `<div class="rbox"><h3>History checklist for ${esc(r.case.name)} <span class="count">${nCaseOk}/${nCase}</span></h3>
+      <p class="muted small">What an examiner expects you to ask this patient.</p>
+      ${crit(r.case_checklist, (x) => x.done, (x) => x.item, (x) => x.comment)}</div>` : ""}
+    <div class="rbox"><h3>Communication <span class="count">${nComOk}/${nCom}</span></h3>
+      <p class="muted small">The same criteria for every patient.</p>
+      ${crit(r.rubric, (x) => x.passed, (x) => x.criterion, (x) => x.comment)}</div>
+  </div>
+  <div class="rgrid" style="margin-top:1rem">
+    <div class="rbox"><h3>What the patient told you</h3>
+      <b class="small">Red flags missed</b>${li(c.red_flags_missed.map(esc))}
+      <b class="small">Vague answers you accepted</b>${li(c.surface_accepted.map((s) => `“${esc(s.said)}” <span class="muted">(really: ${esc(s.truth)})</span>`))}
+      <details class="fold"><summary>Your history, as charted from the conversation</summary><table class="hist">${hist}</table></details>
+    </div>
+    <div class="rbox"><h3>How you talked</h3>
+      <div class="stats-mini">
+        <div><b>${m.open_questions}:${m.closed_questions}</b><span>open : closed</span></div>
+        <div><b>${m.empathy}</b><span>empathy</span></div>
+        <div><b>${m.summaries}</b><span>summaries</span></div>
+        <div><b>${Math.round(m.student_talk_share * 100)}%</b><span>you talked</span></div>
       </div>
-      <p class="muted small">Communication: the same 12 criteria for every patient. Case content: this patient's own checklist.</p></div>
-  </div>
-  ${r.case_checklist.length ? `<div class="rbox" style="margin:1rem 0"><h3>Case checklist <span class="muted small">· specific to ${esc(r.case.name)}</span></h3>
-    <table class="hist rubric">${r.case_checklist.map((x) => `<tr class="${x.done ? "pass" : "fail"}"><td>${x.done ? "✓" : "✗"}</td>
-      <td><b>${esc(x.item)}</b><br><span class="muted">${esc(x.comment)}</span></td></tr>`).join("")}</table></div>` : ""}
-  <div class="rgrid">
-    <div class="rbox"><h3>Coverage</h3>
-      <div class="big">${c.found} / ${c.total}</div><p class="muted">facts uncovered</p>
-      <b>Red flags missed</b>${li(c.red_flags_missed.map(esc))}
-      <b>Vague answers you accepted</b>${li(c.surface_accepted.map((s) => `“${esc(s.said)}” (truth: ${esc(s.truth)})`))}
-    </div>
-    <div class="rbox"><h3>Communication</h3>
-      <p>Open : closed questions <b>${m.open_questions} : ${m.closed_questions}</b><br>
-      Empathy statements <b>${m.empathy}</b> · Summaries <b>${m.summaries}</b><br>
-      Interruptions <b>${m.interruptions}</b> · Your talk share <b>${Math.round(m.student_talk_share * 100)}%</b><br>
-      Jargon used <b>${m.jargon_terms.length ? esc(m.jargon_terms.join(", ")) : "none"}</b></p>
-      <b>Trust over the interview</b> (dashed line = trust 4, where hidden worries unlock)${sparkline(m.trust_history)}
-    </div>
-    <div class="rbox"><h3>Next time</h3>${li(r.next_time.map(esc))}<h3>What went well</h3>${li(r.strengths.map(esc))}</div>
-    <div class="rbox"><h3>Patient quality (for the team)</h3>
-      <p>Leaks <b>${q.leaks.length}</b> · Inventions <b>${q.inventions.length}</b> · Contradictions <b>${q.contradictions.length}</b><br>
-      Patient jargon <b>${q.patient_jargon.length}</b> · Out of character <b>${q.out_of_character}</b><br>
-      Latency p50 <b>${l.p50 ?? "—"} ms</b> · p95 <b>${l.p95 ?? "—"} ms</b> · n ${l.n}<br>
-      Session cost ≈ <b>$${r.cost_usd.total.toFixed(3)}</b> (voice $${r.cost_usd.voice.toFixed(3)}, text $${r.cost_usd.text.toFixed(3)})</p>
-      ${q.inventions.length ? `<b>Inventions</b>${li(q.inventions.map(esc))}` : ""}
-      ${q.contradictions.length ? `<b>Contradictions</b>${li(q.contradictions.map(esc))}` : ""}
+      <p class="small">Jargon: <b>${m.jargon_terms.length ? esc(m.jargon_terms.join(", ")) : "none"}</b> · Interruptions: <b>${m.interruptions}</b></p>
+      <b class="small">Rapport over the interview</b> <span class="muted small">(dashed line: private worries unlock)</span>${sparkline(m.trust_history)}
     </div>
   </div>
-  <div class="rbox" style="margin-top:1rem"><div class="rubric-head"><h3>Communication rubric <span class="muted small">· same for every patient</span></h3></div>
-    <table class="hist rubric">${r.rubric.map((x) => `<tr class="${x.passed ? "pass" : "fail"}">
-      <td>${x.passed ? "✓" : "✗"} ${esc(x.id)}</td><td><b>${esc(x.criterion)}</b><br><span class="muted">${esc(x.comment)}</span></td></tr>`).join("")}</table>
-</div>
-  <div class="rbox" style="margin-top:1rem"><h3>Auto-generated history</h3><table class="hist">${hist}</table></div>`;
+  <div class="rbox xray-only" style="margin-top:1rem"><h3>Patient quality <span class="tag">team</span></h3>
+    <p>Leaks <b>${q.leaks.length}</b> · Inventions <b>${q.inventions.length}</b> · Contradictions <b>${q.contradictions.length}</b> ·
+    Patient jargon <b>${q.patient_jargon.length}</b> · Out of character <b>${q.out_of_character}</b><br>
+    Latency p50 <b>${l.p50 ?? "—"} ms</b> · p95 <b>${l.p95 ?? "—"} ms</b> · n ${l.n} ·
+    Session cost ≈ <b>$${r.cost_usd.total.toFixed(3)}</b> (voice $${r.cost_usd.voice.toFixed(3)}, text $${r.cost_usd.text.toFixed(3)})</p>
+    ${q.inventions.length ? `<b>Inventions</b>${li(q.inventions.map(esc))}` : ""}
+    ${q.contradictions.length ? `<b>Contradictions</b>${li(q.contradictions.map(esc))}` : ""}
+  </div>
+  <details class="fold sources"><summary>Where do these criteria come from?</summary>
+    <p class="small">Like an OSCE station: a <b>case-specific checklist</b> (what to ask this patient) plus <b>communication criteria</b>
+    that are the same for every patient. The communication criteria follow the Calgary-Cambridge guide (Kurtz &amp; Silverman 1996)
+    and the Kalamazoo consensus statement (Makoul 2001); ideas, concerns and expectations follow Pendleton; the OSCE format follows
+    Harden &amp; Gleeson (1979) and AMEE Guide 81 (Khan et al. 2013). Case checklists, diagnoses and findings were written with an AI
+    model and still need review by a physician. Full list: <code>docs/assessment-references.md</code>.</p></details>`;
 }
 
 // ------------------------------------------------------------------ init
@@ -783,6 +809,11 @@ async function init() {
   $("#hangBtn").addEventListener("click", hangUp);
   $("#muteBtn").addEventListener("click", toggleMute);
   $("#feedbackBtn").addEventListener("click", generateFeedback);
+  $("#dxOn").addEventListener("change", (e) => {
+    $("#dxField").hidden = !e.target.checked;
+    if (!$("#feedbackBtn").textContent.startsWith("Regenerate"))
+      $("#feedbackBtn").textContent = e.target.checked ? "Check diagnosis & get feedback" : "Get feedback";
+  });
   $("#typeForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const text = $("#typeInput").value.trim();

@@ -115,7 +115,10 @@ def compute_metrics(case: dict, ledger: Ledger, transcript: list[dict], latencie
 
 
 async def build_feedback(case: dict, ledger: Ledger, transcript: list[dict], latencies: list[float],
-                         language: str = "en", exams: list[dict] | None = None, student_diagnosis: str = "") -> dict:
+                         language: str = "en", exams: list[dict] | None = None, student_diagnosis: str | None = None) -> dict:
+    """student_diagnosis None: the student chose not to guess, so the diagnosis is not graded at all."""
+    guessed = student_diagnosis is not None
+    student_diagnosis = student_diagnosis or ""
     rubric = rubric_for(bool(exams))
     metrics = compute_metrics(case, ledger, transcript, latencies)
     payload = {
@@ -148,9 +151,12 @@ async def build_feedback(case: dict, ledger: Ledger, transcript: list[dict], lat
     out["case_checklist"] = [{"item": item, "done": bool(done.get(i, {}).get("done")),
                               "comment": done.get(i, {}).get("comment", "not assessed")}
                              for i, item in enumerate(case.get("checklist", []))]
-    if not student_diagnosis.strip():
-        out["diagnosis"]["verdict"] = "not given"
-    out["diagnosis"].update(student=student_diagnosis.strip(), expected=case.get("diagnosis"))
+    if not guessed:
+        out["diagnosis"] = None
+    else:
+        if not student_diagnosis.strip():
+            out["diagnosis"]["verdict"] = "not given"
+        out["diagnosis"].update(student=student_diagnosis.strip(), expected=case.get("diagnosis"))
     out["scores"] = {  # the two OSCE parts, as percentages
         "communication": round(100 * sum(r["passed"] for r in rows) / max(1, len(rows))),
         "content": round(100 * sum(r["done"] for r in out["case_checklist"]) / max(1, len(out["case_checklist"])))

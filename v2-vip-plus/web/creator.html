@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pico · Patient Constructor</title>
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 <header class="bar">
@@ -19,9 +19,14 @@
   <div class="grid2">
     <section class="card">
       <h2>1 · Describe the patient</h2>
-      <p class="muted">A few lines are enough: age, problem, what makes them tricky. The constructor writes the full case file: staged facts, lay phrasing, red flags, voice and look.</p>
-      <label class="field">Teacher's brief
-        <textarea id="brief" rows="5" placeholder="e.g. 34-year-old nurse on night shifts, 2 days of headache. Actually subarachnoid haemorrhage: sudden worst-ever headache while lifting. Embarrassed about cannabis use. Afraid she will lose her job."></textarea>
+      <p class="muted">A rotation and a diagnosis are enough. The constructor writes the full case file: staged facts, lay phrasing, red flags, exam findings, checklist, voice and look. Add a brief if you want a specific person or twist.</p>
+      <div class="row">
+        <label class="field">Rotation <select id="qRot"><option value="">any</option></select></label>
+        <label class="field">Diagnosis <input id="qDx" placeholder="e.g. appendicitis (empty = constructor picks)"></label>
+        <label class="field">Difficulty <select id="qDiff"><option value="easy">easy · open, cooperative</option><option value="medium" selected>medium</option><option value="hard">hard · hides things</option></select></label>
+      </div>
+      <label class="field" style="margin-top:.6rem">Teacher's brief (optional)
+        <textarea id="brief" rows="4" placeholder="e.g. 34-year-old nurse on night shifts, 2 days of headache. Actually subarachnoid haemorrhage: sudden worst-ever headache while lifting. Embarrassed about cannabis use. Afraid she will lose her job."></textarea>
       </label>
       <div class="row" style="margin-top:.6rem">
         <label class="field">Personality <select id="persSel"><option value="">let the constructor choose</option></select></label>
@@ -29,6 +34,7 @@
       </div>
       <div class="btns" style="margin-top:.8rem">
         <button type="button" id="genBtn" class="primary">Generate patient</button>
+        <button type="button" id="surpriseBtn" title="A random rotation, the constructor picks a diagnosis we don't have yet">🎲 Surprise me</button>
       </div>
       <hr style="border:0;border-top:1px solid var(--rule);margin:1rem 0">
       <div class="row">
@@ -184,7 +190,7 @@
   </div>
 </main>
 
-<script src="avatar.js?v=15"></script>
-<script src="creator.js?v=15"></script>
+<script src="avatar.js?v=17"></script>
+<script src="creator.js?v=17"></script>
 </body>
 </html>
