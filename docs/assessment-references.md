@@ -49,3 +49,16 @@ The overall score (0–10, 5 = borderline pass) grades the history taking. Guess
 
 - Hodges et al. (1999) and Scheffer et al. (2008) show that experienced interviewers can score lower on binary checklists. A **global rating** (like the 4-item Berlin Global Rating) captures communication better. Adding one next to the checklist is the obvious next step.
 - An AI model grades the criteria and quotes the moment in the transcript for each one, so students can check the grade. It has not been calibrated against human examiners yet.
+
+## Presenting the patient (branch feature/case-presentation)
+
+After the interview the student can present the patient as on a ward round (typed or dictated). It is graded only
+against what the patient actually said (plus name and age from the screen), so nobody is marked down for a fact
+they never found, only for leaving out or misreporting what they did find. A wrong fact costs more than a missing
+one. Pico then writes a model presentation from the same interview, naming the gaps.
+
+Items P1–P7: opening line (name, age, complaint, duration); key features of the complaint; past history,
+medication, allergies, family history; risk factors and social context; relevant negatives and red flags; own
+assessment and next step; structure and length. This follows the usual structure of the oral case presentation
+(e.g. Green EH et al., Developing and testing a structured case presentation, *Acad Med* 2009) and the German
+"Patientenvorstellung" on the ward round.

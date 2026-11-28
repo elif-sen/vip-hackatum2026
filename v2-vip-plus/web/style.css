@@ -352,3 +352,13 @@ table.lab .flag { font-weight: 700; width: 1rem; }
 .scanline { position: absolute; left: 0; right: 0; height: 3px; background: rgba(120, 230, 220, .7); box-shadow: 0 0 12px rgba(120, 230, 220, .8); top: 0; animation: scanline 1.8s linear; }
 .scan.done .scanline { display: none; }
 @keyframes scanline { from { top: 0; } to { top: 100%; } }
+
+/* case presentation */
+.present-box { margin-top: 1rem; display: flex; flex-direction: column; gap: .6rem; }
+.present-box textarea { width: 100%; }
+.present-grid { display: grid; grid-template-columns: minmax(200px, .8fr) 1.6fr; gap: 1rem; margin-top: .6rem; }
+@media (max-width: 800px) { .present-grid { grid-template-columns: 1fr; } }
+.present-grid .score { margin: 0; }
+.present-grid .score b { font-size: 2rem; }
+.model-pres { line-height: 1.55; }
+#dictateBtn.recording { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
