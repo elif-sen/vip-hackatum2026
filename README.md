@@ -35,14 +35,14 @@ Voice pipelines: **Voice** (OpenAI realtime, ~1 s, `none`/`director` only) and *
 
 3 patients (Herbert, Ingrid, Mehmet) × 4 robo-students (thorough, lazy, jargon, adversarial) × 4 strategies = 48 interviews, gpt-4.1-mini, 12 turns max. Full transcripts: [`results/supervisor-comparison-2026-11-28.json`](results/supervisor-comparison-2026-11-28.json) (open it in v2's `/lab.html` by copying it into `v2-vip-plus/results/`).
 
-| Strategy | Recall ↑ | Leak rate ↓ | Invented medical facts ↓ | Contradictions | Private facts shared too early | Reply ready (ms) ↓ | $ / interview |
+| Strategy | Recall ↑ | Leak rate ↓ | Invented medical facts ↓ | Contradictions | Private (tier-4) facts shared | Reply ready (ms) ↓ | $ / interview |
 |---|---|---|---|---|---|---|---|
 | none | 0.90 | 0.13 | 6 | 0 | 12 | 1589 | 0.016 |
 | director | 0.89 | 0.10 | 7 | 0 | 4 | **1499** | 0.015 |
 | gate | **0.92** | **0.02** | **0** | 0 | **1** | 3854 | 0.016 |
 | router | 0.88 | **0.02** | 3 | 0 | 3 | 2756 | 0.018 |
 
-Reading it: **gate** is the most honest patient (almost no leaks, no inventions) but needs ~4 s; **director** is the fastest and the right choice for live realtime voice; **router** gets leaks as low as the gate at ~2.8 s; **none** (a plain prompt, like v3) shares private facts whenever asked, regardless of trust. Recall ignores private facts that were correctly kept back while trust was low. One seed per cell, so treat small differences as noise.
+Reading it: **gate** is the most honest patient (almost no leaks, no inventions) but needs ~4 s; **director** is the fastest and the right choice for live realtime voice; **router** gets leaks as low as the gate at ~2.8 s; **none** (a plain prompt, like v3) shares private facts whenever asked, regardless of trust; the other three only share them once trust reaches 4. Recall ignores private facts that were correctly kept back while trust was low. One seed per cell, so treat small differences as noise.
 
 ## Run v2
 
