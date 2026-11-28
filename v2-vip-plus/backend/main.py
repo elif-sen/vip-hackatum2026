@@ -21,7 +21,7 @@ from pydantic import BaseModel
 from backend import creator, guard, progress, voices
 from backend.exam import EXAM_NAMES, exam_of, reaction_note
 from backend.cases import list_cases, load_case, save_case
-from backend.config import (LANGUAGES, OPENAI_API_KEY, REALTIME_MODEL, REALTIME_VOICES, RESULTS_DIR, TEXT_MODEL,
+from backend.config import (ROOT, LANGUAGES, OPENAI_API_KEY, REALTIME_MODEL, REALTIME_VOICES, RESULTS_DIR, TEXT_MODEL,
                             TRANSCRIBE_MODEL, WEB_DIR)
 from backend.director import audit_turn
 from backend.eval.robo_students import STYLES
@@ -59,6 +59,7 @@ class Session:
     exams: list[dict] = field(default_factory=list)
     transcript: list[dict] = field(default_factory=list)  # [{"role": "student"|"patient"|"note", "text": str}]
     text_cost: float = 0.0  # USD spent on text-model calls in voice mode (Director, feedback)
+    audits: list[dict] = field(default_factory=list)  # the Director's audit of each turn (for the local log)
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
 
     @property
@@ -71,6 +72,14 @@ class Session:
 
 
 SESSIONS: dict[str, Session] = {}
+LOG_DIR = ROOT / "data" / "transcripts"  # local only (data/ is gitignored): lets the team review conversations
+
+
+def _save_log(sid: str, s: "Session") -> None:
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    (LOG_DIR / f"{sid}.json").write_text(json.dumps(
+        {"case": s.case["id"], "mode": s.mode, "language": s.language, "advanced": s.advanced,
+         "trust": s.ledger.trust, "transcript": s.transcript, "audits": s.audits}, ensure_ascii=False, indent=1))
 guard._live = lambda: sum(s.cost for s in SESSIONS.values())
 
 
@@ -162,6 +171,7 @@ async def new_session(body: SessionIn):
                 voice_style=case["voice"]["style"], advanced=body.advanced)
     s.transcript.append({"role": "patient", "text": opening})
     SESSIONS[sid] = s
+    _save_log(sid, s)
     return {
         "session_id": sid,
         "mode": body.mode,
@@ -231,6 +241,8 @@ async def turn(body: TurnIn):
         note = render_state_note(s.case, s.ledger, delta, audit)
         if note:
             s.transcript.append({"role": "note", "text": note})
+        s.audits.append(audit)
+        _save_log(body.session_id, s)
         return {"audit": audit, "delta": delta, "ledger": s.ledger.view(s.case),
                 "note": note, "text_cost": round(s.cost, 5)}
 
@@ -250,6 +262,7 @@ async def chat(body: ChatIn):
         r = await s.engine.respond(body.text)
         s.transcript += [{"role": "student", "text": body.text}, {"role": "patient", "text": r["reply"]}]
         s.engine.settle_soon()
+        _save_log(body.session_id, s)
         return r
 
 
@@ -267,6 +280,9 @@ async def settle(body: SettleIn):
         raise HTTPException(409, "Nothing to settle yet.")
     if r["note"] and (not s.transcript or s.transcript[-1]["text"] != r["note"]):
         s.transcript.append({"role": "note", "text": r["note"]})
+    if not s.audits or s.audits[-1] is not r["audit"]:
+        s.audits.append(r["audit"])
+        _save_log(body.session_id, s)
     return {**r, "ledger": s.ledger.view(s.case), "text_cost": round(s.cost, 5)}
 
 

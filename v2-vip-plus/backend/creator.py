@@ -112,6 +112,9 @@ Rules for the case file:
   tier 2: said only when the student asks about that topic.
   tier 3: the patient first gives a vague "surface" answer, the truth only on follow-up. Use it for
           things patients minimise (smoking, alcohol, medication adherence, drugs). Needs "surface".
+          The surface only plays down or dodges; it must not state a different fact (an ex-smoker does not
+          say "now and then", someone on no pills does not mention vitamins). A plain negative such as
+          "non-smoker" is tier 2, not tier 3.
   tier 4: private; only shared once the patient trusts the student (min_trust 4). Use for the hidden
           worry and emotionally loaded history. Needs min_trust.
   For other tiers set surface to "" and min_trust to 0.

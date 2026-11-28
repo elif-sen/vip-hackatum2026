@@ -23,7 +23,7 @@
   ],
   "id": "peter-fischer",
   "teaching_goal": "Recognize iron-deficiency anemia and suspect colorectal cancer in an elderly patient with unexplained fatigue, pallor, bowel habit changes, and weight loss.",
-  "opening_line": "Good day, I've been feeling tired and out of breath climbing stairs.",
+  "opening_line": "Good day. I've been a bit run down lately. Probably just age.",
   "unknown_policy": "If asked about symptoms not in the file, I will deny having them or say I haven't noticed anything unusual.",
   "patient": {
     "name": "Peter Fischer",
@@ -91,7 +91,7 @@
       "tier": 2,
       "truth": "Looser stools with intermittent dark blood mixed",
       "lay": "My bowel movements are looser and sometimes I see some dark blood mixed in",
-      "chart": "Change in bowel habit, melena"
+      "chart": "Change in bowel habit, dark blood mixed in stool"
     },
     {
       "id": "hpi_weight_loss",
@@ -116,7 +116,7 @@
       "truth": "No regular medications, no iron supplements",
       "lay": "I don't take pills, never needed to",
       "chart": "No meds",
-      "surface": "I just take vitamins occasionally, nothing regular"
+      "surface": "Nothing. Never needed pills."
     },
     {
       "id": "smoking",
@@ -125,7 +125,7 @@
       "truth": "Quit smoking 20 years ago, 10 pack-years history",
       "lay": "I used to smoke a bit when I was younger but stopped long ago",
       "chart": "Ex-smoker",
-      "surface": "I only smoked a couple of cigarettes now and then, not much"
+      "surface": "Not these days."
     },
     {
       "id": "alcohol",

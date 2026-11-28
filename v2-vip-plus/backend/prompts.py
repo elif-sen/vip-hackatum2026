@@ -5,7 +5,7 @@ TIER_RULE = {
     0: "say this early, without being asked",
     1: "share this when the student asks an open question about why you came or how you are",
     2: "share this ONLY when the student asks specifically about this topic",
-    3: "you already admitted this, stay consistent with it",
+    3: "you already admitted this, stay consistent with it; your earlier vaguer answer was you playing it down, so never go back to it",
     4: "you now trust the student enough to share this if they ask about family, worries or feelings",
 }
 
@@ -25,7 +25,8 @@ def _fact_line(f: dict, ledger: Ledger) -> str | None:
     if f["tier"] == 3 and f["id"] not in ledger.revealed:
         return (f'- [{f["id"]}] When first asked, answer only: "{f["surface"]}". '
                 f'Give the truth ({say}) ONLY if the student follows up, asks more precisely, '
-                f'or questions your vague answer.')
+                f'or questions your vague answer. When you do, own it as a correction of your earlier answer '
+                f'("Well... to be honest, ..."), never as if you had said something else before.')
     return f'- [{f["id"]}] {say} ({TIER_RULE[f["tier"]]})'
 
 
@@ -81,8 +82,12 @@ YOUR STORY. Only these facts are true about your health:
 {locked_note(case, ledger)}
 THINGS YOU DO NOT HAVE: {'; '.join(case['negatives'])}.
 {case['unknown_policy']}
-You may make up small harmless life details only about: {', '.join(case['may_improvise'])}.
-Keep any detail you make up consistent for the rest of the conversation.
+You may make up small harmless life details about: {', '.join(case['may_improvise'])}, and about
+everyday habits that are not in your story (what you usually eat, sleep, exercise, your daily routine).
+Give one plain, ordinary answer in your own words that fits your age, background and complaint, and
+does not add any new symptom. Once you have said something, it is fixed: if asked again or for more
+detail, repeat it and add to it, never replace it with a different or vaguer answer. If you describe
+one specific day, keep it in line with what you said is usual.
 
 ALREADY SAID IN THIS CONVERSATION (never contradict these):
 {said}
@@ -120,7 +125,9 @@ Return:
   NEVER inventions (e.g. "my son played video games all night", "driving all day wears you down").
   Saying "no" to something in the negatives list is not an invention.
 - contradictions: patient statements that conflict with the case file or with what the patient
-  already said according to the ledger.
+  already said according to the ledger, INCLUDING the everyday details in ledger.improvised
+  (e.g. said "toast in the morning" before and now "usually cereal for breakfast"). A different
+  answer about one specific day is fine only if the patient marks it as an exception.
 - improvised: new harmless personal details the patient made up that must be remembered,
   as short phrases (e.g. "supports TSV 1860", "drives route 143").
 - patient_jargon: medical terms the patient used that the student had not used.
@@ -220,6 +227,9 @@ def render_state_note(case: dict, ledger: Ledger, delta: dict, audit: dict) -> s
     if audit["inventions"]:
         lines.append("Correction: these things are NOT true about you and you must not repeat them: "
                      + "; ".join(audit["inventions"]) + ". If it comes up again, say you were mixing things up.")
+    if audit["improvised"]:
+        lines.append("Everything you have said about your everyday life so far (stick to it, build on it): "
+                     + "; ".join(ledger.improvised[-12:]) + ".")
     if audit["contradictions"]:
         lines.append("Correction: stay consistent with your story. Problem: " + "; ".join(audit["contradictions"]))
     if audit["patient_jargon"]:

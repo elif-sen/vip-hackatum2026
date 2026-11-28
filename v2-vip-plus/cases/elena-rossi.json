@@ -123,7 +123,7 @@
       "truth": "not taking any medications currently",
       "lay": "I am not taking any medicine for this yet.",
       "chart": "no current medications",
-      "surface": "I take some pills sometimes but not regularly."
+      "surface": "No, nothing really."
     },
     {
       "id": "smoking",
@@ -132,7 +132,7 @@
       "truth": "non-smoker",
       "lay": "I do not smoke.",
       "chart": "non-smoker",
-      "surface": "I only smoke occasionally socially."
+      "surface": "Smoking? No, not really."
     },
     {
       "id": "alcohol",

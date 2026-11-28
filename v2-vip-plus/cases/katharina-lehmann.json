@@ -123,7 +123,7 @@
       "truth": "No current medications",
       "lay": "I don't take any medicines regularly.",
       "chart": "no meds",
-      "surface": "I only sometimes take painkillers for headaches."
+      "surface": "Nothing worth mentioning."
     },
     {
       "id": "smoking",
@@ -132,7 +132,7 @@
       "truth": "Non-smoker",
       "lay": "I don't smoke at all.",
       "chart": "non-smoker",
-      "surface": "I used to smoke a little, but stopped."
+      "surface": "No, I don't smoke."
     },
     {
       "id": "alcohol",

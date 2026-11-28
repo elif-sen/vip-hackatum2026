@@ -132,7 +132,7 @@
       "truth": "no regular medications, no prophylaxis",
       "lay": "I’m not taking any medicines regularly",
       "chart": "no regular meds",
-      "surface": "Not taking much, just some vitamins"
+      "surface": "Nothing regular, no."
     },
     {
       "id": "smoking",
@@ -141,7 +141,7 @@
       "truth": "non-smoker",
       "lay": "I don’t smoke, just a little social wine sometimes",
       "chart": "non-smoker",
-      "surface": "I don’t smoke much, maybe just socially"
+      "surface": "No, I don't smoke."
     },
     {
       "id": "alcohol",
