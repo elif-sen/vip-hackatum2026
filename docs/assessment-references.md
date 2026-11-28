@@ -41,7 +41,7 @@ The overall score (0–10, 5 = borderline pass) grades the history taking. Guess
 
 ## Where the case content comes from (honest version)
 
-- The first 10 patients were written during the hackathon with an AI coding assistant, based on typical textbook presentations. The 31 newer ones were generated with the Patient Constructor from short briefs we wrote: diagnosis, twist, personality, background.
+- The first 10 patients were written during the hackathon with an AI coding assistant, based on typical textbook presentations. The 41 newer ones were generated with the Patient Constructor: 31 from short briefs we wrote (diagnosis, twist, personality, background), 10 from just a rotation, a personality and "medium" difficulty.
 - The **medical content** of every case (facts, red flags, diagnosis and differentials, exam findings, case checklist) was written with an AI model. **No physician has reviewed it yet.** It should be checked before anyone uses it for teaching. The plan is a "reviewed by" flag per case.
 - The staging of facts follows how simulated-patient scripts are usually written. Some facts come out on an open question, some only on a specific question, some as a vague first answer, and private worries only with trust.
 

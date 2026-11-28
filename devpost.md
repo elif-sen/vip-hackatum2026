@@ -29,7 +29,7 @@ The realtime model sends the text much faster than it speaks, so when you interr
 Latency versus control: checking every reply before it's said is safer but too slow for voice, so we check right after and correct on the next turn.
 
 ## Accomplishments that we're proud of
-41 patients across 21 departments, two per rotation, each with a different personality and background. The same disease can feel completely different depending on who the patient is. And a way to measure the patient's quality instead of just hoping.
+51 patients across 21 departments, two or three per rotation, each with a different personality and background. The same disease can feel completely different depending on who the patient is. And a way to measure the patient's quality instead of just hoping.
 
 ## What we learned
 Most of the work isn't the voice, it's keeping a story consistent over 15 minutes while the student steers. And small things like the patient's first sentence matter a lot: if it says too much, the exercise is over.

@@ -2,6 +2,13 @@
 
 Living plan for the hackaTUM 2026 Avelios challenge. Newest round at the top. Main app: [`v2-vip-plus/`](v2-vip-plus).
 
+## Round 7 – 28.11 night: public, hosting, 10 more patients
+- **10 more patients (51 now)**, medium difficulty, each with a different personality: GERD (Dr Google), heart failure (rambler), gallstone pancreatitis (irritable), migraine (catastrophiser), pneumonia (stoic), appendicitis (downplayer), anxiety (shy), diverticulitis (rambler), type 2 diabetes (Dr Google), sinusitis (irritable). Generated from rotation + difficulty only; renamed for distinct names and varied backgrounds (Ukrainian, Austrian, Spanish, Ghanaian, Japanese...). Quick check: recall 0.80–1.00, no inventions.
+- **Feedback** easier to read; **diagnosis guess optional**; latency/cost only in Team view; sources in `docs/assessment-references.md`.
+- **Exams** are silent unless they hurt; patients talk a bit faster (by age); no *sigh*-style actions.
+- **Patient consistency:** honest surface answers, owned corrections, remembered everyday details (diet etc.).
+- Repo public (v1 and the sponsor PDF removed from history); `Dockerfile` for hosting (Hugging Face Spaces).
+
 ## Round 6 – a full hospital, distinct names, better avatars, reset
 - **Rotations = the departments of a typical teaching hospital (21):** cardiology, pulmonology, gastroenterology, nephrology, endocrinology, rheumatology, hematology & oncology, infectious diseases, geriatrics, general medicine, neurology, psychiatry, dermatology, general surgery, orthopedics & trauma, urology, gynecology & obstetrics, pediatrics (teenagers), ENT, ophthalmology, emergency medicine.
 - **41 patients**, two per rotation (one in general medicine). 31 new ones generated with the Patient Constructor from hand-written briefs (diagnosis, twist, personality, origin). As before, **the medical content was written by a model and needs a doctor's review**.

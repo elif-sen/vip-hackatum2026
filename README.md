@@ -9,7 +9,7 @@ This repo keeps the different versions side by side so we can compare them and p
 
 | Folder | What it is | Voice | Status |
 |---|---|---|---|
-| [`v2-vip-plus/`](v2-vip-plus) | The app. It grew out of a first MVP by our former teammate Mykhailo Trushch (realtime voice patient, the Director, staged facts, trust, feedback, Patient CI; not included here), plus everything we added: 41 patients in 21 hospital rotations, Patient Constructor, avatar with emotions, examination (advanced level), diagnosis check, case checklists, My progress, accents, 6 languages, Quality lab | OpenAI realtime | **Main version.** Text mode, constructor and lab tested; live voice with a mic not yet |
+| [`v2-vip-plus/`](v2-vip-plus) | The app. It grew out of a first MVP by our former teammate Mykhailo Trushch (realtime voice patient, the Director, staged facts, trust, feedback, Patient CI; not included here), plus everything we added: 51 patients in 21 hospital rotations, Patient Constructor, avatar with emotions, examination (advanced level), diagnosis check, case checklists, My progress, accents, 6 languages, Quality lab | OpenAI realtime | **Main version.** Text mode, constructor and lab tested; live voice with a mic not yet |
 | [`v3-elevenlabs-agents/`](v3-elevenlabs-agents) | No-code alternative: two ElevenLabs agents (same case, two personalities) with 17 evaluation criteria and 14 data-collection fields, configs exported as JSON | ElevenLabs (expressive, multilingual) | Agents live in the ElevenLabs account; text-tested |
 | [`results/`](results) | Patient CI runs comparing the supervision strategies | – | See below |
 
