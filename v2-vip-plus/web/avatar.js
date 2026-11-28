@@ -87,7 +87,11 @@
     const iris = IRIS[hash(patient.name + "eye") % IRIS.length];
     const age = patient.age || 40, wrinkles = Math.max(0, Math.min(1, (age - 42) / 35));
     const brow = a.hair_style === "bald" || a.hair_color === "white" ? shade(hair, -0.45) : shade(hair, -0.1);
-    const lip = shade(skin, -0.32);
+    const female = patient.sex === "female";
+    const lip = female ? "#c45a6a" : shade(skin, -0.32);
+    const face = female  // softer, narrower jaw for women
+      ? "M100,32 C131,32 151,56 151,92 C151,122 138,146 117,157 Q100,163 83,157 C62,146 49,122 49,92 C49,56 69,32 100,32 Z"
+      : "M100,32 C132,32 153,56 153,92 C153,124 140,150 118,160 Q100,167 82,160 C60,150 47,124 47,92 C47,56 68,32 100,32 Z";
 
     el.innerHTML = `
 <svg class="avatar-svg" viewBox="0 0 200 220" role="img" aria-label="${patient.name || "Patient"}">
@@ -110,7 +114,7 @@
     ${hairBack(a.hair_style, id)}
     <ellipse cx="47" cy="100" rx="9" ry="13" fill="url(#${id}-skin)"/><path d="M45,94 Q50,100 45,106" stroke="${shade(skin, -0.25)}" stroke-width="1.5" fill="none"/>
     <ellipse cx="153" cy="100" rx="9" ry="13" fill="url(#${id}-skin)"/><path d="M155,94 Q150,100 155,106" stroke="${shade(skin, -0.25)}" stroke-width="1.5" fill="none"/>
-    <path fill="url(#${id}-skin)" d="M100,32 C132,32 153,56 153,92 C153,124 140,150 118,160 Q100,167 82,160 C60,150 47,124 47,92 C47,56 68,32 100,32 Z"/>
+    <path fill="url(#${id}-skin)" d="${face}"/>
     <path fill="#000" opacity=".06" d="M58,128 Q70,154 100,160 Q130,154 142,128 Q130,148 100,152 Q70,148 58,128 Z"/>
     <g opacity="${wrinkles}" stroke="#000" stroke-opacity=".16" stroke-width="1.1" fill="none" stroke-linecap="round">
       <path d="M78,60 Q100,56 122,60"/><path d="M82,67 Q100,64 118,67"/>
@@ -123,16 +127,18 @@
       <ellipse cx="79" cy="95" rx="10" ry="6.5" fill="#fbfbfb"/>
       <g class="av-iris"><circle cx="79" cy="95" r="4.6" fill="${iris}"/><circle cx="79" cy="95" r="2.2" fill="#141414"/><circle cx="80.6" cy="93.4" r="1.2" fill="#fff"/></g>
       <path class="av-lid" fill="${shade(skin, -0.05)}"/>
-      <path d="M69,94 Q79,87 89,94" stroke="#2a211c" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M69,94 Q79,87 89,94" stroke="#2a211c" stroke-width="${female ? 2.4 : 1.6}" fill="none" stroke-linecap="round"/>
+      ${female ? '<path d="M70,92 l-3,-2 M73,89.5 l-2,-2.5 M86,89.5 l2,-2.5 M88.5,92 l3,-2" stroke="#2a211c" stroke-width="1.1" stroke-linecap="round"/>' : ""}
     </g>
     <g class="av-eye" data-x="121">
       <ellipse cx="121" cy="95" rx="10" ry="6.5" fill="#fbfbfb"/>
       <g class="av-iris"><circle cx="121" cy="95" r="4.6" fill="${iris}"/><circle cx="121" cy="95" r="2.2" fill="#141414"/><circle cx="122.6" cy="93.4" r="1.2" fill="#fff"/></g>
       <path class="av-lid" fill="${shade(skin, -0.05)}"/>
-      <path d="M111,94 Q121,87 131,94" stroke="#2a211c" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M111,94 Q121,87 131,94" stroke="#2a211c" stroke-width="${female ? 2.4 : 1.6}" fill="none" stroke-linecap="round"/>
+      ${female ? '<path d="M112,92 l-3,-2 M114.5,89.5 l-2,-2.5 M128,89.5 l2,-2.5 M130,92 l3,-2" stroke="#2a211c" stroke-width="1.1" stroke-linecap="round"/>' : ""}
     </g>
-    <path class="av-brow-l" stroke="${brow}" stroke-width="5" stroke-linecap="round" fill="none"/>
-    <path class="av-brow-r" stroke="${brow}" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path class="av-brow-l" stroke="${brow}" stroke-width="${female ? 3 : 5}" stroke-linecap="round" fill="none"/>
+    <path class="av-brow-r" stroke="${brow}" stroke-width="${female ? 3 : 5}" stroke-linecap="round" fill="none"/>
     <path d="M100,98 Q97,110 93,115" stroke="${shade(skin, -0.25)}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
     <path d="M92,116 Q100,121 108,116" stroke="${shade(skin, -0.3)}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
     <ellipse cx="95" cy="116.5" rx="2" ry="1.2" fill="${shade(skin, -0.45)}" opacity=".6"/><ellipse cx="105" cy="116.5" rx="2" ry="1.2" fill="${shade(skin, -0.45)}" opacity=".6"/>

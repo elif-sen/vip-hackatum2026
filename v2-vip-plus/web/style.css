@@ -166,7 +166,7 @@ body.xray-off .xray-only { display: none; }
 
 /* ---- examination */
 .exam-card h3 { margin-bottom: .1rem; }
-.exam-tools { display: grid; grid-template-columns: repeat(5, 1fr); gap: .35rem; margin-top: .6rem; }
+.exam-tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: .35rem; margin-top: .6rem; }
 .exam-btn { display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .5rem .2rem; font-size: .68rem; color: var(--muted); border-radius: 12px; }
 .exam-btn svg { width: 24px; height: 24px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .exam-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
@@ -239,3 +239,32 @@ table.rubric tr.fail td:first-child { color: var(--danger); font-weight: 600; }
 .num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
 details.transcript-box { font-size: .8rem; }
 details.transcript-box pre { white-space: pre-wrap; font-family: var(--mono); font-size: .74rem; background: var(--sunken); padding: .6rem; border-radius: 8px; max-height: 320px; overflow: auto; }
+
+.neuro-view { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem; }
+.neuro-view .eyes { display: flex; gap: .4rem; width: 100%; justify-content: center; }
+.pupil-eye { width: 70px; }
+.pupil-eye .pupil { animation: pupil 2.4s ease-in-out infinite; transform-origin: 20px 13px; }
+@keyframes pupil { 0%, 60%, 100% { transform: scale(1); } 20% { transform: scale(.55); } }
+.chip.abn { background: var(--danger-soft); color: var(--danger); }
+.lesion { width: 100%; max-width: 220px; border-radius: 10px; }
+
+/* ---- diagnosis + progress */
+.dx-entry { display: flex; flex-wrap: wrap; gap: .8rem; align-items: flex-end; margin-bottom: 1rem; }
+.dx-entry .field { flex: 1 1 420px; }
+.dx-actions { display: flex; gap: .8rem; align-items: center; }
+.top-grid { margin-bottom: 1rem; }
+.dx-box .verdict { font-size: 1.3rem; font-weight: 700; margin: .1rem 0 .4rem; text-transform: capitalize; }
+.dx-box.pass { border-color: var(--accent); } .dx-box.pass .verdict { color: var(--accent); }
+.dx-box.partly { border-color: var(--amber); } .dx-box.partly .verdict { color: var(--amber); }
+.dx-box.fail { border-color: var(--danger); } .dx-box.fail .verdict { color: var(--danger); }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .8rem; }
+.stat { background: var(--sunken); border-radius: 12px; padding: .8rem; }
+.stat span { display: block; font-size: .75rem; color: var(--muted); }
+.stat b { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.trend { width: 100%; height: 120px; }
+.trend path { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.trend circle { fill: var(--accent); }
+.trend line { stroke: var(--line); }
+.pattern-list li { margin: .3rem 0; }
+.tag.bad { background: var(--danger-soft); color: var(--danger); }
+.tag.good { background: var(--accent-soft); color: var(--accent); }

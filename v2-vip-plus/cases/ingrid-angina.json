@@ -34,7 +34,7 @@
   },
   "opening_line": "Oh, hello, sorry, I'm Ingrid Hofmann. I'm probably wasting your time, but I've just been so tired lately, and I read something online and now I can't stop thinking about it.",
   "trust": {
-    "start": 2,
+    "start": 2.0,
     "max": 5
   },
   "facts": [
@@ -156,7 +156,7 @@
       "id": "fhx",
       "section": "family",
       "tier": 4,
-      "min_trust": 4,
+      "min_trust": 4.0,
       "truth": "Her older sister died suddenly of a heart attack at 65",
       "lay": "my sister, Renate... she was sixty-five. Her heart. She was alone when it happened.",
       "chart": "Sister: sudden fatal MI at 65"
@@ -173,7 +173,7 @@
       "id": "ice_concern",
       "section": "ice",
       "tier": 4,
-      "min_trust": 4,
+      "min_trust": 4.0,
       "truth": "Afraid of collapsing alone at home with nobody finding her, like her sister",
       "lay": "what really frightens me is falling down in the flat and nobody finding me. Like Renate.",
       "chart": "Concern: collapsing alone like her sister"
@@ -213,10 +213,10 @@
   ],
   "red_flags": [
     "chest",
+    "fhx",
     "jaw",
-    "nausea",
     "meds_dm",
-    "fhx"
+    "nausea"
   ],
   "exam": {
     "vitals": {
@@ -241,6 +241,39 @@
     "ecg": {
       "pattern": "st_depression",
       "finding": "Sinus rhythm 96/min, 1 mm ST depression in V4-V6 (new, needs comparison and troponin)"
+    },
+    "neuro": {
+      "pupils": "equal",
+      "neck_stiffness": false,
+      "finding": "Alert and oriented, pupils equal and reactive, no focal deficit, no neck stiffness"
+    },
+    "skin": {
+      "lesion": false,
+      "asymmetric": false,
+      "irregular_border": false,
+      "colours": 1,
+      "diameter_mm": 0,
+      "finding": "No rash or suspicious lesions"
     }
-  }
+  },
+  "specialty": "cardiology",
+  "diagnosis": {
+    "main": "Atypical presentation of angina / possible acute coronary syndrome in a woman with diabetes",
+    "differentials": [
+      "Anaemia",
+      "Heart failure",
+      "Hypothyroidism under-treated",
+      "Anxiety"
+    ]
+  },
+  "checklist": [
+    "Asked what brings on the tiredness and breathlessness (exertion)",
+    "Asked about jaw, throat or chest discomfort",
+    "Asked about nausea or sweating with the episodes",
+    "Asked how long episodes last and what relieves them",
+    "Asked about diabetes control and medication (found metformin was stopped)",
+    "Asked about painkiller use (ibuprofen)",
+    "Asked about family history of heart disease",
+    "Explored her fear of cancer and of collapsing alone"
+  ]
 }

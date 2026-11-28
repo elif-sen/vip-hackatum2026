@@ -87,6 +87,14 @@ function renderForm(c) {
   $("#x_heart").value = x.heart?.finding || ""; $("#x_lungs").value = x.lungs?.finding || "";
   $("#x_abdomen").value = x.abdomen?.finding || ""; $("#x_tender").value = String(!!x.abdomen?.tender);
   $("#x_ecg").value = x.ecg?.finding || "";
+  fill("#x_pupils", ["equal", "unequal", "pinpoint", "dilated"], x.neuro?.pupils);
+  $("#x_neck").value = String(!!x.neuro?.neck_stiffness); $("#x_neuro").value = x.neuro?.finding || "";
+  $("#x_lesion").value = String(!!x.skin?.lesion); $("#x_asym").value = String(!!x.skin?.asymmetric);
+  $("#x_border").value = String(!!x.skin?.irregular_border); $("#x_colours").value = x.skin?.colours ?? 1;
+  $("#x_diam").value = x.skin?.diameter_mm ?? 0; $("#x_skin").value = x.skin?.finding || "";
+  $("#f_spec").innerHTML = st.opts.specialties.map((v) => opt(v, v, v === c.specialty)).join("");
+  $("#f_dx").value = c.diagnosis?.main || ""; $("#f_ddx").value = (c.diagnosis?.differentials || []).join(", ");
+  $("#f_check").value = (c.checklist || []).join("\n");
   $("#f_neg").value = c.negatives.join("\n"); $("#f_pq").value = c.patient_questions.join("\n");
   $("#f_imp").value = c.may_improvise.join("\n");
   preview(c);
@@ -121,7 +129,14 @@ function readForm() {
     lungs: { sound: $("#x_lungs_sound").value, finding: $("#x_lungs").value.trim() },
     abdomen: { tender: $("#x_tender").value === "true", finding: $("#x_abdomen").value.trim() },
     ecg: { pattern: $("#x_ecg_pattern").value, finding: $("#x_ecg").value.trim() },
+    neuro: { pupils: $("#x_pupils").value, neck_stiffness: $("#x_neck").value === "true", finding: $("#x_neuro").value.trim() },
+    skin: { lesion: $("#x_lesion").value === "true", asymmetric: $("#x_asym").value === "true",
+            irregular_border: $("#x_border").value === "true", colours: +$("#x_colours").value || 1,
+            diameter_mm: +$("#x_diam").value || 0, finding: $("#x_skin").value.trim() },
   };
+  c.specialty = $("#f_spec").value;
+  c.diagnosis = { main: $("#f_dx").value.trim(), differentials: $("#f_ddx").value.split(",").map((x) => x.trim()).filter(Boolean) };
+  c.checklist = lines($("#f_check").value);
   c.negatives = lines($("#f_neg").value); c.patient_questions = lines($("#f_pq").value);
   c.may_improvise = lines($("#f_imp").value);
   return c;

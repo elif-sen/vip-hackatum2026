@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIP · My progress</title>
+<link rel="stylesheet" href="style.css?v=9">
+</head>
+<body class="app">
+<header class="bar">
+  <div class="brand"><span class="logo">VIP</span><span>Virtual Interview Patient</span></div>
+  <nav class="nav"><a href="/">Interview</a><a href="/progress.html" aria-current="page">My progress</a><a href="/creator.html">Patient Constructor</a><a href="/lab.html">Supervisor lab</a></nav>
+  <span></span>
+</header>
+<div id="banner" class="banner" hidden></div>
+<main class="page">
+  <section class="card">
+    <h2>My progress</h2>
+    <p class="muted">Sessions you chose to save (tick <i>Save to my progress</i> before getting feedback). They are stored only in this browser.</p>
+    <div id="stats" class="stat-grid" style="margin-top:.8rem"></div>
+  </section>
+  <div class="grid2">
+    <section class="card"><h3>Score over time</h3><div id="trend"></div></section>
+    <section class="card"><h3>Communication criteria: how often you get them</h3><div id="criteria" class="bars" style="margin-top:.6rem"></div></section>
+  </div>
+  <div class="grid2">
+    <section class="card"><h3>Recurring mistakes <span class="muted small">· computed</span></h3><ul id="recurring" class="pattern-list"></ul>
+      <h3 style="margin-top:1rem">Improved</h3><ul id="improved" class="pattern-list"></ul></section>
+    <section class="card"><h3>Coach summary</h3>
+      <p class="muted small">One model call over your saved sessions (not stored on the server).</p>
+      <button type="button" id="coachBtn" class="primary">Ask the coach</button>
+      <div id="coach" style="margin-top:.8rem"></div></section>
+  </div>
+  <section class="card"><h3>All saved sessions</h3><div style="overflow-x:auto"><table class="facts-table" id="sessions"></table></div>
+    <div class="btns" style="margin-top:.8rem"><button type="button" id="clearBtn">Delete my saved sessions</button></div></section>
+</main>
+<script src="progress.js?v=9"></script>
+</body>
+</html>

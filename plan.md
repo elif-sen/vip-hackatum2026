@@ -2,6 +2,21 @@
 
 Living plan for the hackaTUM 2026 Avelios challenge. Newest round at the top. Main app: [`v2-vip-plus/`](v2-vip-plus).
 
+## Round 4 – 28.11 evening: diagnosis, progress, rotations, case checklists
+
+| Request | What changed | Where |
+|---|---|---|
+| What is X-ray? | Renamed to **Team view**: the full case chart (also what is still hidden) and the Director's turn log, for the team and judges. Off by default because it gives the case away | `web/index.html` |
+| Student writes their diagnosis and checks it | After hanging up: *Your working diagnosis (and differentials)* → the feedback says correct / partly / incorrect, shows the case's diagnosis and differentials, and names the key clue | `/api/feedback`, `backend/feedback.py` |
+| Store past sessions, show improvement and repeated mistakes | Opt-in *Save to my progress* (stored only in the browser). New **My progress** page: score trend, how often each criterion is passed, recurring mistakes (failed in ≥ half of the last 5), improvements (failed before, passed in the last 2), diagnosis accuracy, and an optional coach summary (one model call, nothing stored on the server) | `web/progress.*`, `backend/progress.py` |
+| Are the criteria always the same? | Now two parts, like a real OSCE: **communication** (the same 12 criteria for every patient) and **case content** (a checklist specific to each patient, e.g. "asked whether the headache started suddenly"). Both shown as percentages. The constructor writes the checklist; **it should be reviewed by a doctor** (Avelios mentors) | `cases/*.json` `checklist`, report |
+| Rotations (neurology, dermatology, cardiology…) | *Rotation* picker filters the patients. Six new patients: neurology (subarachnoid haemorrhage, TIA with stopped anticoagulation), dermatology (suspected melanoma, psoriasis with possible arthritis), pulmonology (COPD exacerbation), psychiatry (depression with suicidal thoughts) | `cases/`, `web/app.js` |
+| | Advanced level gets **Neuro** (pupils, neck stiffness) and **Skin** (lesion drawn from its ABCD features) examinations | `web/exam.js`, `backend/exam.py` |
+| | Constructor: rotation, diagnosis, differentials, checklist and all exam fields are editable; split "x_surface"/"x" facts are merged automatically | `backend/creator.py`, `web/creator.*` |
+| | Softer female avatar (brows, lashes, jaw, lips) | `web/avatar.js` |
+
+Medical content (diagnoses, checklists, exam findings of generated patients) was written by a language model. Before showing it as "correct", have a medically trained mentor check it.
+
 ## Round 3 – 28.11 afternoon: feedback from the first hands-on test
 
 | Request | What changed | Where |
@@ -32,10 +47,12 @@ How to test: start v2 (see README) → Interview → pick a patient → *Text* o
 - [ ] Examination: more tools (neuro, throat, pupils), and findings that change with the story (e.g. tachycardia worsens if the student waits too long).
 - [ ] Notes: compare the student's own notes with the case at the end ("you wrote X, the patient said Y").
 - [ ] Constructor: one-click "same disease, two personalities" pair; quick check run twice to reduce noise.
+- [ ] Doctor review of the generated cases (diagnosis, checklist, exam), with a "reviewed" flag shown to students.
+- [ ] Progress across devices (needs accounts, which the brief says we can skip).
 - [ ] Patient CI: re-run the supervisor comparison with the new trust rules (the published numbers use the old ones).
 - [ ] Photo-real avatar (Simli / HeyGen LiveAvatar) as an option, if we get an account.
 
 ## Open questions for the team
 - Which version do we demo live: *Voice* (fastest) or *Voice+* (all supervisors, emotional TTS)?
 - Base or Advanced level in the pitch? (Examination is a nice-to-have in the brief.)
-- Budget: about $2 of the $30 key used so far.
+- Budget: about $2.1 of the $30 key used so far.

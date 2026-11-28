@@ -11,10 +11,13 @@ EXAM_NAMES = {
     "lungs": "Lungs (stethoscope)",
     "abdomen": "Abdomen (palpation)",
     "ecg": "12-lead ECG",
+    "neuro": "Neurological exam",
+    "skin": "Skin inspection",
 }
 HEART_SOUNDS = ["normal", "murmur", "irregular", "quiet"]
 LUNG_SOUNDS = ["normal", "crackles", "wheeze", "reduced"]
 ECG_PATTERNS = ["sinus", "sinus_tachy", "st_depression", "st_elevation", "afib"]
+PUPILS = ["equal", "unequal", "pinpoint", "dilated"]
 
 _S, _N = {"type": "string"}, {"type": "number"}
 EXAM_SCHEMA = {
@@ -30,6 +33,14 @@ EXAM_SCHEMA = {
                     "properties": {"tender": {"type": "boolean"}, "finding": _S}},
         "ecg": {"type": "object", "additionalProperties": False, "required": ["pattern", "finding"],
                 "properties": {"pattern": {"type": "string", "enum": ECG_PATTERNS}, "finding": _S}},
+        "neuro": {"type": "object", "additionalProperties": False, "required": ["pupils", "neck_stiffness", "finding"],
+                  "properties": {"pupils": {"type": "string", "enum": PUPILS}, "neck_stiffness": {"type": "boolean"},
+                                 "finding": _S}},
+        "skin": {"type": "object", "additionalProperties": False,
+                 "required": ["lesion", "asymmetric", "irregular_border", "colours", "diameter_mm", "finding"],
+                 "properties": {"lesion": {"type": "boolean"}, "asymmetric": {"type": "boolean"},
+                                "irregular_border": {"type": "boolean"}, "colours": {"type": "integer"},
+                                "diameter_mm": {"type": "number"}, "finding": _S}},
     },
 }
 
@@ -39,6 +50,10 @@ NORMAL_EXAM = {
     "lungs": {"sound": "normal", "finding": "Vesicular breathing on both sides, no added sounds"},
     "abdomen": {"tender": False, "finding": "Soft, non-tender, no masses, normal bowel sounds"},
     "ecg": {"pattern": "sinus", "finding": "Sinus rhythm, normal axis, no ST changes"},
+    "neuro": {"pupils": "equal", "neck_stiffness": False,
+              "finding": "Alert and oriented, pupils equal and reactive, no focal deficit, no neck stiffness"},
+    "skin": {"lesion": False, "asymmetric": False, "irregular_border": False, "colours": 1, "diameter_mm": 0,
+             "finding": "No rash or suspicious lesions"},
 }
 
 REACTIONS = {
@@ -47,6 +62,8 @@ REACTIONS = {
     "vitals": "The student puts a blood-pressure cuff on your arm and a clip on your finger.",
     "abdomen": "The student presses on your belly with both hands.",
     "ecg": "The student sticks cold ECG electrodes on your chest and wrists.",
+    "neuro": "The student shines a light in your eyes, tests your strength and gently bends your head forward.",
+    "skin": "The student looks closely at your skin with a magnifying light.",
 }
 
 
@@ -58,6 +75,8 @@ def exam_of(case: dict) -> dict:
 
 def reaction_note(case: dict, part: str) -> str:
     what = REACTIONS[part]
+    if part == "neuro" and exam_of(case)["neuro"]["neck_stiffness"]:
+        what += " Bending your neck forward hurts a lot: react with pain."
     if part == "abdomen":
         ab = exam_of(case)["abdomen"]
         what += (f" It hurts where they press ({ab['finding']}): react with real pain." if ab["tender"]

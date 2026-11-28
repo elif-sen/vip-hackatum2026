@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VIP · Patient Constructor</title>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <header class="bar">
   <div class="brand"><span class="logo">VIP</span><span>Virtual Interview Patient</span></div>
-  <nav class="nav"><a href="/">Interview</a><a href="/creator.html" aria-current="page">Patient Constructor</a><a href="/lab.html">Supervisor lab</a></nav>
+  <nav class="nav"><a href="/">Interview</a><a href="/progress.html">My progress</a><a href="/creator.html" aria-current="page">Patient Constructor</a><a href="/lab.html">Supervisor lab</a></nav>
   <div class="controls"><span id="costLine" class="muted">$0.000 spent</span></div>
 </header>
 
@@ -66,6 +66,11 @@
       <label class="field">Lives with <input id="f_lives"></label>
     </div>
     <div class="row" style="margin-top:.5rem">
+      <label class="field" style="flex:0 1 170px">Rotation <select id="f_spec"></select></label>
+      <label class="field">Diagnosis <input id="f_dx"></label>
+      <label class="field">Differentials (comma separated) <input id="f_ddx"></label>
+    </div>
+    <div class="row" style="margin-top:.5rem">
       <label class="field">Teaching goal <input id="f_goal"></label>
       <label class="field">Opening line <input id="f_open"></label>
     </div>
@@ -96,6 +101,8 @@
       </table>
     </div>
     <div class="btns" style="margin-top:.5rem"><button type="button" id="addFact">Add fact</button></div>
+    <label class="field" style="margin-top:.8rem">Case checklist: what an examiner ticks for THIS patient (one per line). Have a doctor review it.
+      <textarea id="f_check" rows="5"></textarea></label>
     <h3 style="margin-top:1rem">Examination findings <span class="muted" style="font-weight:400">· used in Advanced level</span></h3>
     <div class="row" style="margin-top:.4rem">
       <label class="field" style="flex:0 1 90px">HR /min <input id="x_hr" type="number"></label>
@@ -115,6 +122,19 @@
       <label class="field">Abdomen finding <input id="x_abdomen"></label>
       <label class="field" style="flex:0 1 150px">ECG pattern <select id="x_ecg_pattern"></select></label>
       <label class="field">ECG finding <input id="x_ecg"></label>
+    </div>
+    <div class="row" style="margin-top:.4rem">
+      <label class="field" style="flex:0 1 120px">Pupils <select id="x_pupils"></select></label>
+      <label class="field" style="flex:0 1 120px">Neck stiffness <select id="x_neck"><option value="false">no</option><option value="true">yes</option></select></label>
+      <label class="field">Neuro finding <input id="x_neuro"></label>
+    </div>
+    <div class="row" style="margin-top:.4rem">
+      <label class="field" style="flex:0 1 100px">Skin lesion <select id="x_lesion"><option value="false">no</option><option value="true">yes</option></select></label>
+      <label class="field" style="flex:0 1 100px">Asymmetric <select id="x_asym"><option value="false">no</option><option value="true">yes</option></select></label>
+      <label class="field" style="flex:0 1 110px">Irregular border <select id="x_border"><option value="false">no</option><option value="true">yes</option></select></label>
+      <label class="field" style="flex:0 1 80px">Colours <input id="x_colours" type="number" min="1" max="4"></label>
+      <label class="field" style="flex:0 1 90px">Diameter mm <input id="x_diam" type="number"></label>
+      <label class="field">Skin finding <input id="x_skin"></label>
     </div>
     <div class="row" style="margin-top:.8rem">
       <label class="field">Things the patient does NOT have (one per line) <textarea id="f_neg" rows="4"></textarea></label>
@@ -163,7 +183,7 @@
   </div>
 </main>
 
-<script src="avatar.js?v=7"></script>
-<script src="creator.js?v=7"></script>
+<script src="avatar.js?v=9"></script>
+<script src="creator.js?v=9"></script>
 </body>
 </html>

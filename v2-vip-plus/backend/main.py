@@ -17,7 +17,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from backend import cascade, creator
+from backend import cascade, creator, progress
 from backend.exam import EXAM_NAMES, exam_of, reaction_note
 from backend.cases import list_cases, load_case, save_case
 from backend.config import (LANGUAGES, OPENAI_API_KEY, REALTIME_MODEL, REALTIME_VOICES, RESULTS_DIR, TEXT_MODEL,
@@ -94,7 +94,8 @@ async def health():
 async def options():
     return {"voices": REALTIME_VOICES, "languages": LANGUAGES, "strategies": STRATEGIES,
             "voice_strategies": list(VOICE_STRATEGIES), "personalities": list(creator.PERSONALITIES),
-            "avatar": creator.AVATAR_OPTIONS, "styles": list(STYLES), "exams": EXAM_NAMES}
+            "avatar": creator.AVATAR_OPTIONS, "styles": list(STYLES), "exams": EXAM_NAMES,
+            "specialties": creator.SPECIALTIES}
 
 
 @app.get("/api/cases")
@@ -339,6 +340,13 @@ async def examine(body: ExamIn):
         if body.part == "vitals":
             summary = (f"HR {finding['hr']}/min · BP {finding['bp']} · RR {finding['rr']}/min · "
                        f"SpO₂ {finding['spo2']}% · {finding['temp']} °C")
+        elif body.part == "neuro":
+            summary = (f"{finding['finding']}; pupils {finding['pupils']}; "
+                       f"neck {'stiff (meningism)' if finding['neck_stiffness'] else 'supple'}")
+        elif body.part == "skin" and finding["lesion"]:
+            summary = (f"{finding['finding']} (A: {'asymmetric' if finding['asymmetric'] else 'symmetric'}, "
+                       f"B: {'irregular' if finding['irregular_border'] else 'regular'} border, "
+                       f"C: {finding['colours']} colour(s), D: {finding['diameter_mm']} mm)")
         else:
             summary = finding["finding"]
         s.exams.append({"part": body.part, "name": EXAM_NAMES[body.part], "finding": summary})
@@ -360,6 +368,7 @@ class FeedbackIn(BaseModel):
     session_id: str
     latencies: list[float] = []
     voice_cost: float = 0.0  # USD, computed in the browser from realtime usage events
+    diagnosis: str = ""      # the student's working diagnosis and differentials
 
 
 @app.post("/api/feedback")
@@ -367,12 +376,31 @@ async def feedback(body: FeedbackIn):
     s = _session(body.session_id)
     async with s.lock:
         await s.engine.settled()  # Voice+ may still be auditing the last reply
-        report = await build_feedback(s.case, s.ledger, s.transcript, body.latencies, s.language, s.exams)
+        report = await build_feedback(s.case, s.ledger, s.transcript, body.latencies, s.language, s.exams,
+                                      body.diagnosis)
         s.text_cost += report.pop("feedback_cost")
         report["cost_usd"] = {"voice": round(body.voice_cost, 4), "text": round(s.cost, 4),
                               "total": round(body.voice_cost + s.cost, 4)}
         report["strategy"] = s.engine.strategy
+        report["case"] = {"id": s.case["id"], "name": s.case["patient"]["name"],
+                          "specialty": s.case.get("specialty", "general medicine"), "advanced": s.advanced}
         return report
+
+
+# ---------------------------------------------------------------- my progress
+class CoachIn(BaseModel):
+    sessions: list[dict]
+    language: str = "en"
+
+
+@app.post("/api/progress/coach")
+async def progress_coach(body: CoachIn):
+    """Recurring mistakes and improvements across the sessions the student saved (not stored on the server)."""
+    if not body.sessions:
+        raise HTTPException(422, "No saved sessions yet.")
+    lang = "English" if body.language == "auto" else LANGUAGES.get(body.language, "English")
+    out, cost = await progress.coach(body.sessions, lang)
+    return {**out, "cost_usd": round(cost, 4)}
 
 
 # ---------------------------------------------------------------- Patient Constructor

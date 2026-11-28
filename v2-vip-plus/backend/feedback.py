@@ -18,7 +18,7 @@ def feedback_schema(criteria: list[str]) -> dict:
     return {
         "type": "object",
         "additionalProperties": False,
-        "required": ["history", "strengths", "next_time", "rubric", "overall_score"],
+        "required": ["history", "strengths", "next_time", "rubric", "overall_score", "case_checklist", "diagnosis"],
         "properties": {
             "history": {
                 "type": "object",
@@ -42,6 +42,22 @@ def feedback_schema(criteria: list[str]) -> dict:
                 },
             },
             "overall_score": {"type": "integer"},
+            "case_checklist": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "required": ["index", "done", "comment"],
+                    "properties": {"index": {"type": "integer"}, "done": {"type": "boolean"}, "comment": {"type": "string"}},
+                },
+            },
+            "diagnosis": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["verdict", "comment"],
+                "properties": {"verdict": {"type": "string", "enum": ["correct", "partly", "incorrect", "not given"]},
+                               "comment": {"type": "string"}},
+            },
         },
     }
 
@@ -99,12 +115,15 @@ def compute_metrics(case: dict, ledger: Ledger, transcript: list[dict], latencie
 
 
 async def build_feedback(case: dict, ledger: Ledger, transcript: list[dict], latencies: list[float],
-                         language: str = "en", exams: list[dict] | None = None) -> dict:
+                         language: str = "en", exams: list[dict] | None = None, student_diagnosis: str = "") -> dict:
     rubric = rubric_for(bool(exams))
     metrics = compute_metrics(case, ledger, transcript, latencies)
     payload = {
         "transcript": [f"{t['role'].upper()}: {t['text']}" for t in transcript if t["role"] != "note"],
-        "case": {"teaching_goal": case["teaching_goal"], "facts": case["facts"], "red_flags": case.get("red_flags", [])},
+        "case": {"teaching_goal": case["teaching_goal"], "facts": case["facts"], "red_flags": case.get("red_flags", []),
+                 "diagnosis": case.get("diagnosis"),
+                 "checklist": [{"index": i, "item": x} for i, x in enumerate(case.get("checklist", []))]},
+        "student_diagnosis": student_diagnosis.strip(),
         "metrics": {k: metrics[k] for k in ("coverage", "communication")},
     }
     if exams:
@@ -125,6 +144,18 @@ async def build_feedback(case: dict, ledger: Ledger, transcript: list[dict], lat
         row = seen.get(k, {"passed": False, "comment": "not assessed"})
         rows.append({"id": k, "criterion": text, "passed": row["passed"], "comment": row["comment"]})
     out["rubric"] = rows
+    done = {row["index"]: row for row in out["case_checklist"]}
+    out["case_checklist"] = [{"item": item, "done": bool(done.get(i, {}).get("done")),
+                              "comment": done.get(i, {}).get("comment", "not assessed")}
+                             for i, item in enumerate(case.get("checklist", []))]
+    if not student_diagnosis.strip():
+        out["diagnosis"]["verdict"] = "not given"
+    out["diagnosis"].update(student=student_diagnosis.strip(), expected=case.get("diagnosis"))
+    out["scores"] = {  # the two OSCE parts, as percentages
+        "communication": round(100 * sum(r["passed"] for r in rows) / max(1, len(rows))),
+        "content": round(100 * sum(r["done"] for r in out["case_checklist"]) / max(1, len(out["case_checklist"])))
+        if out["case_checklist"] else None,
+    }
     out["overall_score"] = max(0, min(10, out["overall_score"]))
     return {**metrics, **out, "teaching_goal": case["teaching_goal"],
             "feedback_cost": cost_of(FEEDBACK_MODEL, r.usage)}

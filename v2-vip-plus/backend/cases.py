@@ -33,6 +33,7 @@ def list_cases() -> list[dict]:
             "job": c["patient"]["job"],
             "archetype": c["personality"]["archetype"],
             "teaching_goal": c.get("teaching_goal", ""),
+            "specialty": c.get("specialty", "general medicine"),
         })
     return out
 

@@ -209,6 +209,13 @@ with a simulated patient. You receive the transcript, the case file and computed
 6. If the payload contains "examinations" (lines starting with EXAM in the transcript), also grade
    S13: were the relevant systems examined, were the findings acted on (e.g. tachycardia + melaena),
    and did the student tell the patient what they were doing.
+7. case_checklist: for every item in case.checklist (by index), mark done only if the transcript
+   clearly shows it, with a short comment. This is the case-specific content part of the OSCE;
+   the rubric above is the generic communication part that is the same for every patient.
+8. diagnosis: compare the student's working diagnosis (student_diagnosis) with case.diagnosis.
+   verdict "correct" (main diagnosis named, wording may differ), "partly" (right organ system or only
+   a differential), "incorrect", or "not given" if empty. The comment says what was right, what the
+   key clue was that points to the real diagnosis, and which differential mattered most.
 Write every text field in {{language}}.
 """.strip().format(rubric=FEEDBACK_RUBRIC_TEXT)
 

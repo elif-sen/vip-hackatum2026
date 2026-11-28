@@ -17,8 +17,10 @@
     vitals: `<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-3"/><path d="M12 5V3M8 3h8"/></svg>`,
     abdomen: `<svg viewBox="0 0 24 24"><path d="M7 11V5a1.5 1.5 0 0 1 3 0v5"/><path d="M10 10V4a1.5 1.5 0 0 1 3 0v6"/><path d="M13 10V5a1.5 1.5 0 0 1 3 0v6"/><path d="M16 11V8a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3l-2.5-4a1.5 1.5 0 0 1 2.5-1.6L7 14"/></svg>`,
     ecg: `<svg viewBox="0 0 24 24"><path d="M2 13h4l2-5 3 10 3-12 2 7h6"/></svg>`,
+    neuro: `<svg viewBox="0 0 24 24"><path d="M9 4a4 4 0 0 0-4 4c-1.5.5-2 2-2 3a3 3 0 0 0 2 3c0 2 1.5 3 3 3h1V4z"/><path d="M15 4a4 4 0 0 1 4 4c1.5.5 2 2 2 3a3 3 0 0 1-2 3c0 2-1.5 3-3 3h-1V4z"/><path d="M12 4v16"/></svg>`,
+    skin: `<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L21 21"/><circle cx="10" cy="10" r="2"/></svg>`,
   };
-  const LABELS = { heart: "Heart", lungs: "Lungs", vitals: "Vitals", abdomen: "Abdomen", ecg: "ECG" };
+  const LABELS = { heart: "Heart", lungs: "Lungs", vitals: "Vitals", abdomen: "Abdomen", ecg: "ECG", neuro: "Neuro", skin: "Skin" };
 
   let root, canvas, ctx, actx, raf = 0, stopAudio = () => {}, onExamine, busy = false;
 
@@ -246,6 +248,36 @@
       <circle cx="60" cy="42" r="14" class="spot"/><text x="60" y="80" text-anchor="middle">${f.tender ? "tender" : "soft"}</text></svg></div>`, false);
   }
 
+  function showNeuro(f) {
+    const pupil = { equal: [6, 6], unequal: [9, 5], pinpoint: [2.5, 2.5], dilated: [10, 10] }[f.pupils] || [6, 6];
+    const eye = (r) => `<svg viewBox="0 0 40 26" class="pupil-eye"><ellipse cx="20" cy="13" rx="18" ry="11" fill="#fff" stroke="#8a98aa"/>
+      <circle cx="20" cy="13" r="9" fill="#6b4a2b"/><circle class="pupil" cx="20" cy="13" r="${r}" fill="#111"/></svg>`;
+    frame("Neurological exam", f.finding, `<div class="neuro-view">
+      <div class="eyes">${eye(pupil[0])}${eye(pupil[1])}</div>
+      <span class="chip ${f.neck_stiffness ? "abn" : ""}">neck ${f.neck_stiffness ? "stiff" : "supple"}</span>
+      <span class="chip">pupils ${f.pupils}</span></div>`, false);
+  }
+
+  function showSkin(f) {
+    if (!f.lesion) { frame("Skin inspection", f.finding, '<span class="muted">No suspicious lesion seen.</span>', false); return; }
+    // draw the lesion from its ABCD features: asymmetry, border, colour count, diameter
+    const n = 28, pts = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      let r = 1 + (f.asymmetric ? 0.35 * Math.cos(a) : 0) + (f.irregular_border ? 0.18 * Math.sin(a * 5) + 0.1 * Math.sin(a * 11) : 0);
+      pts.push([Math.cos(a) * r, Math.sin(a) * r * 0.85]);
+    }
+    const size = Math.max(4, Math.min(14, f.diameter_mm || 6)) * 2.4;
+    const path = "M" + pts.map(([x, y]) => `${(50 + x * size).toFixed(1)},${(40 + y * size).toFixed(1)}`).join(" L") + " Z";
+    const shades = ["#7a4a2a", "#3a2418", "#a06a46", "#1c1a22"].slice(0, Math.max(1, Math.min(4, f.colours || 1)));
+    const blots = shades.slice(1).map((c, i) => `<circle cx="${46 + i * 7}" cy="${37 + (i % 2) * 7}" r="${size * 0.32}" fill="${c}" opacity=".85"/>`).join("");
+    frame("Skin inspection · dermatoscope", f.finding, `<svg viewBox="0 0 100 80" class="lesion">
+      <rect width="100" height="80" rx="8" fill="#e9c3a5"/><clipPath id="lesionclip"><path d="${path}"/></clipPath>
+      <path d="${path}" fill="${shades[0]}"/><g clip-path="url(#lesionclip)">${blots}</g>
+      <line x1="10" y1="72" x2="${10 + 24}" y2="72" stroke="#333" stroke-width="1"/><text x="10" y="69" font-size="5" fill="#333">10 mm</text></svg>
+      <span class="chip">A ${f.asymmetric ? "✗" : "✓"} · B ${f.irregular_border ? "✗" : "✓"} · C ${f.colours} · D ${f.diameter_mm} mm</span>`, false);
+  }
+
   function show(r) {
     stop();
     if (!r) return;
@@ -254,6 +286,8 @@
     else if (r.part === "ecg") showEcg(r.finding, r.hr || 76);
     else if (r.part === "vitals") showVitals(r.finding);
     else if (r.part === "abdomen") showAbdomen(r.finding);
+    else if (r.part === "neuro") showNeuro(r.finding);
+    else if (r.part === "skin") showSkin(r.finding);
   }
 
   window.Exam = { mount, show, stop };

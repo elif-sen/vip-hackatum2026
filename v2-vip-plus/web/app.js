@@ -186,6 +186,14 @@ function logDirector(audit, delta, note, extra = {}) {
   $("#dirlog").prepend(row);
 }
 
+// ------------------------------------------------------------------ rotations
+function fillPatients() {
+  const rot = $("#rotSel").value;
+  const list = st.cases.filter((c) => !rot || c.specialty === rot);
+  $("#caseSel").innerHTML = list.map((c) =>
+    `<option value="${esc(c.id)}">${esc(c.name)} (${c.age}, ${esc(c.archetype)}${rot ? "" : " · " + esc(c.specialty)})</option>`).join("");
+}
+
 // ------------------------------------------------------------------ avatar
 async function showPatient(caseId) {
   try {
@@ -637,14 +645,34 @@ async function generateFeedback() {
   try {
     // wait for any audits still in flight
     await st.queue;
-    const r = await api("/api/feedback", { session_id: st.session.session_id, latencies: st.latencies, voice_cost: st.cost.voice });
+    const r = await api("/api/feedback", { session_id: st.session.session_id, latencies: st.latencies,
+                                           voice_cost: st.cost.voice, diagnosis: $("#dxInput").value });
     setTextCost(r.cost_usd.text);
     renderReport(r);
+    if ($("#saveProgress").checked) saveProgress(r);
   } catch (e) {
     banner(e.message, "error");
   } finally {
     btn.disabled = false; btn.textContent = "Regenerate feedback";
   }
+}
+
+// My progress: stored only in this browser, and only when the student ticks "Save to my progress".
+function saveProgress(r) {
+  const rec = {
+    date: new Date().toISOString(), case_id: r.case.id, patient: r.case.name, specialty: r.case.specialty,
+    advanced: r.case.advanced, overall: r.overall_score, scores: r.scores,
+    failed: r.rubric.filter((x) => !x.passed).map((x) => `${x.id} ${x.criterion}`),
+    missed_checklist: r.case_checklist.filter((x) => !x.done).map((x) => x.item),
+    red_flags_missed: r.coverage.red_flags_missed, diagnosis: r.diagnosis.verdict,
+    next_time: r.next_time.slice(0, 2),
+  };
+  try {
+    const all = JSON.parse(localStorage.getItem("vip-progress") || "[]");
+    all.push(rec);
+    localStorage.setItem("vip-progress", JSON.stringify(all.slice(-100)));
+    banner(`Saved to My progress (${all.length} session${all.length > 1 ? "s" : ""} on this device).`);
+  } catch (e) { banner("Could not save progress: " + e.message, "error"); }
 }
 
 function sparkline(values) {
@@ -661,7 +689,26 @@ function renderReport(r) {
   const li = (arr) => arr.length ? `<ul>${arr.map((x) => `<li>${x}</li>`).join("")}</ul>` : '<p class="muted">None</p>';
   const hist = Object.entries(r.history).map(([k, v]) =>
     `<tr><td>${esc(k.replaceAll("_", " "))}</td><td>${esc(v)}</td></tr>`).join("");
+  const d = r.diagnosis, sc = r.scores || {};
+  const verdictClass = { correct: "pass", partly: "partly", incorrect: "fail", "not given": "fail" }[d.verdict];
   $("#report").innerHTML = `
+  <div class="rgrid top-grid">
+    <div class="rbox dx-box ${verdictClass}"><h3>Diagnosis</h3>
+      <p class="verdict">${esc(d.verdict === "partly" ? "partly right" : d.verdict)}</p>
+      <p><span class="muted">You:</span> ${esc(d.student || "—")}<br><span class="muted">Case:</span> <b>${esc(d.expected?.main || "")}</b>
+      ${d.expected?.differentials?.length ? `<br><span class="muted">Differentials:</span> ${esc(d.expected.differentials.join(", "))}` : ""}</p>
+      <p class="small">${esc(d.comment)}</p></div>
+    <div class="rbox"><h3>OSCE score</h3>
+      <div class="score"><b>${r.overall_score}</b><span>/ 10</span></div>
+      <div class="bars" style="margin-top:.6rem">
+        <div class="bar-row"><span>Communication</span><div class="bar-track"><div class="bar-fill" style="width:${sc.communication ?? 0}%"></div></div><span class="num">${sc.communication ?? "—"}%</span></div>
+        <div class="bar-row"><span>Case content</span><div class="bar-track"><div class="bar-fill" style="width:${sc.content ?? 0}%"></div></div><span class="num">${sc.content ?? "—"}%</span></div>
+      </div>
+      <p class="muted small">Communication: the same 12 criteria for every patient. Case content: this patient's own checklist.</p></div>
+  </div>
+  ${r.case_checklist.length ? `<div class="rbox" style="margin:1rem 0"><h3>Case checklist <span class="muted small">· specific to ${esc(r.case.name)}</span></h3>
+    <table class="hist rubric">${r.case_checklist.map((x) => `<tr class="${x.done ? "pass" : "fail"}"><td>${x.done ? "✓" : "✗"}</td>
+      <td><b>${esc(x.item)}</b><br><span class="muted">${esc(x.comment)}</span></td></tr>`).join("")}</table></div>` : ""}
   <div class="rgrid">
     <div class="rbox"><h3>Coverage</h3>
       <div class="big">${c.found} / ${c.total}</div><p class="muted">facts uncovered</p>
@@ -685,8 +732,7 @@ function renderReport(r) {
       ${q.contradictions.length ? `<b>Contradictions</b>${li(q.contradictions.map(esc))}` : ""}
     </div>
   </div>
-  <div class="rbox" style="margin-top:1rem"><div class="rubric-head"><h3>OSCE rubric</h3>
-    <div class="score"><b>${r.overall_score}</b><span>/ 10</span></div></div>
+  <div class="rbox" style="margin-top:1rem"><div class="rubric-head"><h3>Communication rubric <span class="muted small">· same for every patient</span></h3></div>
     <table class="hist rubric">${r.rubric.map((x) => `<tr class="${x.passed ? "pass" : "fail"}">
       <td>${x.passed ? "✓" : "✗"} ${esc(x.id)}</td><td><b>${esc(x.criterion)}</b><br><span class="muted">${esc(x.comment)}</span></td></tr>`).join("")}</table>
     <p class="muted">Supervisor used: ${esc(r.strategy)}</p></div>
@@ -700,8 +746,10 @@ async function init() {
     if (!h.has_key) banner("No OpenAI key on the server. Copy .env.example to .env, add OPENAI_API_KEY, restart the server.");
     const [cases, o] = await Promise.all([api("/api/cases"), api("/api/options")]);
     st.options = o;
-    $("#caseSel").innerHTML = cases.map((c) =>
-      `<option value="${esc(c.id)}">${esc(c.name)} (${c.age}, ${esc(c.archetype)})</option>`).join("");
+    st.cases = cases;
+    $("#rotSel").innerHTML += o.specialties.filter((sp) => cases.some((c) => c.specialty === sp))
+      .map((sp) => `<option value="${esc(sp)}">${esc(sp[0].toUpperCase() + sp.slice(1))}</option>`).join("");
+    fillPatients();
     $("#langSel").innerHTML = Object.entries(o.languages).map(([k, v]) =>
       `<option value="${k}">${k === "auto" ? "Auto (follow student)" : esc(v)}</option>`).join("");
     $("#voiceSel").innerHTML += o.voices.map((v) => `<option value="${v}">${v}</option>`).join("");
@@ -712,6 +760,7 @@ async function init() {
     if (cases.length) showPatient($("#caseSel").value);
   } catch (e) { banner(e.message, "error"); }
   $("#caseSel").addEventListener("change", () => { if (!st.pc) showPatient($("#caseSel").value); });
+  $("#rotSel").addEventListener("change", () => { if (!st.pc) { fillPatients(); showPatient($("#caseSel").value); } });
 
   let xray = false;  // the case chart gives the case away: team view only
   try { xray = localStorage.getItem("vip-xray") === "1"; } catch (_) {}

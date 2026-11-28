@@ -148,7 +148,7 @@
       "id": "ice_concern",
       "section": "ice",
       "tier": 4,
-      "min_trust": 4,
+      "min_trust": 4.0,
       "truth": "Afraid it is cancer like his uncle had in the stomach, and afraid of not earning for his three kids",
       "chart": "Concern: stomach cancer (uncle); income for 3 children",
       "lay": "my uncle... he had something in the stomach, they found it too late. And if I can't drive, who feeds my three kids?"
@@ -186,8 +186,8 @@
     "Can the painkillers cause this?"
   ],
   "red_flags": [
-    "melena",
-    "meds"
+    "meds",
+    "melena"
   ],
   "avatar": {
     "skin": "olive",
@@ -219,6 +219,39 @@
     "ecg": {
       "pattern": "sinus_tachy",
       "finding": "Sinus tachycardia 108/min, no ST changes"
+    },
+    "neuro": {
+      "pupils": "equal",
+      "neck_stiffness": false,
+      "finding": "Alert and oriented, pupils equal and reactive, no focal deficit, no neck stiffness"
+    },
+    "skin": {
+      "lesion": false,
+      "asymmetric": false,
+      "irregular_border": false,
+      "colours": 1,
+      "diameter_mm": 0,
+      "finding": "No rash or suspicious lesions"
     }
-  }
+  },
+  "specialty": "gastroenterology",
+  "diagnosis": {
+    "main": "Upper GI bleed from an NSAID-induced peptic ulcer",
+    "differentials": [
+      "Gastritis",
+      "Oesophageal varices",
+      "Gastric cancer",
+      "Iron or bismuth causing dark stools"
+    ]
+  },
+  "checklist": [
+    "Asked about the character and timing of the pain (burning, at night, eased by food)",
+    "Asked about black or tarry stools",
+    "Asked about vomiting blood or coffee-ground vomit",
+    "Asked about painkiller / NSAID use and how much",
+    "Asked about dizziness, fainting or weakness (blood loss)",
+    "Asked about alcohol and smoking",
+    "Asked about weight loss and family history of stomach cancer",
+    "Recognised that melaena with tachycardia needs urgent assessment"
+  ]
 }

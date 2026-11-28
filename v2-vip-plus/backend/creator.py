@@ -18,6 +18,8 @@ from backend.llm import client, cost_of, sampling
 
 MALE_VOICES = {"ash", "ballad", "echo", "verse", "cedar"}
 FEMALE_VOICES = {"coral", "sage", "shimmer", "marin"}
+SPECIALTIES = ["cardiology", "neurology", "dermatology", "gastroenterology", "pulmonology", "psychiatry",
+               "general medicine"]
 SECTIONS = ["complaint", "hpi", "pmh", "meds", "social", "family", "ice"]
 AVATAR_OPTIONS = {
     "skin": ["light", "fair", "medium", "olive", "brown", "dark"],
@@ -55,8 +57,13 @@ _SL = {"type": "array", "items": _S}
 CASE_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "required": ["id", "teaching_goal", "patient", "voice", "personality", "opening_line", "trust", "facts",
-                 "negatives", "unknown_policy", "may_improvise", "patient_questions", "red_flags", "avatar", "exam"],
+                 "negatives", "unknown_policy", "may_improvise", "patient_questions", "red_flags", "avatar", "exam",
+                 "specialty", "diagnosis", "checklist"],
     "properties": {
+        "specialty": {"type": "string", "enum": SPECIALTIES},
+        "diagnosis": {"type": "object", "additionalProperties": False, "required": ["main", "differentials"],
+                      "properties": {"main": _S, "differentials": _SL}},
+        "checklist": _SL,
         "id": _S, "teaching_goal": _S, "opening_line": _S, "unknown_policy": _S,
         "patient": {"type": "object", "additionalProperties": False,
                     "required": ["name", "age", "sex", "job", "lives_with"],
@@ -110,9 +117,16 @@ Rules for the case file:
 - Never split one fact into two (e.g. "meds_surface" + "meds"): a tier-3 fact already holds both
   the vague surface answer and the truth.
 - avatar describes how the patient looks (consistent with age and sex).
+- specialty: the rotation this patient belongs to.
+- diagnosis.main: the most likely diagnosis; diagnosis.differentials: 2-4 important differentials.
+- checklist: 6 to 10 case-specific content items an OSCE examiner would tick for THIS presentation,
+  each a short action ("Asked whether the headache started suddenly (thunderclap)", "Asked about
+  NSAID use", "Checked for neck stiffness"). Generic communication items do not belong here.
 - exam: what the student finds on examination, consistent with the diagnosis: vital signs (hr, bp
   "systolic/diastolic", rr, spo2 %, temp °C), heart and lung auscultation (sound type + finding),
-  abdominal palpation (tender + finding) and the ECG (pattern + finding). Findings in clinical words.
+  abdominal palpation (tender + finding), the ECG (pattern + finding), the neurological exam (pupils,
+  neck stiffness, finding) and skin inspection (a suspicious lesion with ABCD features, or none).
+  Findings in clinical words.
 - unknown_policy: what to say about symptoms not in the file (deny, never invent).
 - trust: start 2 (1 for distrustful patients, 3 for open ones), max 5.
 """.strip()
@@ -187,15 +201,39 @@ def slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:48] or "patient"
 
 
+def _merge_split_facts(facts: list[dict]) -> list[dict]:
+    """Models sometimes split one fact into "x_surface" (the vague answer) and "x" (the truth).
+    The engine needs one fact: a tier-3 fact holds both. A tier-4 "x" stays private and the copy is dropped."""
+    by_id = {str(f.get("id", "")): f for f in facts}
+    out = []
+    for f in facts:
+        fid = str(f.get("id", ""))
+        if fid.endswith("_surface") and fid[:-8] in by_id:
+            continue  # folded into its partner below
+        if fid.endswith("_surface"):
+            f = {**f, "id": fid[:-8]}  # no partner: it simply is the fact
+        partner = by_id.get(fid + "_surface")
+        if partner and int(f.get("tier", 2)) != 4:
+            f = {**f, "tier": 3, "surface": partner.get("surface") or partner.get("lay") or partner.get("truth")}
+        out.append(f)
+    return out
+
+
 def validate_case(case: dict) -> dict:
     """Normalise a case file and raise ValueError if the patient engine could not use it."""
     case = json.loads(json.dumps(case))  # deep copy
     case["exam"] = exam_of(case)  # older case files have no exam block: normal findings
+    case.setdefault("specialty", "general medicine")
+    if case["specialty"] not in SPECIALTIES:
+        case["specialty"] = "general medicine"
+    case.setdefault("diagnosis", {"main": case.get("teaching_goal", ""), "differentials": []})
+    case["checklist"] = [str(x).strip() for x in case.get("checklist", []) if str(x).strip()]
     for key in CASE_SCHEMA["required"]:
         if key not in case:
             raise ValueError(f"missing field: {key}")
     if not case["facts"]:
         raise ValueError("the case has no facts")
+    case["facts"] = _merge_split_facts(case["facts"])
     seen = set()
     for f in case["facts"]:
         f["id"] = re.sub(r"[^a-z0-9_]+", "_", str(f.get("id", "")).lower()).strip("_")
@@ -222,7 +260,7 @@ def validate_case(case: dict) -> dict:
             f["min_trust"] = float(f.get("min_trust") or 4)
         else:
             f.pop("min_trust", None)
-    case["red_flags"] = [r for r in case.get("red_flags", []) if r in seen]
+    case["red_flags"] = sorted({r[:-8] if r.endswith("_surface") else r for r in case.get("red_flags", [])} & seen)
     voice, sex = case["voice"].get("openai_voice"), case["patient"].get("sex")
     if voice not in REALTIME_VOICES or (sex == "female" and voice in MALE_VOICES) or (sex == "male" and voice in FEMALE_VOICES):
         case["voice"]["openai_voice"] = "ash" if sex == "male" else "coral"

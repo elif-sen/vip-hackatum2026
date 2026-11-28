@@ -33,7 +33,7 @@
   },
   "opening_line": "Morning. Herbert Maier. Honestly, it's probably nothing. My wife made me come.",
   "trust": {
-    "start": 2,
+    "start": 2.0,
     "max": 5
   },
   "facts": [
@@ -139,7 +139,7 @@
       "id": "fhx",
       "section": "family",
       "tier": 4,
-      "min_trust": 4,
+      "min_trust": 4.0,
       "truth": "His father died of a heart attack at 61",
       "lay": "my dad was sixty-one when his heart gave out. I'm fifty-eight.",
       "chart": "Father: fatal MI at 61"
@@ -156,7 +156,7 @@
       "id": "ice_concern",
       "section": "ice",
       "tier": 4,
-      "min_trust": 4,
+      "min_trust": 4.0,
       "truth": "Scared it is his heart like his father, and scared of losing his bus licence and job",
       "lay": "if it's the heart... like my dad. And then they take my bus licence. Then what do I do?",
       "chart": "Concern: heart like father; losing licence"
@@ -194,11 +194,11 @@
     "Can I still drive the bus on Monday?"
   ],
   "red_flags": [
+    "fhx",
     "onset",
     "radiation",
-    "sweat",
     "smoking",
-    "fhx"
+    "sweat"
   ],
   "exam": {
     "vitals": {
@@ -223,6 +223,40 @@
     "ecg": {
       "pattern": "sinus",
       "finding": "Sinus rhythm 84/min, left ventricular hypertrophy voltage, no acute ST changes at rest"
+    },
+    "neuro": {
+      "pupils": "equal",
+      "neck_stiffness": false,
+      "finding": "Alert and oriented, pupils equal and reactive, no focal deficit, no neck stiffness"
+    },
+    "skin": {
+      "lesion": false,
+      "asymmetric": false,
+      "irregular_border": false,
+      "colours": 1,
+      "diameter_mm": 0,
+      "finding": "No rash or suspicious lesions"
     }
-  }
+  },
+  "specialty": "cardiology",
+  "diagnosis": {
+    "main": "New-onset (crescendo) angina, possible unstable angina / acute coronary syndrome",
+    "differentials": [
+      "Stable angina",
+      "Musculoskeletal chest pain",
+      "Gastro-oesophageal reflux",
+      "Aortic stenosis"
+    ]
+  },
+  "checklist": [
+    "Asked about the character of the pain (pressure, tightness)",
+    "Asked about radiation to arm, jaw or back",
+    "Asked whether the pain comes on with exertion and settles with rest",
+    "Asked about associated breathlessness, sweating or nausea",
+    "Asked about pain at rest or getting worse (unstable features)",
+    "Quantified smoking (amount and years)",
+    "Asked about blood pressure, cholesterol and diabetes",
+    "Asked about family history of heart disease",
+    "Asked about medication adherence"
+  ]
 }

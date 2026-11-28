@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VIP · Virtual Interview Patient</title>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body class="app">
 <header class="bar">
   <div class="brand"><span class="logo">VIP</span><span>Virtual Interview Patient</span></div>
-  <nav class="nav"><a href="/" aria-current="page">Interview</a><a href="/creator.html">Patient Constructor</a><a href="/lab.html">Supervisor lab</a></nav>
-  <label class="toggle team" title="Team view: the full case chart and the Director log (gives the case away)"><input type="checkbox" id="xray"> X-ray</label>
+  <nav class="nav"><a href="/" aria-current="page">Interview</a><a href="/progress.html">My progress</a><a href="/creator.html">Patient Constructor</a><a href="/lab.html">Supervisor lab</a></nav>
+  <label class="toggle team" title="For the team and judges: the full case chart (also what is still hidden) and the Director's turn-by-turn log. Gives the case away, so keep it off when practising."><input type="checkbox" id="xray"> Team view</label>
 </header>
 
 <section class="setup">
+  <label class="field" title="Practise like on a clinical rotation: only patients from this specialty">Rotation <select id="rotSel"><option value="">All rotations</option></select></label>
   <label class="field">Patient <select id="caseSel"></select></label>
   <label class="field">Language <select id="langSel"></select></label>
   <label class="field">Voice <select id="voiceSel"><option value="">case default</option></select></label>
@@ -113,14 +114,23 @@
 <section id="reportWrap" class="report" hidden>
   <div class="report-head">
     <h2>Feedback</h2>
-    <button type="button" id="feedbackBtn" class="primary">Generate feedback</button>
+  </div>
+  <div class="dx-entry">
+    <label class="field">Your working diagnosis (and differentials)
+      <textarea id="dxInput" rows="2" placeholder="e.g. Most likely unstable angina; differentials: reflux, musculoskeletal pain"></textarea>
+    </label>
+    <div class="dx-actions">
+      <label class="toggle" title="Stored only in this browser. Lets you see recurring mistakes and progress over time on 'My progress'.">
+        <input type="checkbox" id="saveProgress"> Save to my progress</label>
+      <button type="button" id="feedbackBtn" class="primary">Check diagnosis &amp; get feedback</button>
+    </div>
   </div>
   <div id="report"></div>
 </section>
 
 <audio id="remoteAudio" autoplay></audio>
-<script src="avatar.js?v=7"></script>
-<script src="exam.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="avatar.js?v=9"></script>
+<script src="exam.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
