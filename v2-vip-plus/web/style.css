@@ -377,3 +377,29 @@ ol.spikes li.done::before { content: "✓"; color: var(--accent); }
 .record { border: 1px solid var(--line); border-radius: 8px; padding: .35rem .6rem; margin-top: .4rem; background: var(--surface); }
 .record summary { cursor: pointer; display: flex; justify-content: space-between; gap: .5rem; font-weight: 600; font-size: .9rem; }
 .record p { margin: .4rem 0 .1rem; white-space: pre-line; }
+/* exam trainer */
+.trainer { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 1rem; padding: 1rem 1.4rem; max-width: 1100px; margin: 0 auto; align-items: start; }
+@media (max-width: 760px) { .trainer { grid-template-columns: 1fr; padding: .8rem; } }
+.drills { display: flex; flex-direction: column; gap: .4rem; }
+.drill { display: grid; grid-template-columns: 1.6rem 1fr auto; align-items: center; gap: .4rem; width: 100%; text-align: left; margin-top: .3rem; }
+.drill.on { border-color: var(--accent); background: var(--accent-soft); }
+.drill .icon { font-size: 1.1rem; text-align: center; }
+.drill-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.question { margin: .3rem 0 .6rem; }
+.trainer-exam .exam-stage { margin-top: 0; border-top: 0; padding-top: 0; }
+.trainer-exam .exam-canvas { height: 130px; }
+.answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; margin: .8rem 0; }
+.answers button.right, .monitor.pick .vital.abn { outline: 2px solid var(--accent); }
+.answers button.right { background: var(--accent-soft); }
+.answers button.wrong { outline: 2px solid var(--danger); }
+.monitor.pick .vital { cursor: pointer; border: 0; opacity: 1; }
+.monitor.pick .vital.picked { box-shadow: 0 0 0 3px #f0b429 inset; }
+.monitor.pick .vital.abn { color: #ff6b6b; }
+.monitor.pick .vital.fine { color: #49e08a; }
+table.lab.pick { font-size: .85rem; }
+table.lab.pick tr { cursor: pointer; }
+table.lab.pick tr.picked td { background: color-mix(in srgb, #f0b429 22%, transparent); }
+.explain { border-radius: 10px; padding: .7rem .9rem; margin: .6rem 0; line-height: 1.45; }
+.explain.ok { background: var(--accent-soft); } .explain.bad { background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.explain .muted { display: block; margin-top: .3rem; }
+.drill-actions { display: flex; gap: .5rem; justify-content: flex-end; }

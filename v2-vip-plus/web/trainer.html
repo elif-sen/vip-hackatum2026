@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pico · Exam trainer</title>
+<link rel="stylesheet" href="style.css?v=20">
+</head>
+<body class="app">
+<header class="bar">
+  <div class="brand"><span class="logo">Pico</span><span>Exam trainer</span></div>
+  <nav class="nav"><a href="/">Interview</a><a href="/bad-news.html">Bad news</a><a href="/trainer.html" aria-current="page">Exam trainer</a><a href="/progress.html">My progress</a><a href="/creator.html">Patient Constructor</a><a href="/lab.html">Quality lab</a></nav>
+</header>
+
+<main class="trainer">
+  <aside class="card drills">
+    <h3>Drills</h3>
+    <p class="muted small">Short rounds of recognition practice. Headphones for the sounds.</p>
+    <div id="drillList"></div>
+  </aside>
+
+  <section class="card drill-card">
+    <div class="drill-head">
+      <h2 id="drillTitle">Heart sounds</h2>
+      <span class="chip" id="scoreChip">0 / 0</span>
+    </div>
+    <p id="question" class="question"></p>
+    <div id="exam" class="trainer-exam"></div>
+    <div id="custom"></div>
+    <div id="answers" class="answers"></div>
+    <div id="explain" class="explain" hidden></div>
+    <div class="drill-actions">
+      <button type="button" id="replayBtn">▶ Play</button>
+      <button type="button" id="checkBtn" class="primary" hidden>Check</button>
+      <button type="button" id="nextBtn" class="primary" hidden>Next</button>
+    </div>
+  </section>
+</main>
+
+<script src="exam.js?v=20"></script>
+<script src="trainer.js?v=20"></script>
+</body>
+</html>

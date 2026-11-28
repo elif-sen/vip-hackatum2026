@@ -91,3 +91,11 @@ letters). Opening a record is logged, and the feedback grades a new criterion on
 Background: non-adherence to long-term medication is common (around half of patients, WHO report *Adherence to
 long-term therapies*, 2003), and patients often under-report over-the-counter and herbal medicines unless asked
 specifically.
+
+## Exam trainer (branch feature/exam-trainer)
+
+Short recognition drills next to the interview: heart sounds, lung sounds, ECG rhythm strips (synthesised in the
+browser, each finding equally often), and vital signs and blood results taken from the 51 case files (no names or
+diagnoses). Abnormal values use the same thresholds as the examination monitor and the reference ranges printed
+on each lab report. No model calls, so it costs nothing. Scores stay in the browser.
+Synthesised sounds are a teaching aid, not recordings; real auscultation recordings would be the next step.
