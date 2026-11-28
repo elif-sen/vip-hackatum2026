@@ -99,3 +99,16 @@ browser, each finding equally often), and vital signs and blood results taken fr
 diagnoses). Abnormal values use the same thresholds as the examination monitor and the reference ranges printed
 on each lab report. No model calls, so it costs nothing. Scores stay in the browser.
 Synthesised sounds are a teaching aid, not recordings; real auscultation recordings would be the next step.
+
+## Presenting the patient (branch feature/case-presentation)
+
+After the interview the student can present the patient as on a ward round (typed or dictated). It is graded only
+against what the patient actually said (plus name and age from the screen), so nobody is marked down for a fact
+they never found, only for leaving out or misreporting what they did find. A wrong fact costs more than a missing
+one. Pico then writes a model presentation from the same interview, naming the gaps.
+
+Items P1–P7: opening line (name, age, complaint, duration); key features of the complaint; past history,
+medication, allergies, family history; risk factors and social context; relevant negatives and red flags; own
+assessment and next step; structure and length. This follows the usual structure of the oral case presentation
+(Green EH et al. Developing and implementing universal guidelines for oral patient presentation skills. *Teach Learn Med* 2005;17(3):263–267) and the German
+"Patientenvorstellung" on the ward round.

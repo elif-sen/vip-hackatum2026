@@ -135,6 +135,16 @@
     </div>
   </div>
   <div id="report"></div>
+  <div class="rbox present-box">
+    <h3>Present your patient <span class="muted small">(optional)</span></h3>
+    <p class="muted small">As on the ward round: tell the senior doctor about this patient in about a minute. Type it, or dictate it.</p>
+    <textarea id="presentInput" rows="5" placeholder="Mr Berger is a 55-year-old ... who presents with ..."></textarea>
+    <div class="dx-actions">
+      <button type="button" id="dictateBtn" title="Record yourself; press again to stop">🎙 Dictate</button>
+      <button type="button" id="presentBtn" class="primary">Check my presentation</button>
+    </div>
+    <div id="presentReport"></div>
+  </div>
 </section>
 
 <audio id="remoteAudio" autoplay playsinline></audio>

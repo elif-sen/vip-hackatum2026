@@ -412,3 +412,12 @@ table.lab.pick tr.picked td { background: color-mix(in srgb, #f0b429 22%, transp
 @media (prefers-color-scheme: dark) { .msg.hint { background: #2b2410; color: #f3d98c; border-color: #6b5520; } .chip.timer.soon { background: #3a2e10; color: #f3d98c; } }
 .station { margin: .2rem 0; }
 .setup #voiceSel { max-width: 170px; } .setup #langSel { max-width: 130px; } .setup #rotSel { max-width: 160px; } .setup #caseSel { max-width: 190px; }
+/* case presentation */
+.present-box { margin-top: 1rem; display: flex; flex-direction: column; gap: .6rem; }
+.present-box textarea { width: 100%; }
+.present-grid { display: grid; grid-template-columns: minmax(200px, .8fr) 1.6fr; gap: 1rem; margin-top: .6rem; }
+@media (max-width: 800px) { .present-grid { grid-template-columns: 1fr; } }
+.present-grid .score { margin: 0; }
+.present-grid .score b { font-size: 2rem; }
+.model-pres { line-height: 1.55; }
+#dictateBtn.recording { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
