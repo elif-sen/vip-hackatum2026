@@ -78,6 +78,15 @@ function renderForm(c) {
   $("#a_glasses").value = String(!!c.avatar?.glasses);
   const flags = new Set(c.red_flags);
   $("#facts").replaceChildren(...c.facts.map((f) => factRow({ ...f, red_flag: flags.has(f.id) })));
+  const x = c.exam || {};
+  const fill = (sel, values, cur) => { $(sel).innerHTML = values.map((v) => opt(v, v.replace("_", " "), v === cur)).join(""); };
+  fill("#x_heart_sound", ["normal", "murmur", "irregular", "quiet"], x.heart?.sound);
+  fill("#x_lungs_sound", ["normal", "crackles", "wheeze", "reduced"], x.lungs?.sound);
+  fill("#x_ecg_pattern", ["sinus", "sinus_tachy", "st_depression", "st_elevation", "afib"], x.ecg?.pattern);
+  for (const k of ["hr", "bp", "rr", "spo2", "temp"]) $(`#x_${k}`).value = x.vitals?.[k] ?? "";
+  $("#x_heart").value = x.heart?.finding || ""; $("#x_lungs").value = x.lungs?.finding || "";
+  $("#x_abdomen").value = x.abdomen?.finding || ""; $("#x_tender").value = String(!!x.abdomen?.tender);
+  $("#x_ecg").value = x.ecg?.finding || "";
   $("#f_neg").value = c.negatives.join("\n"); $("#f_pq").value = c.patient_questions.join("\n");
   $("#f_imp").value = c.may_improvise.join("\n");
   preview(c);
@@ -106,6 +115,13 @@ function readForm() {
     c.facts.push(f);
     if (tr.querySelector(".fflag").checked) c.red_flags.push(f.id);
   }
+  c.exam = {
+    vitals: { hr: +$("#x_hr").value, bp: $("#x_bp").value.trim(), rr: +$("#x_rr").value, spo2: +$("#x_spo2").value, temp: +$("#x_temp").value },
+    heart: { sound: $("#x_heart_sound").value, finding: $("#x_heart").value.trim() },
+    lungs: { sound: $("#x_lungs_sound").value, finding: $("#x_lungs").value.trim() },
+    abdomen: { tender: $("#x_tender").value === "true", finding: $("#x_abdomen").value.trim() },
+    ecg: { pattern: $("#x_ecg_pattern").value, finding: $("#x_ecg").value.trim() },
+  };
   c.negatives = lines($("#f_neg").value); c.patient_questions = lines($("#f_pq").value);
   c.may_improvise = lines($("#f_imp").value);
   return c;

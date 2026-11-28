@@ -177,6 +177,16 @@ RUBRIC = {
 }
 
 
+# Only in advanced mode, where the student can examine the patient.
+RUBRIC_ADVANCED = {
+    "S13": "Examined the relevant systems and checked vital signs, and the choice of examination fits the history",
+}
+
+
+def rubric_for(advanced: bool) -> dict:
+    return {**RUBRIC, **(RUBRIC_ADVANCED if advanced else {})}
+
+
 FEEDBACK_RUBRIC_TEXT = "\n".join(f"   {k}: {v}" for k, v in RUBRIC.items())
 
 
@@ -196,6 +206,9 @@ with a simulated patient. You receive the transcript, the case file and computed
    it is not passed. The comment quotes or points to the moment (or says what was missing):
 {rubric}
 5. overall_score: 0 to 10, as an OSCE examiner would (5 = borderline pass).
+6. If the payload contains "examinations" (lines starting with EXAM in the transcript), also grade
+   S13: were the relevant systems examined, were the findings acted on (e.g. tachycardia + melaena),
+   and did the student tell the patient what they were doing.
 Write every text field in {{language}}.
 """.strip().format(rubric=FEEDBACK_RUBRIC_TEXT)
 

@@ -18,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from backend import cascade, creator
+from backend.exam import EXAM_NAMES, exam_of, reaction_note
 from backend.cases import list_cases, load_case, save_case
 from backend.config import (LANGUAGES, OPENAI_API_KEY, REALTIME_MODEL, REALTIME_VOICES, RESULTS_DIR, TEXT_MODEL,
                             TRANSCRIBE_MODEL, WEB_DIR)
@@ -41,6 +42,8 @@ class Session:
     voice: str = "ash"
     voice_style: str = ""
     tts_queue: dict = field(default_factory=dict)  # token -> text waiting to be streamed as speech
+    advanced: bool = False                         # advanced mode: physical examination is available
+    exams: list[dict] = field(default_factory=list)
     transcript: list[dict] = field(default_factory=list)  # [{"role": "student"|"patient"|"note", "text": str}]
     text_cost: float = 0.0  # USD spent on text-model calls in voice mode (Director, feedback)
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
@@ -91,7 +94,7 @@ async def health():
 async def options():
     return {"voices": REALTIME_VOICES, "languages": LANGUAGES, "strategies": STRATEGIES,
             "voice_strategies": list(VOICE_STRATEGIES), "personalities": list(creator.PERSONALITIES),
-            "avatar": creator.AVATAR_OPTIONS, "styles": list(STYLES)}
+            "avatar": creator.AVATAR_OPTIONS, "styles": list(STYLES), "exams": EXAM_NAMES}
 
 
 @app.get("/api/cases")
@@ -111,6 +114,7 @@ class SessionIn(BaseModel):
     strategy: str = "director"
     language: str = "en"
     voice: str | None = None  # overrides the case's voice
+    advanced: bool = False    # adds physical examination
 
 
 @app.post("/api/session")
@@ -141,7 +145,7 @@ async def new_session(body: SessionIn):
 
     sid = os.urandom(8).hex()
     s = Session(case=case, engine=engine, mode=body.mode, language=body.language, voice=voice,
-                voice_style=case["voice"]["style"])
+                voice_style=case["voice"]["style"], advanced=body.advanced)
     if body.mode == "cascade":
         out["audio_url"] = _queue_speech(sid, s, opening)
     s.transcript.append({"role": "patient", "text": opening})
@@ -149,6 +153,7 @@ async def new_session(body: SessionIn):
     return {
         "session_id": sid,
         "mode": body.mode,
+        "advanced": body.advanced,
         "strategy": strategy,
         "language": body.language,
         "voice": voice,
@@ -228,13 +233,13 @@ class ChatIn(BaseModel):
 
 @app.post("/api/chat")
 async def chat(body: ChatIn):
+    """Returns as soon as the reply exists; the Director's audit runs in the background (/api/settle)."""
     s = _session(body.session_id)
     async with s.lock:
-        r = await s.engine.turn(body.text)
+        r = await s.engine.respond(body.text)
         s.transcript += [{"role": "student", "text": body.text}, {"role": "patient", "text": r["reply"]}]
-        if r["note"]:
-            s.transcript.append({"role": "note", "text": r["note"]})
-        return {**r, "ledger": s.ledger.view(s.case), "text_cost": round(s.cost, 5)}
+        s.engine.settle_soon()
+        return r
 
 
 # ---------------------------------------------------------------- cascade voice
@@ -297,8 +302,9 @@ class SettleIn(BaseModel):
     session_id: str
 
 
+@app.post("/api/settle")
 @app.post("/api/cascade/settle")
-async def cascade_settle(body: SettleIn):
+async def settle(body: SettleIn):
     """The Director's audit of the last reply: chart, trust, emotion for the avatar, correction note."""
     s = _session(body.session_id)
     r = await s.engine.settled()
@@ -307,6 +313,46 @@ async def cascade_settle(body: SettleIn):
     if r["note"] and (not s.transcript or s.transcript[-1]["text"] != r["note"]):
         s.transcript.append({"role": "note", "text": r["note"]})
     return {**r, "ledger": s.ledger.view(s.case), "text_cost": round(s.cost, 5)}
+
+
+# ---------------------------------------------------------------- examination (advanced mode)
+class ExamIn(BaseModel):
+    session_id: str
+    part: str
+
+
+@app.post("/api/exam")
+async def examine(body: ExamIn):
+    """The student examines one system. Returns the findings and the patient's reaction.
+
+    Text and Voice+ get the reaction line here; realtime voice gets the stage-direction note to send itself.
+    """
+    s = _session(body.session_id)
+    if not s.advanced:
+        raise HTTPException(422, "Examination is only available in advanced mode.")
+    if body.part not in EXAM_NAMES:
+        raise HTTPException(422, f"Unknown examination '{body.part}'")
+    exam = exam_of(s.case)
+    finding = exam[body.part]
+    note = reaction_note(s.case, body.part)
+    async with s.lock:
+        if body.part == "vitals":
+            summary = (f"HR {finding['hr']}/min · BP {finding['bp']} · RR {finding['rr']}/min · "
+                       f"SpO₂ {finding['spo2']}% · {finding['temp']} °C")
+        else:
+            summary = finding["finding"]
+        s.exams.append({"part": body.part, "name": EXAM_NAMES[body.part], "finding": summary})
+        s.transcript.append({"role": "exam", "text": f"{EXAM_NAMES[body.part]}: {summary}"})
+        out = {"part": body.part, "name": EXAM_NAMES[body.part], "finding": finding, "summary": summary,
+               "hr": exam["vitals"]["hr"], "rr": exam["vitals"]["rr"]}  # heart sounds and ECG run at the real rate
+        if s.mode == "voice":
+            return {**out, "note": note}
+        line = await s.engine.react(note)
+        s.transcript.append({"role": "patient", "text": line})
+        out["reaction"] = line
+        if s.mode == "cascade":
+            out["audio_url"] = _queue_speech(body.session_id, s, line)
+        return {**out, "text_cost": round(s.cost, 5)}
 
 
 # ---------------------------------------------------------------- feedback
@@ -321,7 +367,7 @@ async def feedback(body: FeedbackIn):
     s = _session(body.session_id)
     async with s.lock:
         await s.engine.settled()  # Voice+ may still be auditing the last reply
-        report = await build_feedback(s.case, s.ledger, s.transcript, body.latencies, s.language)
+        report = await build_feedback(s.case, s.ledger, s.transcript, body.latencies, s.language, s.exams)
         s.text_cost += report.pop("feedback_cost")
         report["cost_usd"] = {"voice": round(body.voice_cost, 4), "text": round(s.cost, 4),
                               "total": round(body.voice_cost + s.cost, 4)}

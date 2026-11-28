@@ -38,6 +38,9 @@ const st = {
   cost: { voice: 0, text: 0, inTokens: 0, cachedTokens: 0 },
   avatar: null,
   options: null,
+  level: "base",
+  exams: [],            // examinations done this interview (advanced level)
+  lastLedger: null,
 };
 
 // ------------------------------------------------------------------ helpers
@@ -64,9 +67,11 @@ function setStatus(text, live = false) {
 }
 
 function addMsg(role, text, pending = false) {
+  $("#transcript .empty-chat")?.remove();
   const el = document.createElement("div");
   el.className = `msg ${role}${pending ? " pending" : ""}`;
-  el.innerHTML = `<span class="who">${role === "student" ? "You" : esc(st.session?.patient.name || "Patient")}</span><span class="txt">${esc(text)}</span>`;
+  const who = role === "student" ? "You" : role === "exam" ? "Examination" : esc(st.session?.patient.name || "Patient");
+  el.innerHTML = `<span class="who">${who}</span><span class="txt">${esc(text)}</span>`;
   $("#transcript").appendChild(el);
   $("#transcript").scrollTop = $("#transcript").scrollHeight;
   return el;
@@ -84,9 +89,11 @@ function renderLedger(v) {
     return `<span class="cell ${cls}"></span>`;
   }).join("");
   $("#trustCells").innerHTML = cells;
-  $("#trustNum").textContent = `${v.trust} / 5`;
+  $("#trustCells").title = `${v.trust} / 5`;
   $("#coverage").textContent = `${v.found} / ${v.total} facts`;
   st.avatar?.setTrust(v.trust);
+  st.lastLedger = v;
+  renderNotes();
 
   const sections = [];
   for (const f of v.facts) {
@@ -117,6 +124,48 @@ function setEmotion(name) {
   if (!name) return;
   st.avatar?.setEmotion(name);
   $("#emotion").textContent = name;
+}
+
+// Auto-notes: only what the student has actually uncovered, as short clinical notes (no placeholders,
+// so the panel never shows what is still missing).
+function renderNotes() {
+  const v = st.lastLedger;
+  const groups = [];
+  for (const f of v?.facts || []) {
+    if (f.state !== "on" && f.state !== "surface") continue;
+    let g = groups.find((x) => x.title === f.section_title);
+    if (!g) groups.push(g = { title: f.section_title, items: [] });
+    g.items.push(f.state === "on" ? esc(f.label) : `<span class="vague">said “${esc(f.surface)}” (not quantified yet)</span>`);
+  }
+  if (st.exams.length) groups.push({ title: "Examination", items: st.exams.map((e) => `<b>${esc(e.name)}:</b> ${esc(e.summary)}`) });
+  $("#notes").innerHTML = groups.length
+    ? groups.map((g) => `<div class="note-group"><b>${esc(g.title)}</b><ul>${g.items.map((i) => `<li>${i}</li>`).join("")}</ul></div>`).join("")
+    : '<p class="muted small">Facts you uncover appear here as short clinical notes.</p>';
+  $("#notes").scrollTop = $("#notes").scrollHeight;
+}
+
+// ------------------------------------------------------------------ examination (advanced level)
+async function examine(part) {
+  if (!st.session || !$("#startBtn").hidden) { banner("Start the interview first."); return null; }
+  const r = await api("/api/exam", { session_id: st.session.session_id, part });
+  st.exams.push({ name: r.name, summary: r.summary });
+  addMsg("exam", `${r.name}: ${r.summary}`);
+  renderNotes();
+  if (r.reaction) {
+    addMsg("patient", r.reaction);
+    if (r.audio_url) playPatient(r.audio_url); else st.avatar?.speak(r.reaction);
+  } else if (r.note && st.dc?.readyState === "open") {
+    sendSystemNote(r.note);
+    st.dc.send(JSON.stringify({ type: "response.create" }));
+  }
+  if (r.text_cost) setTextCost(r.text_cost);
+  return r;
+}
+
+function setLevel(level) {
+  st.level = level;
+  document.querySelectorAll("#levelSeg button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.level === level)));
+  $("#examCard").hidden = level !== "advanced";
 }
 
 function logDirector(audit, delta, note, extra = {}) {
@@ -477,25 +526,26 @@ async function sendCascade({ blob, text }) {
 }
 
 // ------------------------------------------------------------------ text mode
-async function sendText(text) {
+function sendText(text) {
+  // questions typed while the patient is still answering are queued, never dropped
   addMsg("student", text);
-  const wait = addMsg("patient", "…", true);
-  $("#sendBtn").disabled = true;
-  const t0 = performance.now();
-  try {
-    const r = await api("/api/chat", { session_id: st.session.session_id, text });
-    setMsg(wait, r.reply);
-    st.avatar?.speak(r.reply);
-    recordLatency(r.reply_ms ?? performance.now() - t0); // time until the reply was ready (router/gate included)
-    renderLedger(r.ledger);
-    logDirector(r.audit, r.delta, r.note, r);
-    setTextCost(r.text_cost);
-  } catch (e) {
-    setMsg(wait, "(no reply)");
-    banner(e.message, "error");
-  } finally {
-    $("#sendBtn").disabled = false;
-  }
+  st.queue = st.queue.then(async () => {
+    const wait = addMsg("patient", "…", true);
+    const t0 = performance.now();
+    try {
+      const r = await api("/api/chat", { session_id: st.session.session_id, text });
+      setMsg(wait, r.reply);
+      st.avatar?.speak(r.reply);
+      recordLatency(performance.now() - t0);  // what the student felt: request to reply on screen
+      const a = await api("/api/settle", { session_id: st.session.session_id });  // the Director's audit
+      renderLedger(a.ledger);
+      logDirector(a.audit, a.delta, a.note, r);
+      setTextCost(a.text_cost);
+    } catch (e) {
+      setMsg(wait, "(no reply)");
+      banner(e.message, "error");
+    }
+  });
 }
 
 // ------------------------------------------------------------------ lifecycle
@@ -505,7 +555,9 @@ async function start() {
   $("#dirlog").innerHTML = "";
   $("#report").innerHTML = "";
   $("#reportWrap").hidden = true;
-  st.pending = []; st.turns = []; st.latencies = []; st.lastFacts = {}; st.t0 = null;
+  st.pending = []; st.turns = []; st.latencies = []; st.lastFacts = {}; st.t0 = null; st.exams = [];
+  $("#myNotes").value = "";
+  window.Exam?.stop();
   st.cost = { voice: 0, text: 0, inTokens: 0, cachedTokens: 0 };
   renderCost();
   $("#latLast").textContent = "—"; $("#latStats").textContent = "p50 — · p95 — · n 0";
@@ -515,7 +567,7 @@ async function start() {
     const wanted = $("#stratSel").value;
     const s = await api("/api/session", {
       case_id: $("#caseSel").value, mode: st.mode, strategy: wanted,
-      language: $("#langSel").value, voice: $("#voiceSel").value || null,
+      language: $("#langSel").value, voice: $("#voiceSel").value || null, advanced: st.level === "advanced",
     });
     st.session = s;
     const p = s.patient;
@@ -562,6 +614,7 @@ function stopMedia() {
 
 function hangUp() {
   stopMedia();
+  window.Exam?.stop();
   setStatus("ended");
   $("#typeInput").disabled = true; $("#sendBtn").disabled = true;
   $("#hangBtn").hidden = true; $("#muteBtn").hidden = true; $("#startBtn").hidden = false;
@@ -660,8 +713,8 @@ async function init() {
   } catch (e) { banner(e.message, "error"); }
   $("#caseSel").addEventListener("change", () => { if (!st.pc) showPatient($("#caseSel").value); });
 
-  let xray = true;
-  try { xray = localStorage.getItem("vip-xray") !== "0"; } catch (_) {}
+  let xray = false;  // the case chart gives the case away: team view only
+  try { xray = localStorage.getItem("vip-xray") === "1"; } catch (_) {}
   $("#xray").checked = xray;
   document.body.classList.toggle("xray-off", !xray);
   $("#xray").addEventListener("change", (e) => {
@@ -669,11 +722,21 @@ async function init() {
     try { localStorage.setItem("vip-xray", e.target.checked ? "1" : "0"); } catch (_) {}
   });
 
-  document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".seg button[data-mode]").forEach((b) => b.addEventListener("click", () => {
     if (st.pc || (st.session && !$("#hangBtn").hidden)) return; // don't switch mid-interview
     st.mode = b.dataset.mode;
-    document.querySelectorAll(".seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    document.querySelectorAll(".seg button[data-mode]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
   }));
+  document.querySelectorAll("#levelSeg button").forEach((b) => b.addEventListener("click", () => {
+    if (st.session && !$("#hangBtn").hidden) return;  // don't switch mid-interview
+    setLevel(b.dataset.level);
+  }));
+  window.Exam.mount($("#exam"), examine);
+  $("#autoNotes").addEventListener("change", (e) => {
+    $("#autoNotesBox").hidden = !e.target.checked;
+    try { localStorage.setItem("vip-autonotes", e.target.checked ? "1" : "0"); } catch (_) {}
+  });
+  try { if (localStorage.getItem("vip-autonotes") === "0") { $("#autoNotes").checked = false; $("#autoNotesBox").hidden = true; } } catch (_) {}
   $("#startBtn").addEventListener("click", start);
   $("#hangBtn").addEventListener("click", hangUp);
   $("#muteBtn").addEventListener("click", toggleMute);

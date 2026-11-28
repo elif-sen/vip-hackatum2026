@@ -8,41 +8,42 @@ from backend.config import FEEDBACK_MODEL
 from backend.ledger import Ledger
 from backend.llm import client, cost_of, sampling
 from backend.config import LANGUAGES
-from backend.prompts import FEEDBACK_INSTRUCTIONS, RUBRIC
+from backend.prompts import FEEDBACK_INSTRUCTIONS, rubric_for
 
 HISTORY_FIELDS = ["presenting_complaint", "onset_and_timing", "character_and_site", "radiation",
                   "severity", "associated_symptoms", "past_medical_history", "medication",
                   "allergies", "family_history", "social_history", "ideas", "concerns", "expectations"]
 
-FEEDBACK_SCHEMA = {
-    "type": "object",
-    "additionalProperties": False,
-    "required": ["history", "strengths", "next_time", "rubric", "overall_score"],
-    "properties": {
-        "history": {
-            "type": "object",
-            "additionalProperties": False,
-            "required": HISTORY_FIELDS,
-            "properties": {k: {"type": "string"} for k in HISTORY_FIELDS},
-        },
-        "strengths": {"type": "array", "items": {"type": "string"}},
-        "next_time": {"type": "array", "items": {"type": "string"}},
-        "rubric": {
-            "type": "array",
-            "items": {
+def feedback_schema(criteria: list[str]) -> dict:
+    return {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["history", "strengths", "next_time", "rubric", "overall_score"],
+        "properties": {
+            "history": {
                 "type": "object",
                 "additionalProperties": False,
-                "required": ["id", "passed", "comment"],
-                "properties": {
-                    "id": {"type": "string", "enum": list(RUBRIC)},
-                    "passed": {"type": "boolean"},
-                    "comment": {"type": "string"},
+                "required": HISTORY_FIELDS,
+                "properties": {k: {"type": "string"} for k in HISTORY_FIELDS},
+            },
+            "strengths": {"type": "array", "items": {"type": "string"}},
+            "next_time": {"type": "array", "items": {"type": "string"}},
+            "rubric": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "required": ["id", "passed", "comment"],
+                    "properties": {
+                        "id": {"type": "string", "enum": criteria},
+                        "passed": {"type": "boolean"},
+                        "comment": {"type": "string"},
+                    },
                 },
             },
+            "overall_score": {"type": "integer"},
         },
-        "overall_score": {"type": "integer"},
-    },
-}
+    }
 
 
 def _pct(values: list[float], q: float) -> float | None:
@@ -98,25 +99,29 @@ def compute_metrics(case: dict, ledger: Ledger, transcript: list[dict], latencie
 
 
 async def build_feedback(case: dict, ledger: Ledger, transcript: list[dict], latencies: list[float],
-                         language: str = "en") -> dict:
+                         language: str = "en", exams: list[dict] | None = None) -> dict:
+    rubric = rubric_for(bool(exams))
     metrics = compute_metrics(case, ledger, transcript, latencies)
     payload = {
         "transcript": [f"{t['role'].upper()}: {t['text']}" for t in transcript if t["role"] != "note"],
         "case": {"teaching_goal": case["teaching_goal"], "facts": case["facts"], "red_flags": case.get("red_flags", [])},
         "metrics": {k: metrics[k] for k in ("coverage", "communication")},
     }
+    if exams:
+        payload["examinations"] = exams
+        payload["case"]["exam_findings"] = case.get("exam")
     r = await client().responses.create(
         model=FEEDBACK_MODEL,
         instructions=FEEDBACK_INSTRUCTIONS.replace(
             "{language}", "English" if language == "auto" else LANGUAGES.get(language, "English")),
         input=json.dumps(payload, ensure_ascii=False),
-        text={"format": {"type": "json_schema", "name": "feedback", "schema": FEEDBACK_SCHEMA, "strict": True}},
+        text={"format": {"type": "json_schema", "name": "feedback", "schema": feedback_schema(list(rubric)), "strict": True}},
         **sampling(FEEDBACK_MODEL, 0.2),
     )
     out = json.loads(r.output_text)
     seen = {row["id"]: row for row in out["rubric"]}
     rows = []  # exactly one row per criterion, in rubric order
-    for k, text in RUBRIC.items():
+    for k, text in rubric.items():
         row = seen.get(k, {"passed": False, "comment": "not assessed"})
         rows.append({"id": k, "criterion": text, "passed": row["passed"], "comment": row["comment"]})
     out["rubric"] = rows

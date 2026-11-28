@@ -5,7 +5,9 @@ from dataclasses import dataclass, field
 from backend.cases import SECTION_TITLES, fact_tiers
 
 # Trust change per student communication act (labelled by the Director).
-ACT_DELTA = {"empathy": 1.0, "open": 1.0, "summary": 1.0, "jargon": -1.0, "dismissive": -1.0}
+# Tuned so a respectful student reaches trust 4 (private facts unlock) in about 4-6 turns.
+ACT_DELTA = {"empathy": 1.5, "open": 1.0, "summary": 1.0, "explaining": 0.5, "closed": 0.25, "other": 0.25,
+             "jargon": -0.5, "dismissive": -1.0}
 
 TRUST_STYLE = [
     "You are closed off, answer in as few words as possible and want to leave.",
@@ -60,10 +62,10 @@ class Ledger:
         self.acts.append(act)
         self.closed_streak = self.closed_streak + 1 if act == "closed" else 0
         delta = ACT_DELTA.get(act, 0.0)
-        if self.closed_streak >= 3:
-            delta -= 0.5
+        if self.closed_streak >= 6:  # a long interrogation of yes/no questions feels cold
+            delta -= 0.25
         if interrupted:
-            delta -= 0.5
+            delta -= 0.25
             self.interruptions += 1
         before = self.trust
         self.trust = max(0.0, min(5.0, self.trust + delta))

@@ -1,158 +1,213 @@
 "use strict";
 
-/* Procedural patient avatar: an SVG face built from the case's `avatar` block.
+/* Procedural patient avatar: an SVG portrait built from the case's `avatar` block.
  *
  *   const av = Avatar.mount(el, { avatar, patient });
  *   av.setEmotion("worried")   // from the Director's patient_emotion
  *   av.setTrust(3.5)           // brows relax as trust grows
- *   av.setLevel(0.4)           // mouth opening from the live audio level (voice mode)
+ *   av.setLevel(0.4)           // mouth opening from the live audio level (voice modes)
  *   av.speak("text…")          // simulated talking for text mode
  *   av.destroy()
  *
- * No external service: it runs in the browser, costs nothing and never adds latency.
+ * Runs in the browser: no external service, no cost, no latency.
  */
 (function () {
-  const SKIN = { light: "#f6d7c3", fair: "#efc3a4", medium: "#d9a27c", olive: "#c08a5b", brown: "#8d5a3b", dark: "#5c3a24" };
-  const HAIR = { black: "#1f1a17", dark_brown: "#3b2a20", brown: "#6b4a2f", blonde: "#d8b36a", red: "#a4482a", grey: "#9b9b9b", white: "#e4e4e4" };
-  const SHIRTS = ["#2f5d8a", "#7a4b8c", "#3d7a5a", "#8a5a2f", "#5a6578", "#9c3d45", "#2f7a7a"];
+  const SKIN = { light: "#f7dccb", fair: "#efc6a8", medium: "#d8a37f", olive: "#bf8b5e", brown: "#8e5b3c", dark: "#5e3b26" };
+  const HAIR = { black: "#221c19", dark_brown: "#3e2b20", brown: "#6e4a2e", blonde: "#d6b06a", red: "#a84a2a", grey: "#a3a3a3", white: "#e8e8e8" };
+  const IRIS = ["#5b3a22", "#3b6a8c", "#4f6b3a", "#6b4a2b", "#2f2a26"];
+  const SHIRTS = [["#2f5d8a", "#244a6f"], ["#6c4b8c", "#553a70"], ["#3d7a5a", "#2f6047"], ["#8a5a2f", "#6f4824"],
+                  ["#56627a", "#434d61"], ["#9c3d45", "#7d3037"], ["#2f7a7a", "#246161"]];
 
-  // curve: smile (+) / frown (-); inner/outer: brow offsets in px (negative = raised); eye: eyelid opening
+  // curve: smile (+) / frown (-); inner/outer: brow offsets (negative = raised); eye: lid opening
   const EMOTIONS = {
-    neutral: { curve: 0.1, inner: 0, outer: 0, eye: 1, blush: 0, sweat: 0 },
-    worried: { curve: -0.4, inner: -4, outer: 1, eye: 1.05, blush: 0, sweat: 0.6 },
-    scared: { curve: -0.6, inner: -6, outer: -2, eye: 1.25, blush: 0, sweat: 1 },
-    embarrassed: { curve: 0.2, inner: -2, outer: 0, eye: 0.82, blush: 1, sweat: 0 },
-    amused: { curve: 0.9, inner: 0, outer: -2, eye: 0.8, blush: 0.2, sweat: 0 },
-    irritated: { curve: -0.5, inner: 5, outer: -2, eye: 0.75, blush: 0.3, sweat: 0 },
-    relieved: { curve: 0.6, inner: -1, outer: -1, eye: 0.95, blush: 0, sweat: 0 },
-    sad: { curve: -0.7, inner: -5, outer: 2, eye: 0.85, blush: 0, sweat: 0 },
+    neutral: { curve: 0.12, inner: 0, outer: 0, eye: 1, blush: 0, sweat: 0, tilt: 0 },
+    worried: { curve: -0.45, inner: -5, outer: 1, eye: 1.05, blush: 0, sweat: 0.6, tilt: -1.5 },
+    scared: { curve: -0.6, inner: -7, outer: -2, eye: 1.3, blush: 0, sweat: 1, tilt: 0 },
+    embarrassed: { curve: 0.25, inner: -2, outer: 0, eye: 0.8, blush: 1, sweat: 0, tilt: 3 },
+    amused: { curve: 1, inner: 0, outer: -2, eye: 0.78, blush: 0.25, sweat: 0, tilt: 2 },
+    irritated: { curve: -0.5, inner: 6, outer: -2, eye: 0.72, blush: 0.35, sweat: 0, tilt: -1 },
+    relieved: { curve: 0.65, inner: -1, outer: -1, eye: 0.92, blush: 0, sweat: 0, tilt: 1 },
+    sad: { curve: -0.75, inner: -6, outer: 2, eye: 0.82, blush: 0, sweat: 0, tilt: -3 },
   };
 
-  function hash(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
+  const hash = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
+
+  function shade(hex, amt) {  // amt -1..1: darker..lighter
+    const n = parseInt(hex.slice(1), 16);
+    const f = (c) => Math.max(0, Math.min(255, Math.round(c + (amt < 0 ? c * amt : (255 - c) * amt))));
+    return "#" + [n >> 16, (n >> 8) & 255, n & 255].map((c) => f(c).toString(16).padStart(2, "0")).join("");
+  }
 
   function defaults(patient = {}) {
     const female = patient.sex === "female", age = patient.age || 50;
-    return {
-      skin: "fair",
-      hair_style: female ? "bob" : age > 55 ? "receding" : "short",
-      hair_color: age > 60 ? "grey" : "brown",
-      facial_hair: "none",
-      glasses: age > 60,
-    };
+    return { skin: "fair", hair_style: female ? "bob" : age > 55 ? "receding" : "short",
+             hair_color: age > 60 ? "grey" : "brown", facial_hair: "none", glasses: age > 60 };
   }
 
-  function hairBack(style, color) {
-    if (style === "long") return `<path fill="${color}" d="M44,90 Q40,40 100,30 Q160,40 156,90 L162,190 Q100,200 38,190 Z"/>`;
-    if (style === "bob") return `<path fill="${color}" d="M44,90 Q40,38 100,30 Q160,38 156,90 L158,148 Q140,158 128,150 L72,150 Q60,158 42,148 Z"/>`;
-    if (style === "bun") return `<circle cx="100" cy="26" r="17" fill="${color}"/>`;
+  function hairBack(style, id) {
+    const f = `url(#${id}-hair)`;
+    if (style === "long") return `<path fill="${f}" d="M42,92 Q36,34 100,26 Q164,34 158,92 L166,196 Q100,210 34,196 Z"/>`;
+    if (style === "bob") return `<path fill="${f}" d="M42,92 Q38,32 100,26 Q162,32 158,92 L160,150 Q142,162 126,152 L74,152 Q58,162 40,150 Z"/>`;
+    if (style === "bun") return `<circle cx="100" cy="24" r="18" fill="${f}"/>`;
     return "";
   }
 
-  function hairFront(style, color) {
+  function hairFront(style, id, hair) {
+    const f = `url(#${id}-hair)`, hl = shade(hair, 0.25);
     switch (style) {
-      case "bald": return `<path d="M76,46 Q92,38 108,42" stroke="#fff" stroke-opacity=".25" stroke-width="5" fill="none" stroke-linecap="round"/>`;
-      case "receding": return `<path fill="${color}" d="M48,96 Q44,64 58,52 Q60,70 56,96 Z"/><path fill="${color}" d="M152,96 Q156,64 142,52 Q140,70 144,96 Z"/>
-        <path fill="${color}" opacity=".55" d="M62,50 Q100,30 138,50 Q120,42 100,42 Q80,42 62,50 Z"/>`;
-      case "side_part": return `<path fill="${color}" d="M48,92 Q44,36 100,32 Q156,36 152,92 Q148,64 132,56 Q100,62 70,48 Q56,58 48,92 Z"/>`;
-      case "curly": return [[56, 70], [62, 52], [78, 40], [96, 35], [114, 37], [131, 44], [143, 58], [147, 76], [52, 86], [149, 90]]
-        .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="13" fill="${color}"/>`).join("");
-      case "bob": case "long": return `<path fill="${color}" d="M46,96 Q42,34 100,32 Q158,34 154,96 Q150,66 128,58 Q104,70 80,56 Q52,66 46,96 Z"/>`;
-      case "bun": return `<path fill="${color}" d="M48,92 Q44,38 100,36 Q156,38 152,92 Q146,58 100,54 Q54,58 48,92 Z"/>`;
-      default: return `<path fill="${color}" d="M48,90 Q46,38 100,33 Q154,38 152,90 Q148,60 100,57 Q52,60 48,90 Z"/>`;
+      case "bald": return `<ellipse cx="88" cy="46" rx="16" ry="6" fill="#fff" opacity=".18" transform="rotate(-12 88 46)"/>`;
+      case "receding": return `<path fill="${f}" d="M47,98 Q42,62 58,48 Q62,72 57,98 Z"/><path fill="${f}" d="M153,98 Q158,62 142,48 Q138,72 143,98 Z"/>
+        <path fill="${f}" opacity=".5" d="M64,48 Q100,30 136,48 Q118,40 100,40 Q82,40 64,48 Z"/>`;
+      case "side_part": return `<path fill="${f}" d="M47,94 Q42,32 100,28 Q158,32 153,94 Q149,62 132,54 Q100,62 68,46 Q54,58 47,94 Z"/>
+        <path d="M70,44 Q100,56 130,52" stroke="${hl}" stroke-width="2" fill="none" opacity=".6"/>`;
+      case "curly": return [[54, 72], [60, 52], [76, 38], [95, 32], [114, 34], [132, 42], [145, 56], [149, 76], [50, 90], [151, 92], [86, 42], [106, 44], [124, 50]]
+        .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="13" fill="${f}"/>`).join("");
+      case "bob": case "long": return `<path fill="${f}" d="M45,98 Q40,30 100,28 Q160,30 155,98 Q150,64 126,56 Q102,70 78,54 Q50,64 45,98 Z"/>
+        <path d="M76,40 Q96,34 118,38" stroke="${hl}" stroke-width="3" fill="none" opacity=".5" stroke-linecap="round"/>`;
+      case "bun": return `<path fill="${f}" d="M47,94 Q42,34 100,32 Q158,34 153,94 Q146,56 100,52 Q54,56 47,94 Z"/>`;
+      default: return `<path fill="${f}" d="M47,92 Q44,34 100,29 Q156,34 153,92 Q148,58 100,55 Q52,58 47,92 Z"/>
+        <path d="M74,40 Q100,33 126,40" stroke="${hl}" stroke-width="3" fill="none" opacity=".45" stroke-linecap="round"/>`;
     }
   }
 
-  function facialHair(kind, color) {
-    const moustache = `<path fill="${color}" d="M82,123 Q100,113 118,123 Q110,128 100,124 Q90,128 82,123 Z"/>`;
-    const jaw = "M52,106 Q56,152 100,162 Q144,152 148,106 Q144,140 118,146 Q100,150 82,146 Q56,140 52,106 Z";
+  function facialHair(kind, hair) {
+    const moustache = `<path fill="${hair}" d="M81,124 Q100,114 119,124 Q111,130 100,126 Q89,130 81,124 Z"/>`;
+    const jaw = "M50,106 Q54,156 100,166 Q146,156 150,106 Q146,144 120,150 Q100,154 80,150 Q54,144 50,106 Z";
     if (kind === "moustache") return moustache;
-    if (kind === "beard") return `<path fill="${color}" d="${jaw}"/>${moustache}`;
-    if (kind === "stubble") return `<path fill="${color}" opacity=".28" d="${jaw}"/><path fill="${color}" opacity=".28" d="M80,122 Q100,114 120,122 L118,128 Q100,124 82,128 Z"/>`;
+    if (kind === "beard") return `<path fill="${hair}" d="${jaw}"/>${moustache}`;
+    if (kind === "stubble") return `<path fill="${hair}" opacity=".22" d="${jaw}"/><path fill="${hair}" opacity=".25" d="M80,123 Q100,115 120,123 L118,129 Q100,125 82,129 Z"/>`;
     return "";
   }
 
   function mount(el, { avatar, patient = {} } = {}) {
     const a = { ...defaults(patient), ...(avatar || {}) };
+    const id = "av" + Math.random().toString(36).slice(2, 8);
     const skin = SKIN[a.skin] || SKIN.fair, hair = HAIR[a.hair_color] || HAIR.brown;
-    const shirt = SHIRTS[hash(patient.name) % SHIRTS.length];
-    const wrinkles = Math.max(0, Math.min(1, ((patient.age || 40) - 45) / 35));
-    const clip = "avclip" + Math.random().toString(36).slice(2, 8);
+    const [shirt, shirtDark] = SHIRTS[hash(patient.name) % SHIRTS.length];
+    const iris = IRIS[hash(patient.name + "eye") % IRIS.length];
+    const age = patient.age || 40, wrinkles = Math.max(0, Math.min(1, (age - 42) / 35));
+    const brow = a.hair_style === "bald" || a.hair_color === "white" ? shade(hair, -0.45) : shade(hair, -0.1);
+    const lip = shade(skin, -0.32);
 
     el.innerHTML = `
 <svg class="avatar-svg" viewBox="0 0 200 220" role="img" aria-label="${patient.name || "Patient"}">
-  <defs><clipPath id="${clip}"><circle cx="100" cy="112" r="100"/></clipPath></defs>
-  <g clip-path="url(#${clip})">
+  <defs>
+    <clipPath id="${id}-clip"><circle cx="100" cy="112" r="100"/></clipPath>
+    <radialGradient id="${id}-skin" cx="45%" cy="38%" r="70%"><stop offset="0" stop-color="${shade(skin, 0.12)}"/><stop offset=".7" stop-color="${skin}"/><stop offset="1" stop-color="${shade(skin, -0.18)}"/></radialGradient>
+    <linearGradient id="${id}-hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(hair, 0.15)}"/><stop offset="1" stop-color="${shade(hair, -0.2)}"/></linearGradient>
+    <linearGradient id="${id}-shirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shirt}"/><stop offset="1" stop-color="${shirtDark}"/></linearGradient>
+    <clipPath id="${id}-mouth"><path class="av-mouth-clip"/></clipPath>
+  </defs>
+  <g clip-path="url(#${id}-clip)">
   <circle cx="100" cy="112" r="100" class="av-bg"/>
   <g class="av-body">
-    <path fill="${shirt}" d="M22,220 Q26,176 70,168 L130,168 Q174,176 178,220 Z"/>
-    <path fill="${skin}" d="M84,140 L116,140 L118,172 Q100,184 82,172 Z"/>
-    <path fill="#000" opacity=".08" d="M84,150 Q100,160 116,150 L116,160 Q100,168 84,160 Z"/>
+    <path fill="url(#${id}-shirt)" d="M16,224 Q20,178 66,166 L134,166 Q180,178 184,224 Z"/>
+    <path fill="${shade(skin, -0.1)}" d="M83,138 L117,138 L120,170 Q100,184 80,170 Z"/>
+    <path fill="#000" opacity=".1" d="M83,146 Q100,160 117,146 L118,158 Q100,170 82,158 Z"/>
+    <path fill="${shade(shirt, 0.12)}" d="M78,166 L100,186 L90,196 L70,172 Z"/><path fill="${shade(shirt, 0.12)}" d="M122,166 L100,186 L110,196 L130,172 Z"/>
   </g>
   <g class="av-head">
-    ${hairBack(a.hair_style, hair)}
-    <ellipse cx="49" cy="100" rx="8" ry="12" fill="${skin}"/><ellipse cx="151" cy="100" rx="8" ry="12" fill="${skin}"/>
-    <ellipse cx="100" cy="95" rx="52" ry="62" fill="${skin}"/>
-    <g opacity="${wrinkles}" stroke="#000" stroke-opacity=".18" stroke-width="1.2" fill="none" stroke-linecap="round">
-      <path d="M78,58 Q100,54 122,58"/><path d="M82,65 Q100,62 118,65"/>
-      <path d="M62,96 l-5,3"/><path d="M138,96 l5,3"/><path d="M80,124 Q76,132 80,140"/><path d="M120,124 Q124,132 120,140"/>
+    ${hairBack(a.hair_style, id)}
+    <ellipse cx="47" cy="100" rx="9" ry="13" fill="url(#${id}-skin)"/><path d="M45,94 Q50,100 45,106" stroke="${shade(skin, -0.25)}" stroke-width="1.5" fill="none"/>
+    <ellipse cx="153" cy="100" rx="9" ry="13" fill="url(#${id}-skin)"/><path d="M155,94 Q150,100 155,106" stroke="${shade(skin, -0.25)}" stroke-width="1.5" fill="none"/>
+    <path fill="url(#${id}-skin)" d="M100,32 C132,32 153,56 153,92 C153,124 140,150 118,160 Q100,167 82,160 C60,150 47,124 47,92 C47,56 68,32 100,32 Z"/>
+    <path fill="#000" opacity=".06" d="M58,128 Q70,154 100,160 Q130,154 142,128 Q130,148 100,152 Q70,148 58,128 Z"/>
+    <g opacity="${wrinkles}" stroke="#000" stroke-opacity=".16" stroke-width="1.1" fill="none" stroke-linecap="round">
+      <path d="M78,60 Q100,56 122,60"/><path d="M82,67 Q100,64 118,67"/>
+      <path d="M62,98 l-6,3"/><path d="M138,98 l6,3"/><path d="M62,94 l-5,0"/><path d="M138,94 l5,0"/>
+      <path d="M80,120 Q75,130 80,140"/><path d="M120,120 Q125,130 120,140"/>
     </g>
-    ${hairFront(a.hair_style, hair)}
-    <g class="av-blush" opacity="0"><ellipse cx="72" cy="114" rx="10" ry="6" fill="#e0646e" opacity=".35"/><ellipse cx="128" cy="114" rx="10" ry="6" fill="#e0646e" opacity=".35"/></g>
-    <g class="av-eyes">
-      <g class="av-eye" transform-origin="80 93"><ellipse cx="80" cy="93" rx="9" ry="6" fill="#fff"/><circle class="av-pupil" cx="80" cy="93" r="4.2" fill="#2a2420"/></g>
-      <g class="av-eye" transform-origin="120 93"><ellipse cx="120" cy="93" rx="9" ry="6" fill="#fff"/><circle class="av-pupil" cx="120" cy="93" r="4.2" fill="#2a2420"/></g>
+    ${hairFront(a.hair_style, id, hair)}
+    <g class="av-blush" opacity="0"><ellipse cx="70" cy="116" rx="11" ry="6" fill="#e0646e" opacity=".32"/><ellipse cx="130" cy="116" rx="11" ry="6" fill="#e0646e" opacity=".32"/></g>
+    <g class="av-eye" data-x="79">
+      <ellipse cx="79" cy="95" rx="10" ry="6.5" fill="#fbfbfb"/>
+      <g class="av-iris"><circle cx="79" cy="95" r="4.6" fill="${iris}"/><circle cx="79" cy="95" r="2.2" fill="#141414"/><circle cx="80.6" cy="93.4" r="1.2" fill="#fff"/></g>
+      <path class="av-lid" fill="${shade(skin, -0.05)}"/>
+      <path d="M69,94 Q79,87 89,94" stroke="#2a211c" stroke-width="1.6" fill="none" stroke-linecap="round"/>
     </g>
-    <path class="av-brow-l" stroke="${a.hair_style === "bald" ? "#5a4a3a" : hair}" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-    <path class="av-brow-r" stroke="${a.hair_style === "bald" ? "#5a4a3a" : hair}" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-    <path d="M100,98 Q96,112 92,116 Q100,120 108,116" stroke="#000" stroke-opacity=".25" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <g class="av-eye" data-x="121">
+      <ellipse cx="121" cy="95" rx="10" ry="6.5" fill="#fbfbfb"/>
+      <g class="av-iris"><circle cx="121" cy="95" r="4.6" fill="${iris}"/><circle cx="121" cy="95" r="2.2" fill="#141414"/><circle cx="122.6" cy="93.4" r="1.2" fill="#fff"/></g>
+      <path class="av-lid" fill="${shade(skin, -0.05)}"/>
+      <path d="M111,94 Q121,87 131,94" stroke="#2a211c" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    </g>
+    <path class="av-brow-l" stroke="${brow}" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path class="av-brow-r" stroke="${brow}" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M100,98 Q97,110 93,115" stroke="${shade(skin, -0.25)}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <path d="M92,116 Q100,121 108,116" stroke="${shade(skin, -0.3)}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <ellipse cx="95" cy="116.5" rx="2" ry="1.2" fill="${shade(skin, -0.45)}" opacity=".6"/><ellipse cx="105" cy="116.5" rx="2" ry="1.2" fill="${shade(skin, -0.45)}" opacity=".6"/>
     ${facialHair(a.facial_hair, hair)}
-    <path class="av-mouth" fill="#7a2e2e" stroke="#b5615e" stroke-width="2" stroke-linejoin="round"/>
-    ${a.glasses ? `<g stroke="#2a2a2a" stroke-width="2.4" fill="#cfe3ff" fill-opacity=".12">
-      <rect x="66" y="83" width="28" height="20" rx="7"/><rect x="106" y="83" width="28" height="20" rx="7"/>
-      <path d="M94,92 Q100,88 106,92" fill="none"/><path d="M66,90 L52,88" fill="none"/><path d="M134,90 L148,88" fill="none"/></g>` : ""}
-    <path class="av-sweat" opacity="0" fill="#8fd0ff" stroke="#5aa9d6" d="M150,62 Q156,74 150,78 Q144,74 150,62 Z"/>
+    <path class="av-mouth" fill="#5a1f22"/>
+    <g clip-path="url(#${id}-mouth)"><rect class="av-teeth" x="86" y="120" width="28" height="7" rx="2" fill="#f4f1ea"/></g>
+    <path class="av-lip-top" fill="none" stroke="${lip}" stroke-width="2.4" stroke-linecap="round"/>
+    <path class="av-lip-bottom" fill="none" stroke="${shade(lip, 0.1)}" stroke-width="3" stroke-linecap="round"/>
+    ${a.glasses ? `<g stroke="#2b2b2b" stroke-width="2.4" fill="#cfe3ff" fill-opacity=".14">
+      <rect x="64" y="84" width="30" height="21" rx="8"/><rect x="106" y="84" width="30" height="21" rx="8"/>
+      <path d="M94,93 Q100,89 106,93" fill="none"/><path d="M64,91 L48,89" fill="none"/><path d="M136,91 L152,89" fill="none"/></g>` : ""}
+    <path class="av-sweat" opacity="0" fill="#9ad6ff" stroke="#5aa9d6" d="M150,60 Q157,73 150,78 Q143,73 150,60 Z"/>
   </g>
   </g>
 </svg>`;
 
     const q = (s) => el.querySelector(s);
     const parts = {
-      head: q(".av-head"), eyes: el.querySelectorAll(".av-eye"), pupils: el.querySelectorAll(".av-pupil"),
-      browL: q(".av-brow-l"), browR: q(".av-brow-r"), mouth: q(".av-mouth"), blush: q(".av-blush"), sweat: q(".av-sweat"),
+      head: q(".av-head"), body: q(".av-body"), eyes: [...el.querySelectorAll(".av-eye")],
+      browL: q(".av-brow-l"), browR: q(".av-brow-r"), mouth: q(".av-mouth"), mouthClip: q(".av-mouth-clip"),
+      teeth: q(".av-teeth"), lipTop: q(".av-lip-top"), lipBottom: q(".av-lip-bottom"), blush: q(".av-blush"), sweat: q(".av-sweat"),
     };
 
     const cur = { ...EMOTIONS.neutral, open: 0, furrow: 0 };
     const target = { ...EMOTIONS.neutral, open: 0, furrow: 0 };
-    let raf = 0, blinkUntil = 0, nextBlink = performance.now() + 2500, speakUntil = 0, level = 0, emotionTimer = 0;
+    let raf = 0, blinkUntil = 0, nextBlink = performance.now() + 2200, speakUntil = 0, level = 0, emotionTimer = 0;
+    let gaze = 0, gazeTarget = 0, nextGaze = 0;
 
     function draw(now) {
-      for (const k of Object.keys(target)) cur[k] += (target[k] - cur[k]) * 0.12;
-      const talking = now < speakUntil ? 0.25 + 0.55 * Math.abs(Math.sin(now / 85) * Math.sin(now / 140)) : 0;
+      for (const k of Object.keys(target)) cur[k] += (target[k] - cur[k]) * 0.1;
+      const talking = now < speakUntil ? 0.2 + 0.6 * Math.abs(Math.sin(now / 80) * Math.sin(now / 133)) : 0;
       const open = Math.max(level, talking, cur.open);
 
-      if (now > nextBlink) { blinkUntil = now + 130; nextBlink = now + 2500 + Math.random() * 3500; }
-      const lid = now < blinkUntil ? 0.08 : cur.eye;
-      parts.eyes.forEach((e) => e.setAttribute("transform", `scale(1 ${lid.toFixed(3)})`));
-      const look = Math.sin(now / 1900) * 1.2;
-      parts.pupils.forEach((p, i) => p.setAttribute("cx", (i ? 120 : 80) + look));
+      if (now > nextBlink) { blinkUntil = now + 140; nextBlink = now + 2200 + Math.random() * 3800; }
+      if (now > nextGaze) { gazeTarget = (Math.random() - 0.5) * 3.2; nextGaze = now + 900 + Math.random() * 2600; }
+      gaze += (gazeTarget - gaze) * 0.2;
+      const lidOpen = now < blinkUntil ? 0 : Math.min(1, cur.eye);  // eyelid covers from the top
+      parts.eyes.forEach((e) => {
+        const x = +e.dataset.x, top = 95 - 6.5, cover = 13 * (1 - lidOpen) + (cur.eye < 1 ? (1 - cur.eye) * 4 : 0);
+        e.querySelector(".av-lid").setAttribute("d",
+          `M${x - 11},${top - 2} L${x + 11},${top - 2} L${x + 11},${top + cover} Q${x},${top + cover + 3} ${x - 11},${top + cover} Z`);
+        e.querySelector(".av-iris").setAttribute("transform", `translate(${gaze.toFixed(2)} ${cur.eye > 1.1 ? -0.6 : 0}) scale(${cur.eye > 1.1 ? 0.92 : 1})`);
+        e.querySelector(".av-iris").style.transformOrigin = `${x}px 95px`;
+      });
 
-      const inner = 75 + cur.inner + cur.furrow, outer = 73 + cur.outer;
-      parts.browL.setAttribute("d", `M68,${outer.toFixed(1)} Q80,${(Math.min(inner, outer) - 3).toFixed(1)} 93,${inner.toFixed(1)}`);
-      parts.browR.setAttribute("d", `M107,${inner.toFixed(1)} Q120,${(Math.min(inner, outer) - 3).toFixed(1)} 132,${outer.toFixed(1)}`);
+      const inner = 77 + cur.inner + cur.furrow, outer = 75 + cur.outer, peak = Math.min(inner, outer) - 4;
+      parts.browL.setAttribute("d", `M67,${outer.toFixed(1)} Q79,${peak.toFixed(1)} 92,${inner.toFixed(1)}`);
+      parts.browR.setAttribute("d", `M108,${inner.toFixed(1)} Q121,${peak.toFixed(1)} 133,${outer.toFixed(1)}`);
 
-      const y = 134, corner = y - cur.curve * 5, top = y + cur.curve * 2 - open * 2, bottom = y + cur.curve * 3 + open * 15 + 2;
-      parts.mouth.setAttribute("d", `M86,${corner.toFixed(1)} Q100,${top.toFixed(1)} 114,${corner.toFixed(1)} Q100,${bottom.toFixed(1)} 86,${corner.toFixed(1)} Z`);
+      const y = 135, wHalf = 15 + cur.curve * 1.5, corner = y - cur.curve * 5;
+      const top = y + cur.curve * 1.5 - open * 2.5, bottom = y + cur.curve * 3 + open * 16 + 1.5;
+      const L = 100 - wHalf, R = 100 + wHalf;
+      const mouthPath = `M${L},${corner.toFixed(1)} Q100,${top.toFixed(1)} ${R},${corner.toFixed(1)} Q100,${bottom.toFixed(1)} ${L},${corner.toFixed(1)} Z`;
+      parts.mouth.setAttribute("d", mouthPath);
+      parts.mouthClip.setAttribute("d", mouthPath);
+      parts.teeth.setAttribute("y", (top - 1).toFixed(1));
+      parts.teeth.setAttribute("opacity", open > 0.12 || cur.curve > 0.7 ? 1 : 0);
+      parts.lipTop.setAttribute("d", `M${L},${corner.toFixed(1)} Q100,${(top - 1).toFixed(1)} ${R},${corner.toFixed(1)}`);
+      parts.lipBottom.setAttribute("d", `M${L + 3},${(corner + 1).toFixed(1)} Q100,${(bottom + 1).toFixed(1)} ${R - 3},${(corner + 1).toFixed(1)}`);
+
       parts.blush.setAttribute("opacity", cur.blush.toFixed(2));
       parts.sweat.setAttribute("opacity", (cur.sweat * (0.6 + 0.4 * Math.sin(now / 400))).toFixed(2));
-      parts.head.setAttribute("transform", `rotate(${(Math.sin(now / 1700) * 1.5 + open * 1.2).toFixed(2)} 100 150)`);
+      const breath = Math.sin(now / 900);
+      parts.body.setAttribute("transform", `translate(0 ${(breath * 1.2).toFixed(2)})`);
+      parts.head.setAttribute("transform",
+        `translate(0 ${(breath * 0.8).toFixed(2)}) rotate(${(Math.sin(now / 1700) * 1.4 + cur.tilt + open * 1.2).toFixed(2)} 100 150)`);
       raf = requestAnimationFrame(draw);
     }
     raf = requestAnimationFrame(draw);
 
     return {
       setEmotion(name) {
-        Object.assign(target, EMOTIONS[name] || EMOTIONS.neutral);
-        el.dataset.emotion = name in EMOTIONS ? name : "neutral";
+        const known = name in EMOTIONS ? name : "neutral";
+        Object.assign(target, EMOTIONS[known]);
+        el.dataset.emotion = known;
         clearTimeout(emotionTimer);  // drift back to calm after a while
         emotionTimer = setTimeout(() => { Object.assign(target, EMOTIONS.neutral); el.dataset.emotion = "neutral"; }, 9000);
       },

@@ -13,6 +13,7 @@ import json
 import re
 
 from backend.config import REALTIME_VOICES, TEXT_MODEL
+from backend.exam import EXAM_SCHEMA, exam_of
 from backend.llm import client, cost_of, sampling
 
 MALE_VOICES = {"ash", "ballad", "echo", "verse", "cedar"}
@@ -54,7 +55,7 @@ _SL = {"type": "array", "items": _S}
 CASE_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "required": ["id", "teaching_goal", "patient", "voice", "personality", "opening_line", "trust", "facts",
-                 "negatives", "unknown_policy", "may_improvise", "patient_questions", "red_flags", "avatar"],
+                 "negatives", "unknown_policy", "may_improvise", "patient_questions", "red_flags", "avatar", "exam"],
     "properties": {
         "id": _S, "teaching_goal": _S, "opening_line": _S, "unknown_policy": _S,
         "patient": {"type": "object", "additionalProperties": False,
@@ -79,6 +80,7 @@ CASE_SCHEMA = {
                    "required": [*AVATAR_OPTIONS, "glasses"],
                    "properties": {**{k: {"type": "string", "enum": v} for k, v in AVATAR_OPTIONS.items()},
                                   "glasses": {"type": "boolean"}}},
+        "exam": EXAM_SCHEMA,
     },
 }
 
@@ -105,7 +107,12 @@ Rules for the case file:
 - patient.name: a realistic full name (first and last name) that fits the setting (default: Munich, Germany).
 - voice.openai_voice must fit the patient's sex: male {", ".join(sorted(MALE_VOICES))}; female {", ".join(sorted(FEMALE_VOICES))};
   alloy is neutral. voice.style describes tone, pace, accent and emotion.
+- Never split one fact into two (e.g. "meds_surface" + "meds"): a tier-3 fact already holds both
+  the vague surface answer and the truth.
 - avatar describes how the patient looks (consistent with age and sex).
+- exam: what the student finds on examination, consistent with the diagnosis: vital signs (hr, bp
+  "systolic/diastolic", rr, spo2 %, temp °C), heart and lung auscultation (sound type + finding),
+  abdominal palpation (tender + finding) and the ECG (pattern + finding). Findings in clinical words.
 - unknown_policy: what to say about symptoms not in the file (deny, never invent).
 - trust: start 2 (1 for distrustful patients, 3 for open ones), max 5.
 """.strip()
@@ -183,6 +190,7 @@ def slug(text: str) -> str:
 def validate_case(case: dict) -> dict:
     """Normalise a case file and raise ValueError if the patient engine could not use it."""
     case = json.loads(json.dumps(case))  # deep copy
+    case["exam"] = exam_of(case)  # older case files have no exam block: normal findings
     for key in CASE_SCHEMA["required"]:
         if key not in case:
             raise ValueError(f"missing field: {key}")

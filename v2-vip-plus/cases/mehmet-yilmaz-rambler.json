@@ -87,66 +87,12 @@
       "chart": "Moderate pain severity"
     },
     {
-      "id": "associated_symptoms",
+      "id": "melena",
       "section": "hpi",
       "tier": 2,
-      "lay": "I've noticed my stools turned black since yesterday, but I thought it was nothing important.",
-      "truth": "Black stools since yesterday (melena).",
-      "chart": "Melena"
-    },
-    {
-      "id": "meds_surface",
-      "section": "meds",
-      "tier": 3,
-      "lay": "I take some pills for my back pain almost every day, nothing special.",
-      "truth": "Regular daily ibuprofen for chronic back pain.",
-      "chart": "Regular NSAID use",
-      "surface": "I just take some painkillers for my back sometimes, no big deal."
-    },
-    {
-      "id": "meds",
-      "section": "meds",
-      "tier": 4,
-      "lay": "I actually take ibuprofen, three times a day, for my back pain. It helps me keep driving without too much pain.",
-      "truth": "Takes 400 mg ibuprofen three times daily for 2 years for chronic back pain.",
-      "chart": "Chronic NSAID use",
-      "min_trust": 4.0
-    },
-    {
-      "id": "smoking_surface",
-      "section": "social",
-      "tier": 3,
-      "lay": "I used to smoke, but now I only have a few sometimes, not much though.",
-      "truth": "Smokes 10 cigarettes per day for 20 years.",
-      "chart": "Chronic smoker",
-      "surface": "I don't smoke much these days, just a few here and there."
-    },
-    {
-      "id": "smoking",
-      "section": "social",
-      "tier": 4,
-      "lay": "To be honest, I smoke about 10 cigarettes every day, helps me relax after work.",
-      "truth": "Currently smokes about 10 cigarettes daily for 20 years.",
-      "chart": "Current smoker",
-      "min_trust": 4.0
-    },
-    {
-      "id": "alcohol_surface",
-      "section": "social",
-      "tier": 3,
-      "lay": "I'm not much of a drinker, maybe a beer or two on weekends.",
-      "truth": "Drinks alcohol socially, about 2 beers per week.",
-      "chart": "Social alcohol use",
-      "surface": "I don't drink much, just a little on weekends."
-    },
-    {
-      "id": "alcohol",
-      "section": "social",
-      "tier": 4,
-      "lay": "Yeah, I usually have a couple of beers on weekends with friends, nothing heavy.",
-      "truth": "Consumes approximately 2 beers weekly socially.",
-      "chart": "Light social alcohol use",
-      "min_trust": 4.0
+      "lay": "and, um, since yesterday when I go to the toilet it's... black. Very dark. I thought maybe something I ate?",
+      "truth": "Black, tarry stools since yesterday",
+      "chart": "Melaena since yesterday"
     },
     {
       "id": "pmh",
@@ -165,31 +111,66 @@
       "chart": "No family GI cancer history"
     },
     {
+      "id": "meds",
+      "section": "meds",
+      "tier": 3,
+      "surface": "Just a painkiller sometimes, for my back.",
+      "truth": "Ibuprofen 400 mg two to three times a day for about a year, bought over the counter",
+      "chart": "Ibuprofen 400 mg 2-3x/day for ~1 year (OTC)",
+      "lay": "okay, every day really. Two, three ibuprofen. The back, from sitting in the taxi twelve hours. A year, maybe more."
+    },
+    {
+      "id": "smoking",
+      "section": "social",
+      "tier": 3,
+      "surface": "A few, like everybody.",
+      "truth": "15 cigarettes a day for 20 years",
+      "chart": "Smoker 15/day x 20 y (15 pack-years)",
+      "lay": "fifteen a day, maybe. Since I was twenty-five. In the taxi you wait a lot, you know?"
+    },
+    {
+      "id": "alcohol",
+      "section": "social",
+      "tier": 2,
+      "truth": "Rarely drinks, a beer at weddings",
+      "chart": "Alcohol: rarely",
+      "lay": "almost never. A beer at a wedding, that's it."
+    },
+    {
       "id": "ice_idea",
       "section": "ice",
       "tier": 2,
-      "lay": "I'm worried that if I'm sick, I can't work and that means no money for my kids and family.",
-      "truth": "Worried about missing work and letting family down.",
-      "chart": "Concern about work absence"
+      "truth": "Thinks it is from stress and too much strong tea",
+      "chart": "Idea: stress and strong tea",
+      "lay": "I think it's the stress. And the tea, I drink a lot of strong tea at the taxi stand."
     },
     {
-      "id": "ice_expectation",
+      "id": "ice_concern",
+      "section": "ice",
+      "tier": 4,
+      "min_trust": 4,
+      "truth": "Afraid it is cancer like his uncle had in the stomach, and afraid of not earning for his three kids",
+      "chart": "Concern: stomach cancer (uncle); income for 3 children",
+      "lay": "my uncle... he had something in the stomach, they found it too late. And if I can't drive, who feeds my three kids?"
+    },
+    {
+      "id": "ice_expect",
       "section": "ice",
       "tier": 2,
-      "lay": "I hope you can fix this fast so I can get back to driving and providing for my family.",
-      "truth": "Wants treatment to quickly get back to work.",
-      "chart": "Expectation for quick recovery"
+      "truth": "Wants a tablet for the stomach and to drive tonight",
+      "chart": "Expects tablets, wants to work tonight",
+      "lay": "you give me something for the stomach and I drive tonight, yes?"
     }
   ],
   "negatives": [
-    "vomiting",
-    "weight_loss",
-    "fever",
-    "jaundice",
-    "abdominal_mass",
-    "pain_radiation_chest",
-    "hematemesis",
-    "diarrhea"
+    "no vomiting of blood or coffee grounds",
+    "no weight loss",
+    "no fever",
+    "no yellow skin or eyes",
+    "no lump in the belly",
+    "no chest pain",
+    "no diarrhoea",
+    "no known allergies"
   ],
   "may_improvise": [
     "work stories",
@@ -205,8 +186,7 @@
     "Can the painkillers cause this?"
   ],
   "red_flags": [
-    "cc",
-    "associated_symptoms",
+    "melena",
     "meds"
   ],
   "avatar": {
@@ -215,5 +195,30 @@
     "hair_color": "black",
     "facial_hair": "stubble",
     "glasses": false
+  },
+  "exam": {
+    "vitals": {
+      "hr": 108,
+      "bp": "104/66",
+      "rr": 18,
+      "spo2": 98,
+      "temp": 36.9
+    },
+    "heart": {
+      "sound": "normal",
+      "finding": "Regular but fast (108/min), normal heart sounds, no murmurs"
+    },
+    "lungs": {
+      "sound": "normal",
+      "finding": "Clear on both sides"
+    },
+    "abdomen": {
+      "tender": true,
+      "finding": "Tender in the upper middle belly (epigastrium), no guarding, no rigidity; pale conjunctivae"
+    },
+    "ecg": {
+      "pattern": "sinus_tachy",
+      "finding": "Sinus tachycardia 108/min, no ST changes"
+    }
   }
 }

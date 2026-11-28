@@ -17,6 +17,8 @@ A voice patient for practising history-taking, built for the Avelios challenge a
   `none` (prompt only), `director` (audit after the reply), `gate` (rewrite a bad reply before the student sees it), `router` (only the facts the student asked about enter the prompt). Voice mode supports `none` and `director`.
 - **Supervisor lab** (`/lab.html`): charts of a Patient CI run, one bar per strategy.
 - **Voice+ (cascade voice mode)**: speech-to-text → the text engine (so every supervisor works in voice, including gate and router) → streamed `gpt-4o-mini-tts` speech whose delivery follows the case's voice style and the emotion in the words. Slower than realtime (about 3 s instead of ~1 s) but steerable and fully supervised. Use a headset: barge-in works by loudness.
+- **Advanced level (physical examination)**: stethoscope with synthesised heart and lung sounds at the patient's real rate, vital-signs monitor, abdominal palpation and an ECG trace, all driven by the case's `exam` block. The patient reacts in character and the feedback grades the examination (S13). Base level stays history-taking only.
+- **Notes instead of the full chart**: students see only what they have uncovered, as short notes (switch off to keep their own notes); the full case chart and Director log are team-only behind *X-ray*.
 - **Languages and voices**: interview in English, German, Turkish, French, Spanish, Arabic or "auto"; override the case's voice from the header.
 - **OSCE rubric** in the feedback: 12 criteria pass/fail with comments and a 0–10 score, written in the interview language.
 

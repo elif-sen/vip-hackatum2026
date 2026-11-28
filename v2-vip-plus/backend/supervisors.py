@@ -150,6 +150,15 @@ class Engine:
         finally:
             self._settling = None
 
+    async def react(self, note: str) -> str:
+        """A short in-character reaction to something the student does (e.g. an examination). No audit."""
+        await self.settled()
+        self.history.append({"role": "system", "content": note})
+        line, c = await patient_reply(self.instructions, self.history)
+        self.cost += c
+        self.history.append({"role": "assistant", "content": line})
+        return line
+
     async def turn(self, student: str) -> dict:
         r = await self.respond(student)
         return {**r, **(await self.settled())}

@@ -11,6 +11,8 @@ This repo keeps the different versions side by side so we can compare them and p
 | [`v3-elevenlabs-agents/`](v3-elevenlabs-agents) | No-code alternative: two ElevenLabs agents (same case, two personalities) with 17 evaluation criteria and 14 data-collection fields, configs exported as JSON | ElevenLabs (expressive, multilingual) | Agents live in the ElevenLabs account; text-tested |
 | [`results/`](results) | Patient CI runs comparing the supervision strategies | – | See below |
 
+What changed in each round and what's next: [`plan.md`](plan.md).
+
 ## Which version for what
 
 - **Live demo at the table:** v2, *Voice* mode (lowest latency) with the `director` supervisor, X-ray on so judges see facts unlock.
