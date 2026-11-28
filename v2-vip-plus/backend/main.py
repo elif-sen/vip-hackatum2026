@@ -193,6 +193,7 @@ async def new_session(body: SessionIn):
         "avatar": case.get("avatar"),
         "opening_line": opening,
         "ledger": engine.ledger.view(case),
+        "records": [{"title": r["title"], "date": r["date"]} for r in case.get("records", [])],
         "text_cost": round(s.cost, 5),
         **out,
     }
@@ -366,6 +367,30 @@ def _order_test(s: "Session", part: str) -> dict:
                              f"The student ordered: {TESTS[part]}. Say nothing about it unless asked."})
     return {"part": part, "name": TESTS[part], "kind": "lab" if part in ("bloods", "urine") else "imaging",
             "finding": r, "summary": summary}
+
+
+# ---------------------------------------------------------------- patient records
+class RecordIn(BaseModel):
+    session_id: str
+    index: int
+
+
+@app.post("/api/records")
+async def read_record(body: RecordIn):
+    """The student opens one of the patient's records (medication plan, pharmacy history, old letters).
+
+    Logged in the transcript, so the feedback can see whether the student used the records to clarify what the
+    patient hid. The patient is not told.
+    """
+    s = _session(body.session_id)
+    records = s.case.get("records", [])
+    if not 0 <= body.index < len(records):
+        raise HTTPException(404, "No such record")
+    r = records[body.index]
+    if not any(t["role"] == "records" and t["text"].startswith(r["title"]) for t in s.transcript):
+        s.transcript.append({"role": "records", "text": f"{r['title']} ({r['date']}): {r['text']}"})
+        _save_log(body.session_id, s)
+    return r
 
 
 # ---------------------------------------------------------------- feedback

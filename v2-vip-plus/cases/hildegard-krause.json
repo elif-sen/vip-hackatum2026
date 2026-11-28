@@ -19,7 +19,9 @@
     "Reviewed cardiovascular and neurological symptoms",
     "Checked for new neurological deficits",
     "Asked about vision and hearing problems",
-    "Evaluated patient's views on care home placement"
+    "Evaluated patient's views on care home placement",
+    "Clarified adherence to midday antihypertensive despite 'every day' claim",
+    "Clarified use of St. John's Wort tea despite initial denial of other remedies"
   ],
   "id": "hildegard-krause",
   "teaching_goal": "To recognize and manage falls in elderly patients, focusing on postural hypotension caused by polypharmacy and the importance of medication review and patient-centered care respecting autonomy.",
@@ -192,6 +194,28 @@
       "truth": "hopes doctor will adjust medications and help prevent future falls",
       "lay": "I hope you can adjust my tablets so I don't fall again.",
       "chart": "patient expectation"
+    },
+    {
+      "id": "meds_adherence",
+      "section": "meds",
+      "tier": 3,
+      "concealed": true,
+      "truth": "often forgets to take midday blood pressure tablet, misses it about 3 times a week",
+      "lay": "Sometimes I forget the midday blood pressure pill, maybe three times a week. I don't always remember it.",
+      "chart": "misses midday antihypertensive 3x/week",
+      "surface": "I take all my tablets every day, just as prescribed.",
+      "why": "Ashamed to admit forgetfulness, wants to appear responsible and capable, fears being seen as unable to manage own medications."
+    },
+    {
+      "id": "herbal_remedy",
+      "section": "meds",
+      "tier": 3,
+      "concealed": true,
+      "truth": "has been taking St. John's Wort tea daily for mood for last 2 months",
+      "lay": "I’ve been drinking St. John’s Wort tea every day for my mood, for a couple of months now. I thought it might help.",
+      "chart": "daily St. John’s Wort tea for mood, started 2 months ago",
+      "surface": "No, I don’t take any other medicines or remedies.",
+      "why": "Thinks herbal teas are harmless and not relevant, not 'real medicine', and worries doctor will disapprove or tell her to stop."
     }
   ],
   "negatives": [
@@ -428,5 +452,22 @@
       "abnormal": false,
       "report": "No acute abnormality seen in the brain."
     }
-  }
+  },
+  "records": [
+    {
+      "title": "GP Medication Plan (Medikationsplan)",
+      "date": "12.11.2026",
+      "text": "Patient: Hildegard Krause, DOB 14.05.1942. Current medications: Amlodipine 5mg morning, Bisoprolol 2.5mg morning, Ramipril 2.5mg midday, Paracetamol 500mg as needed, Simvastatin 10mg evening, Vitamin D3 1000 IU morning, Pantoprazole 20mg morning, Furosemide 20mg morning, Metamizole 500mg as needed. Note: New Ramipril started 4 weeks ago, to be taken midday. Patient reports good adherence."
+    },
+    {
+      "title": "Pharmacy Dispensing Record",
+      "date": "18.11.2026",
+      "text": "Ramipril 2.5mg: 30-tablet pack dispensed on 21.10.2026. Previous pack issued 20.09.2026. Patient should be due for refill by 20.11.2026 but still has tablets left. Other medications collected regularly as scheduled."
+    },
+    {
+      "title": "Hospital Discharge Letter",
+      "date": "02.10.2026",
+      "text": "Discharge diagnosis: mild dehydration, resolved. Patient reports regular use of prescribed medications. Noted: Patient mentioned drinking herbal teas, including Johanniskraut (St. John’s Wort), daily for mood. No drug interactions noted at time of discharge. Family informed."
+    }
+  ]
 }

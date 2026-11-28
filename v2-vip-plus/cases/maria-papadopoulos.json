@@ -19,7 +19,9 @@
     "Checked for Murphy's sign and right upper quadrant tenderness",
     "Asked about jaundice or changes in stool or urine color",
     "Asked about risk factors like obesity or diabetes",
-    "Asked about medication and allergies"
+    "Asked about medication and allergies",
+    "Clarified past gallstones diagnosis despite 'generally healthy'",
+    "Clarified regular ibuprofen use despite 'not very often'"
   ],
   "id": "maria-papadopoulos",
   "teaching_goal": "To recognize the clinical presentation of acute cholecystitis and differentiate it from other causes of acute abdominal pain, emphasizing the importance of detailed history and physical examination in surgical decision making.",
@@ -191,6 +193,28 @@
       "truth": "hopes to find out what is wrong and get treatment",
       "lay": "I just want to know what's wrong and get better quickly",
       "chart": "wants diagnosis and treatment"
+    },
+    {
+      "id": "pmh_gallstones_ultrasound_2023",
+      "section": "pmh",
+      "tier": 3,
+      "concealed": true,
+      "truth": "Gallstones diagnosed on ultrasound in August 2023, but not followed up.",
+      "lay": "Last summer, they did an ultrasound and said I had gallstones, but I didn’t do anything about it because the pain went away.",
+      "chart": "2023: ultrasound showed gallstones, no follow-up.",
+      "surface": "No, I haven't had any big illnesses before. I'm generally healthy.",
+      "why": "She is embarrassed that she ignored the advice to follow up and feels guilty for not taking action, especially as her sister had gallbladder cancer."
+    },
+    {
+      "id": "meds_nsaid_regular",
+      "section": "meds",
+      "tier": 3,
+      "concealed": true,
+      "truth": "Regular use of over-the-counter ibuprofen for recurrent abdominal pain, up to 4 times a week for the last 2 months.",
+      "lay": "Actually, I've been taking ibuprofen pretty often—maybe four times a week lately, whenever the pain comes back.",
+      "chart": "regular OTC ibuprofen use for RUQ pain",
+      "surface": "I just take some pills when I get pain. Not very often.",
+      "why": "She is worried the doctor will tell her off for taking too many painkillers or say she caused harm by self-medicating."
     }
   ],
   "negatives": [
@@ -448,5 +472,22 @@
       "abnormal": false,
       "report": "No acute abnormality seen in the abdomen."
     }
-  }
+  },
+  "records": [
+    {
+      "title": "GP Medication Plan",
+      "date": "01.09.2026",
+      "text": "Current medications: Ibuprofen 400 mg tablets, OTC, as needed for pain. Patient reports using up to 3-4 doses weekly for abdominal pain episodes. No regular prescription medications. Allergies: none known."
+    },
+    {
+      "title": "Abdominal Ultrasound Report",
+      "date": "18.08.2023",
+      "text": "Findings: Multiple gallstones present within the gallbladder. No evidence of acute cholecystitis at this time. Recommendation: Discuss findings with patient and arrange follow-up as appropriate."
+    },
+    {
+      "title": "Pharmacy Dispensing History",
+      "date": "13.11.2026",
+      "text": "Ibuprofen 400 mg, 20-tablet pack purchased: 13.11.2026. Previous purchases: 20.10.2026, 11.09.2026. No other prescription medications dispensed in the last 6 months."
+    }
+  ]
 }

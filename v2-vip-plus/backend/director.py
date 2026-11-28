@@ -36,7 +36,7 @@ AUDIT_SCHEMA = {
 def _case_for_audit(case: dict) -> dict:
     return {
         "patient": case["patient"],
-        "facts": [{k: f.get(k) for k in ("id", "tier", "truth", "surface")} for f in case["facts"]],
+        "facts": [{k: f.get(k) for k in ("id", "tier", "truth", "surface", "concealed") if k in f} for f in case["facts"]],
         "negatives": case["negatives"],
         "may_improvise": case["may_improvise"],
     }

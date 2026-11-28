@@ -72,3 +72,22 @@ application to the patient with cancer. *The Oncologist* 2000;5(4):302–311.
 
 Plus 4 case-specific points per scenario (`bad_news.must_cover`). The patient's deeper worry stays private until
 the news has been given and trust reaches 4, the same idea as the locked facts in history taking.
+
+## Patients who hide things (branch feature/hiding-patients)
+
+Feedback from a medical student we asked: the hardest part of a real history is not the patient who forgets,
+but the one who says "yes, every day" about tablets they stopped, or "no operations" when the records show one.
+12 patients now hide 1-2 such things (facts marked `"concealed": true`, with a false first answer and a reason).
+They admit the truth only after a calm, non-judging question ("many people forget a tablet now and then"),
+concrete details, or a kind look at the records; accusing them makes them defensive.
+
+Each of these patients has a **Records** card (GP medication plan, pharmacy dispensing history, old discharge
+letters). Opening a record is logged, and the feedback grades a new criterion only for these patients:
+
+| Pico | Criterion |
+|---|---|
+| S14 | Noticed and gently clarified what the patient first denied or hid, using the records or non-judging questions, without accusing |
+
+Background: non-adherence to long-term medication is common (around half of patients, WHO report *Adherence to
+long-term therapies*, 2003), and patients often under-report over-the-counter and herbal medicines unless asked
+specifically.

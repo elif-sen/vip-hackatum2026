@@ -19,7 +19,9 @@
     "Asked about bruising or bleeding symptoms",
     "Performed neurological examination",
     "Checked ECG for atrial fibrillation",
-    "Assessed patient's concerns and expectations"
+    "Assessed patient's concerns and expectations",
+    "Clarified regular OTC ibuprofen use despite initial denial",
+    "Clarified occasional cigar use despite claiming to have quit smoking"
   ],
   "id": "kurt-bauer",
   "teaching_goal": "To recognize the presentation of a transient ischemic attack, identify risk factors such as atrial fibrillation and anticoagulant non-adherence, and elicit hidden medication issues and patient concerns effectively.",
@@ -137,10 +139,13 @@
     {
       "id": "smoking",
       "section": "social",
-      "tier": 2,
-      "truth": "Ex-smoker, quit 20 years ago, no current smoking.",
-      "lay": "I used to smoke many years ago but stopped long ago.",
-      "chart": "Ex-smoker"
+      "tier": 3,
+      "truth": "Still smokes a cigar at family gatherings, 2-3 times a year",
+      "lay": "Well, sometimes, at family parties, I might have a cigar, just a couple of times a year. I didn't think that really counted as smoking.",
+      "chart": "Occasional cigar use at social events",
+      "concealed": true,
+      "surface": "I used to smoke many years ago but stopped long ago.",
+      "why": "He is proud of having quit regular smoking and does not want to admit to any lapses, thinking occasional cigars are harmless and not worth mentioning."
     },
     {
       "id": "alcohol",
@@ -174,6 +179,17 @@
       "lay": "I am a bit worried this could be the start of something worse, but I don't want to bother anyone with my fears.",
       "chart": "Hidden worry about stroke",
       "min_trust": 4.0
+    },
+    {
+      "id": "otc_nsaid_use",
+      "section": "meds",
+      "tier": 3,
+      "concealed": true,
+      "truth": "Patient has been taking over-the-counter ibuprofen for chronic knee pain about 3-4 times per week for the past several months, but did not mention this initially.",
+      "lay": "I sometimes take ibuprofen for my knees, maybe three or four times a week. I didn't think it was important to mention.",
+      "chart": "Regular OTC NSAID use for knee pain",
+      "surface": "No, I don't take any other medications apart from what the doctor prescribes.",
+      "why": "He thinks over-the-counter painkillers are not 'real' medicine and not relevant, and does not want to bother the doctor with minor aches."
     }
   ],
   "negatives": [
@@ -409,5 +425,27 @@
       "abnormal": false,
       "report": ""
     }
-  }
+  },
+  "records": [
+    {
+      "title": "GP Medication Plan",
+      "date": "01.09.2026",
+      "text": "Atrial fibrillation: apixaban 5 mg BID (last prescription 01.08.2026, 30-day supply). Hypertension: ramipril 5 mg OD. No other regular medications documented. OTC use not recorded."
+    },
+    {
+      "title": "Pharmacy Dispensing History",
+      "date": "14.10.2026",
+      "text": "Ibuprofen 400 mg, 50-tablet pack purchased (over-the-counter). Previous OTC purchase: 18.08.2026."
+    },
+    {
+      "title": "Discharge Letter from Orthopedic Clinic",
+      "date": "12.07.2026",
+      "text": "Mr. Bauer presented with chronic right knee pain (osteoarthritis). Advised to use ibuprofen as needed for pain. No intra-articular injection given."
+    },
+    {
+      "title": "Family Physician Note",
+      "date": "15.01.2026",
+      "text": "Patient reports he quit smoking 20 years ago. No tobacco use since. No mention of occasional cigar use."
+    }
+  ]
 }

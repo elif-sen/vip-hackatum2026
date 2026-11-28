@@ -19,7 +19,9 @@
     "Checked vital signs",
     "Asked about other joint involvement",
     "Asked about home remedies and pain relief",
-    "Asked about chronic gout history"
+    "Asked about chronic gout history",
+    "Clarified recent ibuprofen use despite initial denial",
+    "Clarified true smoking amount despite minimisation"
   ],
   "id": "wolfgang-schulz",
   "teaching_goal": "Recognize and diagnose an acute gout attack, understand risk factors including alcohol and diuretic use, and differentiate from other causes of red, swollen toe.",
@@ -155,9 +157,11 @@
       "section": "social",
       "tier": 3,
       "truth": "smokes 10 cigarettes per day for 30 years",
-      "lay": "I don’t smoke much, maybe a few now and then.",
-      "chart": "current smoker",
-      "surface": "I don’t smoke much, maybe a few now and then."
+      "lay": "I smoke about 10 a day, have done for years.",
+      "chart": "current smoker, 10/day for 30 years",
+      "surface": "I don’t smoke much, maybe a few now and then.",
+      "concealed": true,
+      "why": "Downplays smoking due to shame and because he knows it's unhealthy, plus he doesn’t want a lecture."
     },
     {
       "id": "alcohol_chronic",
@@ -199,6 +203,17 @@
       "truth": "expects pain relief and quick recovery",
       "lay": "I just want this pain to go soon, so I can get back to work.",
       "chart": "expectation of treatment"
+    },
+    {
+      "id": "nsaid_use",
+      "section": "meds",
+      "tier": 3,
+      "concealed": true,
+      "truth": "took two 400 mg ibuprofen tablets this morning for the toe pain, first time in months",
+      "lay": "I took two ibuprofen this morning for the pain. First time in ages.",
+      "chart": "self-medicated with ibuprofen 800 mg today",
+      "surface": "No, I haven’t taken anything for it.",
+      "why": "Thinks over-the-counter painkillers are irrelevant and not worth mentioning unless specifically asked."
     }
   ],
   "negatives": [
@@ -437,5 +452,22 @@
       "abnormal": false,
       "report": "No acute abnormality seen in the right foot."
     }
-  }
+  },
+  "records": [
+    {
+      "title": "GP Medication Plan",
+      "date": "12.09.2026",
+      "text": "Patient: Wolfgang Schulz\nDiagnosis: Hypertension\nCurrent medication:\n- Hydrochlorothiazide 25 mg 1-0-0\n- No regular analgesics recorded\nLast review: 12.09.2026\nNotes: Advised to avoid NSAIDs due to hypertension."
+    },
+    {
+      "title": "Pharmacy Dispensing History",
+      "date": "20.11.2026",
+      "text": "Patient: Wolfgang Schulz\nDispensed:\n- Hydrochlorothiazide 25 mg, 30 tablets, last collected: 15.10.2026\n- Ibuprofen 400 mg, 20 tablets, over-the-counter purchase: 20.11.2026\nNo other recent prescriptions."
+    },
+    {
+      "title": "Occupational Health Assessment",
+      "date": "18.04.2026",
+      "text": "Patient: Wolfgang Schulz\nOccupation: Lorry driver\nSmoking status: Smoker, approx. 10 cigarettes/day, 30 pack-years\nAlcohol: Moderate, social occasions\nBlood pressure: Well controlled on current medication\nNo fitness to drive issues at present."
+    }
+  ]
 }

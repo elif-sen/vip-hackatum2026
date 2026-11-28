@@ -373,3 +373,7 @@ ol.spikes li.done::before { content: "✓"; color: var(--accent); }
 .path i { color: var(--muted); font-style: normal; font-size: .8rem; }
 .better { display: grid; gap: .3rem; }
 .better q { font-style: italic; }
+/* patient records */
+.record { border: 1px solid var(--line); border-radius: 8px; padding: .35rem .6rem; margin-top: .4rem; background: var(--surface); }
+.record summary { cursor: pointer; display: flex; justify-content: space-between; gap: .5rem; font-weight: 600; font-size: .9rem; }
+.record p { margin: .4rem 0 .1rem; white-space: pre-line; }

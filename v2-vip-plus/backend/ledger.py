@@ -119,6 +119,7 @@ class Ledger:
                 "section_title": SECTION_TITLES.get(f["section"], f["section"]),
                 "label": f.get("chart", f["truth"]),
                 "surface": f.get("surface"),
+                "concealed": bool(f.get("concealed")),
                 "tier": f["tier"],
                 "min_trust": f.get("min_trust"),
                 "red_flag": f["id"] in case.get("red_flags", []),
