@@ -33,7 +33,7 @@
   },
   "voice": {
     "openai_voice": "marin",
-    "style": "soft, slow, hesitant",
+    "style": "soft, hesitant",
     "accent": "a German accent"
   },
   "personality": {

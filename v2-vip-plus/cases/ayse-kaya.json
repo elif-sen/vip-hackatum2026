@@ -34,7 +34,7 @@
   },
   "voice": {
     "openai_voice": "coral",
-    "style": "soft spoken, hesitant, slow pace, shy tone",
+    "style": "soft spoken, hesitant, shy tone",
     "accent": "a Turkish accent"
   },
   "personality": {

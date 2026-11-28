@@ -126,7 +126,8 @@ Rules for the case file:
 - patient.name: a realistic full name (first and last name) that fits the setting (default: Munich, Germany).
   If the brief gives a name, use exactly that name.
 - voice.openai_voice must fit the patient's sex: male {", ".join(sorted(MALE_VOICES))}; female {", ".join(sorted(FEMALE_VOICES))};
-  alloy is neutral. voice.style describes tone, pace and emotion. voice.accent: how this person
+  alloy is neutral. voice.style describes tone, pace and emotion; keep a normal talking pace
+  (only very old or very ill patients speak slowly). voice.accent: how this person
   sounds when speaking English, fitting their background (a Munich clinic: many patients have a
   German, Bavarian, Turkish, Polish, Italian... accent; pick "no particular accent" only if it fits).
 - opening_line: the patient's first words when the student walks in: a greeting plus at most a vague hint

@@ -157,7 +157,8 @@ async def new_session(body: SessionIn):
     if body.mode == "voice":
         if not OPENAI_API_KEY:
             raise MissingKey("OPENAI_API_KEY is not set. Copy .env.example to .env and add your key.")
-        out["client_secret"] = await _mint_realtime_secret(engine.instructions, voice, body.language)
+        out["client_secret"] = await _mint_realtime_secret(engine.instructions, voice, body.language,
+                                                             voices.speed_for(case))
         out["realtime_model"] = REALTIME_MODEL
         opening = case["opening_line"]
         out["greeting_note"] = ("[Private stage direction. Never read this aloud.] The student has just come in. "
@@ -187,7 +188,7 @@ async def new_session(body: SessionIn):
     }
 
 
-async def _mint_realtime_secret(instructions: str, voice: str, language: str) -> str:
+async def _mint_realtime_secret(instructions: str, voice: str, language: str, speed: float = 1.0) -> str:
     """Ephemeral key for the browser's WebRTC call. The real API key never leaves the server."""
     transcription = {"model": TRANSCRIBE_MODEL}
     if language != "auto":
@@ -203,7 +204,7 @@ async def _mint_realtime_secret(instructions: str, voice: str, language: str) ->
                 "turn_detection": {"type": "semantic_vad", "eagerness": "low",
                                    "create_response": True, "interrupt_response": True},
             },
-            "output": {"voice": voice},
+            "output": {"voice": voice, "speed": speed},
         },
     }
     async with httpx.AsyncClient(timeout=15) as http:
@@ -306,7 +307,7 @@ async def examine(body: ExamIn):
         raise HTTPException(422, f"Unknown examination '{body.part}'")
     exam = exam_of(s.case)
     finding = exam[body.part]
-    note = reaction_note(s.case, body.part)
+    note, react = reaction_note(s.case, body.part)
     async with s.lock:
         if body.part == "vitals":
             summary = (f"HR {finding['hr']}/min · BP {finding['bp']} · RR {finding['rr']}/min · "
@@ -325,10 +326,13 @@ async def examine(body: ExamIn):
         out = {"part": body.part, "name": EXAM_NAMES[body.part], "finding": finding, "summary": summary,
                "hr": exam["vitals"]["hr"], "rr": exam["vitals"]["rr"]}  # heart sounds and ECG run at the real rate
         if s.mode == "voice":
-            return {**out, "note": note}
-        line = await s.engine.react(note)
-        s.transcript.append({"role": "patient", "text": line})
-        out["reaction"] = line
+            return {**out, "note": note, "respond": react}
+        if react:
+            line = await s.engine.react(note)
+            s.transcript.append({"role": "patient", "text": line})
+            out["reaction"] = line
+        else:
+            s.engine.history.append({"role": "system", "content": note})
         return {**out, "text_cost": round(s.cost, 5)}
 
 

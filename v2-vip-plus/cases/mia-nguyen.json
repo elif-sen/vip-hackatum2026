@@ -32,7 +32,7 @@
   },
   "voice": {
     "openai_voice": "sage",
-    "style": "soft-spoken, hesitant, slow pace with pauses",
+    "style": "soft-spoken, hesitant, small pauses",
     "accent": "no particular accent"
   },
   "personality": {

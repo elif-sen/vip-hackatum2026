@@ -33,7 +33,7 @@
   },
   "voice": {
     "openai_voice": "ash",
-    "style": "dry, slow, and a bit gruff with pauses, reflecting a down-to-earth, no-nonsense tone",
+    "style": "dry and a bit gruff with pauses, reflecting a down-to-earth, no-nonsense tone",
     "accent": "a German accent"
   },
   "personality": {

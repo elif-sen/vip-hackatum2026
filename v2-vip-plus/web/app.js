@@ -157,8 +157,8 @@ async function examine(part) {
     addMsg("patient", r.reaction);
     st.avatar?.speak(r.reaction);
   } else if (r.note && st.dc?.readyState === "open") {
-    sendSystemNote(r.note);
-    st.dc.send(JSON.stringify({ type: "response.create" }));
+    sendSystemNote(r.note);  // the patient knows what happened; it only answers when it hurts
+    if (r.respond) st.dc.send(JSON.stringify({ type: "response.create" }));
   }
   if (r.text_cost) setTextCost(r.text_cost);
   return r;

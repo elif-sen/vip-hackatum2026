@@ -70,3 +70,9 @@ async def preview(voice: str, accent: str = "") -> bytes:
                                                response_format="mp3")
         _cache[key] = r.content if hasattr(r, "content") else await r.aread()
     return _cache[key]
+
+
+def speed_for(case: dict) -> float:
+    """Realtime speaking speed: the default voices sound a little slow, so speed them up, less for older patients."""
+    age = case["patient"].get("age", 50)
+    return 1.0 if age >= 75 else 1.05 if age >= 60 else 1.1

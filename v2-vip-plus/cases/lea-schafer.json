@@ -33,7 +33,7 @@
   },
   "voice": {
     "openai_voice": "shimmer",
-    "style": "soft spoken, hesitant, slow pace",
+    "style": "soft spoken, hesitant",
     "accent": "a German accent"
   },
   "personality": {

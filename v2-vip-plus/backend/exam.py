@@ -73,13 +73,15 @@ def exam_of(case: dict) -> dict:
     return {k: {**NORMAL_EXAM[k], **(exam.get(k) or {})} for k in NORMAL_EXAM}
 
 
-def reaction_note(case: dict, part: str) -> str:
-    what = REACTIONS[part]
+def reaction_note(case: dict, part: str) -> tuple[str, bool]:
+    """(note, react). The patient only reacts out loud when the examination finds pain, which is itself a
+    finding (tender abdomen, neck stiffness). Otherwise the note just tells them it happened: no small talk."""
+    what, pain = REACTIONS[part], ""
     if part == "neuro" and exam_of(case)["neuro"]["neck_stiffness"]:
-        what += " Bending your neck forward hurts a lot: react with pain."
-    if part == "abdomen":
-        ab = exam_of(case)["abdomen"]
-        what += (f" It hurts where they press ({ab['finding']}): react with real pain." if ab["tender"]
-                 else " It does not hurt.")
-    return ("[Private stage direction. Never read this aloud.] " + what +
-            " React with ONE short natural line in character (or a sound like \"ooh, cold!\"), then wait.")
+        pain = " Bending your neck forward hurts a lot."
+    if part == "abdomen" and exam_of(case)["abdomen"]["tender"]:
+        pain = f" It hurts where they press ({exam_of(case)['abdomen']['finding']})."
+    head = "[Private stage direction. Never read this aloud.] " + what
+    if pain:
+        return head + pain + " React with real pain in ONE short line or sound, then wait.", True
+    return head + " Say nothing about it and wait for the student's next question.", False

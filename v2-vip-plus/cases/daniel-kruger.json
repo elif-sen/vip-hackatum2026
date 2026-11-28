@@ -34,7 +34,7 @@
   },
   "voice": {
     "openai_voice": "echo",
-    "style": "somewhat slow, thoughtful, occasionally distracted with a German accent",
+    "style": "thoughtful, occasionally distracted with a German accent",
     "accent": "a German accent"
   },
   "personality": {

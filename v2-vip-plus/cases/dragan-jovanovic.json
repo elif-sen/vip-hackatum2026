@@ -34,7 +34,7 @@
   },
   "voice": {
     "openai_voice": "echo",
-    "style": "curt, tired, slightly sarcastic with slow pacing",
+    "style": "curt, tired, slightly sarcastic with short answers",
     "accent": "a Serbian accent"
   },
   "personality": {

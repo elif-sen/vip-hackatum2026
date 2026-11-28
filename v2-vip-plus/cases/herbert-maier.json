@@ -10,7 +10,7 @@
   },
   "voice": {
     "openai_voice": "ash",
-    "style": "Low, unhurried and dry. A short sigh before admitting anything. Deadpan jokes.",
+    "style": "Low and dry, at a normal talking pace. A short sigh before admitting anything. Deadpan jokes.",
     "accent": "a light Bavarian German accent"
   },
   "avatar": {
