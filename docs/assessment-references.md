@@ -49,3 +49,11 @@ The overall score (0–10, 5 = borderline pass) grades the history taking. Guess
 
 - Hodges et al. (1999) and Scheffer et al. (2008) show that experienced interviewers can score lower on binary checklists. A **global rating** (like the 4-item Berlin Global Rating) captures communication better. Adding one next to the checklist is the obvious next step.
 - An AI model grades the criteria and quotes the moment in the transcript for each one, so students can check the grade. It has not been calibrated against human examiners yet.
+
+## Exam trainer (branch feature/exam-trainer)
+
+Short recognition drills next to the interview: heart sounds, lung sounds, ECG rhythm strips (synthesised in the
+browser, each finding equally often), and vital signs and blood results taken from the 51 case files (no names or
+diagnoses). Abnormal values use the same thresholds as the examination monitor and the reference ranges printed
+on each lab report. No model calls, so it costs nothing. Scores stay in the browser.
+Synthesised sounds are a teaching aid, not recordings; real auscultation recordings would be the next step.

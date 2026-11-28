@@ -387,6 +387,20 @@ async def voice_preview(voice: str, accent: str = ""):
     return Response(await voices.preview(voice, accent[:80]), media_type="audio/mpeg")
 
 
+# ---------------------------------------------------------------- exam trainer
+@app.get("/api/trainer")
+async def trainer_sets():
+    """Real vital signs and blood results from the cases, without names or diagnoses (no model call, no cost)."""
+    out = []
+    for c in list_cases():
+        case = _case(c["id"])
+        inv = investigations_of(case)
+        out.append({"age": case["patient"]["age"], "sex": case["patient"].get("sex", ""),
+                    "vitals": exam_of(case)["vitals"],
+                    "bloods": inv["bloods"]["items"] if inv and inv.get("bloods", {}).get("items") else None})
+    return out
+
+
 # ---------------------------------------------------------------- my progress
 class CoachIn(BaseModel):
     sessions: list[dict]

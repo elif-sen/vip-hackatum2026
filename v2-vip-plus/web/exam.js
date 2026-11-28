@@ -37,14 +37,15 @@
   function mount(el, examine) {
     onExamine = examine;
     root = el;
-    el.innerHTML = `
+    // without an examine callback (the trainer) only the stage is built, no tool buttons
+    el.innerHTML = (examine ? `
       <div class="exam-tools">${Object.keys(ICONS).map((k) => `
         <button type="button" class="exam-btn" data-part="${k}" title="${LABELS[k]}">${ICONS[k]}<span>${LABELS[k]}</span></button>`).join("")}
       </div>
       <p class="small tests-head">Order tests<span>results come from the lab / radiology</span></p>
       <div class="exam-tools tests">${Object.keys(TEST_ICONS).map((k) => `
         <button type="button" class="exam-btn test-btn" data-part="${k}" title="Order: ${TEST_LABELS[k]}">${TEST_ICONS[k]}<span>${TEST_LABELS[k]}</span></button>`).join("")}
-      </div>
+      </div>` : "") + `
       <div class="exam-stage" hidden>
         <div class="exam-head"><b class="exam-title"></b><button type="button" class="exam-stop" title="Stop">■</button></div>
         <div class="exam-visual"></div>
