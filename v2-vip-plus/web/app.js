@@ -711,6 +711,7 @@ async function init() {
   try {
     const h = await api("/api/health");
     if (!h.has_key) banner("No OpenAI key on the server. Copy .env.example to .env, add OPENAI_API_KEY, restart the server.");
+    else if (h.public_demo) banner("Public demo of Pico: pick a rotation, press Start and talk (or switch to Text). Use headphones for voice.");
     const [cases, o] = await Promise.all([api("/api/cases"), api("/api/options")]);
     st.options = o;
     st.cases = cases;

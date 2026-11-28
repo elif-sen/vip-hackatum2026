@@ -13,12 +13,12 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from backend import creator, progress, voices
+from backend import creator, guard, progress, voices
 from backend.exam import EXAM_NAMES, exam_of, reaction_note
 from backend.cases import list_cases, load_case, save_case
 from backend.config import (LANGUAGES, OPENAI_API_KEY, REALTIME_MODEL, REALTIME_VOICES, RESULTS_DIR, TEXT_MODEL,
@@ -33,6 +33,18 @@ from backend.engine import Engine
 
 app = FastAPI(title="VIP: Virtual Interview Patient")
 _rng = random.Random()
+
+
+@app.middleware("http")
+async def _rate_limit(request: Request, call_next):
+    """Public demo: a per-IP request limit on the API (cloudflared passes the real client IP)."""
+    if request.url.path.startswith("/api/") and request.method == "POST":
+        ip = request.headers.get("cf-connecting-ip") or (request.client.host if request.client else "?")
+        try:
+            guard.check_rate(ip)
+        except HTTPException as e:
+            return JSONResponse(status_code=e.status_code, content={"detail": e.detail})
+    return await call_next(request)
 
 
 @dataclass
@@ -59,6 +71,7 @@ class Session:
 
 
 SESSIONS: dict[str, Session] = {}
+guard._live = lambda: sum(s.cost for s in SESSIONS.values())
 
 
 @app.exception_handler(MissingKey)
@@ -88,7 +101,8 @@ def _case(case_id: str) -> dict:
 # ---------------------------------------------------------------- info
 @app.get("/api/health")
 async def health():
-    return {"has_key": bool(OPENAI_API_KEY), "realtime_model": REALTIME_MODEL, "text_model": TEXT_MODEL}
+    return {"has_key": bool(OPENAI_API_KEY), "realtime_model": REALTIME_MODEL, "text_model": TEXT_MODEL,
+            **guard.status()}
 
 
 @app.get("/api/options")
@@ -96,7 +110,7 @@ async def options():
     return {"voices": REALTIME_VOICES, "voice_labels": voices.LABELS, "accents": voices.ACCENTS,
             "languages": LANGUAGES, "personalities": list(creator.PERSONALITIES),
             "avatar": creator.AVATAR_OPTIONS, "styles": list(STYLES), "exams": EXAM_NAMES,
-            "specialties": creator.SPECIALTIES}
+            "specialties": creator.SPECIALTIES, "public_demo": guard.PUBLIC}
 
 
 @app.get("/api/cases")
@@ -122,6 +136,7 @@ class SessionIn(BaseModel):
 @app.post("/api/session")
 async def new_session(body: SessionIn):
     case = _case(body.case_id)
+    guard.check_budget(voice=body.mode == "voice")
     if body.language not in LANGUAGES:
         raise HTTPException(422, f"Unknown language '{body.language}'")
     voice = body.voice if body.voice in REALTIME_VOICES else case["voice"]["openai_voice"]
@@ -230,6 +245,7 @@ class ChatIn(BaseModel):
 async def chat(body: ChatIn):
     """Returns as soon as the reply exists; the Director's audit runs in the background (/api/settle)."""
     s = _session(body.session_id)
+    guard.check_budget()
     async with s.lock:
         r = await s.engine.respond(body.text)
         s.transcript += [{"role": "student", "text": body.text}, {"role": "patient", "text": r["reply"]}]
@@ -267,6 +283,7 @@ async def examine(body: ExamIn):
     Text mode gets the reaction line here; realtime voice gets the stage-direction note to send itself.
     """
     s = _session(body.session_id)
+    guard.check_budget()
     if not s.advanced:
         raise HTTPException(422, "Examination is only available in advanced mode.")
     if body.part not in EXAM_NAMES:
@@ -310,6 +327,7 @@ class FeedbackIn(BaseModel):
 @app.post("/api/feedback")
 async def feedback(body: FeedbackIn):
     s = _session(body.session_id)
+    guard.check_budget()
     async with s.lock:
         await s.engine.settled()  # the last reply may still be under audit
         report = await build_feedback(s.case, s.ledger, s.transcript, body.latencies, s.language, s.exams,
@@ -328,6 +346,7 @@ async def voice_preview(voice: str, accent: str = ""):
     """A short sample so teachers hear a voice before choosing it (cached, so each costs once)."""
     if voice not in REALTIME_VOICES:
         raise HTTPException(404, "Unknown voice")
+    guard.check_budget()
     return Response(await voices.preview(voice, accent[:80]), media_type="audio/mpeg")
 
 
@@ -342,8 +361,10 @@ async def progress_coach(body: CoachIn):
     """Recurring mistakes and improvements across the sessions the student saved (not stored on the server)."""
     if not body.sessions:
         raise HTTPException(422, "No saved sessions yet.")
+    guard.check_budget()
     lang = "English" if body.language == "auto" else LANGUAGES.get(body.language, "English")
     out, cost = await progress.coach(body.sessions, lang)
+    guard.add_cost(cost)
     return {**out, "cost_usd": round(cost, 4)}
 
 
@@ -358,7 +379,9 @@ class GenerateIn(BaseModel):
 async def creator_generate(body: GenerateIn):
     if len(body.brief.strip()) < 10:
         raise HTTPException(422, "Describe the patient in at least a sentence.")
+    guard.check_budget()
     case, cost = await creator.generate_case(body.brief, body.personality, body.voice)
+    guard.add_cost(cost)
     return {"case": case, "cost_usd": round(cost, 4)}
 
 
@@ -372,8 +395,10 @@ class RemixIn(BaseModel):
 
 @app.post("/api/creator/remix")
 async def creator_remix(body: RemixIn):
+    guard.check_budget()
     case, cost = await creator.remix_case(creator.validate_case(body.case), body.mode, body.instruction,
                                           body.personality, body.voice)
+    guard.add_cost(cost)
     return {"case": case, "cost_usd": round(cost, 4)}
 
 
@@ -389,6 +414,8 @@ async def creator_validate(body: CaseIn):
 
 @app.post("/api/creator/save")
 async def creator_save(body: CaseIn):
+    if guard.PUBLIC:
+        raise HTTPException(403, "Saving patients is switched off in the public demo. Use Download JSON instead.")
     case = creator.validate_case(body.case)
     try:
         case_id = save_case(case, body.overwrite)
@@ -413,8 +440,10 @@ async def creator_check(body: CheckIn):
     case = creator.validate_case(body.case)
     if not set(body.styles) <= set(STYLES):
         raise HTTPException(422, "Unknown robo-student style")
+    guard.check_budget()
     rows = await run_suite([case], body.styles, 1, max(4, min(16, body.turns)),
                            parallel=len(body.styles), log=lambda *_: None)
+    guard.add_cost(sum(r["cost_usd"] for r in rows))
     summary = summarise(rows)["ALL"]
     # Recall is only meaningful for a student who asks everything; lazy and adversarial students test leaks and lies.
     thorough = [r["recall"] for r in rows if r["style"] == "thorough"]

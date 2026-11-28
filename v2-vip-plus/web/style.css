@@ -280,3 +280,20 @@ details.transcript-box pre { white-space: pre-wrap; font-family: var(--mono); fo
 
 .progress-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .reset-btn.armed { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+/* ---- phones */
+@media (max-width: 760px) {
+  .bar { padding: .6rem .8rem; gap: .5rem; }
+  .brand span:not(.logo) { display: none; }
+  .nav { overflow-x: auto; max-width: 100%; }
+  .nav a { white-space: nowrap; padding: .3rem .55rem; font-size: .82rem; }
+  .setup { padding: .7rem .8rem; gap: .6rem; }
+  .setup .field { flex: 1 1 45%; }
+  .setup .actions { margin-left: 0; width: 100%; }
+  .setup .actions button { flex: 1; }
+  .stage { padding: 0 .8rem 1rem; }
+  .patient-card { flex-direction: row; flex-wrap: wrap; text-align: left; }
+  .avatar { max-width: 120px; }
+  .transcript { min-height: 300px; height: 55vh; }
+  .msg { max-width: 92%; }
+}
