@@ -44,8 +44,11 @@
              hair_color: age > 60 ? "grey" : "brown", facial_hair: "none", glasses: age > 60 };
   }
 
+  const SCARVES = ["#7a3b5c", "#2f5d6e", "#8c6a3c", "#4b4f7a", "#9a4a3a", "#3d6b52"];
+
   function hairBack(style, id) {
     const f = `url(#${id}-hair)`;
+    if (style === "headscarf") return `<path fill="url(#${id}-scarf)" d="M38,98 Q34,22 100,18 Q166,22 162,98 L172,204 Q100,222 28,204 Z"/>`;
     if (style === "long") return `<path fill="${f}" d="M42,92 Q36,34 100,26 Q164,34 158,92 L166,196 Q100,210 34,196 Z"/>`;
     if (style === "bob") return `<path fill="${f}" d="M42,92 Q38,32 100,26 Q162,32 158,92 L160,150 Q142,162 126,152 L74,152 Q58,162 40,150 Z"/>`;
     if (style === "bun") return `<circle cx="100" cy="24" r="18" fill="${f}"/>`;
@@ -63,10 +66,34 @@
       case "curly": return [[54, 72], [60, 52], [76, 38], [95, 32], [114, 34], [132, 42], [145, 56], [149, 76], [50, 90], [151, 92], [86, 42], [106, 44], [124, 50]]
         .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="13" fill="${f}"/>`).join("");
       case "bob": case "long": return `<path fill="${f}" d="M45,98 Q40,30 100,28 Q160,30 155,98 Q150,64 126,56 Q102,70 78,54 Q50,64 45,98 Z"/>
-        <path d="M76,40 Q96,34 118,38" stroke="${hl}" stroke-width="3" fill="none" opacity=".5" stroke-linecap="round"/>`;
+        <path fill="${f}" d="M45,96 Q42,128 50,${style === "long" ? 168 : 150} L58,${style === "long" ? 166 : 148} Q50,124 53,98 Z"/>
+        <path fill="${f}" d="M155,96 Q158,128 150,${style === "long" ? 168 : 150} L142,${style === "long" ? 166 : 148} Q150,124 147,98 Z"/>
+        <path d="M76,40 Q96,34 118,38 M62,52 Q74,46 84,50 M120,44 Q134,46 142,56" stroke="${hl}" stroke-width="2.5" fill="none" opacity=".45" stroke-linecap="round"/>`;
+      case "headscarf": return `<path fill="url(#${id}-scarf)" d="M44,104 Q40,30 100,27 Q160,30 156,104 Q152,58 100,52 Q48,58 44,104 Z"/>
+        <path fill="url(#${id}-scarf)" d="M44,100 Q42,146 70,164 L86,172 Q58,170 40,140 Z"/><path fill="url(#${id}-scarf)" d="M156,100 Q158,146 130,164 L114,172 Q142,170 160,140 Z"/>
+        <path d="M60,46 Q100,34 140,46 M52,70 Q60,58 72,54" stroke="#fff" stroke-opacity=".18" stroke-width="2" fill="none" stroke-linecap="round"/>`;
       case "bun": return `<path fill="${f}" d="M47,94 Q42,34 100,32 Q158,34 153,94 Q146,56 100,52 Q54,56 47,94 Z"/>`;
       default: return `<path fill="${f}" d="M47,92 Q44,34 100,29 Q156,34 153,92 Q148,58 100,55 Q52,58 47,92 Z"/>
-        <path d="M74,40 Q100,33 126,40" stroke="${hl}" stroke-width="3" fill="none" opacity=".45" stroke-linecap="round"/>`;
+        <path d="M74,40 Q100,33 126,40 M60,56 Q70,46 82,44 M118,44 Q132,46 140,56 M96,36 Q104,44 112,40" stroke="${hl}" stroke-width="2.5" fill="none" opacity=".4" stroke-linecap="round"/>`;
+    }
+  }
+
+  // What the patient wears: picked from age and sex so the waiting room looks varied.
+  function clothes(kind, id, shirt, skin) {
+    const fill = `url(#${id}-shirt)`, light = shade(shirt, 0.14), dark = shade(shirt, -0.25);
+    const torso = `<path fill="${fill}" d="M16,224 Q20,178 66,166 L134,166 Q180,178 184,224 Z"/>`;
+    const neck = `<path fill="${shade(skin, -0.1)}" d="M83,138 L117,138 L120,170 Q100,184 80,170 Z"/>
+      <path fill="#000" opacity=".1" d="M83,146 Q100,160 117,146 L118,158 Q100,170 82,158 Z"/>`;
+    switch (kind) {
+      case "tshirt": return neck + torso + `<path d="M80,167 Q100,184 120,167" stroke="${dark}" stroke-width="4" fill="none"/>`;
+      case "sweater": return neck + torso + `<path d="M78,166 Q100,188 122,166" stroke="${dark}" stroke-width="8" fill="none"/>
+        <path d="M40,200 Q100,206 160,200 M34,214 Q100,220 166,214" stroke="${light}" stroke-width="1.2" fill="none" opacity=".5"/>`;
+      case "hoodie": return `<path fill="${dark}" d="M56,174 Q60,146 100,144 Q140,146 144,174 Q100,160 56,174 Z"/>` + neck + torso +
+        `<path d="M78,168 Q100,186 122,168" stroke="${dark}" stroke-width="4" fill="none"/><path d="M92,178 L90,204 M108,178 L110,204" stroke="#eee" stroke-width="2" stroke-linecap="round"/>`;
+      case "blouse": return neck + torso + `<path fill="${shade(skin, -0.06)}" d="M84,166 L100,194 L116,166 Z"/>
+        <path d="M84,166 L100,194 L116,166" stroke="${light}" stroke-width="3" fill="none" stroke-linejoin="round"/>`;
+      default: return neck + torso + `<path fill="${light}" d="M78,166 L100,186 L90,196 L70,172 Z"/><path fill="${light}" d="M122,166 L100,186 L110,196 L130,172 Z"/>
+        <circle cx="100" cy="200" r="1.6" fill="${dark}"/><circle cx="100" cy="212" r="1.6" fill="${dark}"/>`;
     }
   }
 
@@ -89,6 +116,11 @@
     const brow = a.hair_style === "bald" || a.hair_color === "white" ? shade(hair, -0.45) : shade(hair, -0.1);
     const female = patient.sex === "female";
     const lip = female ? "#c45a6a" : shade(skin, -0.32);
+    const h = hash(patient.name + "clothes");
+    const outfit = age < 30 ? ["hoodie", "tshirt", "sweater"][h % 3]
+      : female ? ["blouse", "sweater", "collar"][h % 3] : ["collar", "sweater", "tshirt"][h % 3];
+    const scarf = SCARVES[hash(patient.name + "scarf") % SCARVES.length];
+    const covered = a.hair_style === "headscarf";
     const face = female  // softer, narrower jaw for women
       ? "M100,32 C131,32 151,56 151,92 C151,122 138,146 117,157 Q100,163 83,157 C62,146 49,122 49,92 C49,56 69,32 100,32 Z"
       : "M100,32 C132,32 153,56 153,92 C153,124 140,150 118,160 Q100,167 82,160 C60,150 47,124 47,92 C47,56 68,32 100,32 Z";
@@ -99,23 +131,21 @@
     <clipPath id="${id}-clip"><circle cx="100" cy="112" r="100"/></clipPath>
     <radialGradient id="${id}-skin" cx="45%" cy="38%" r="70%"><stop offset="0" stop-color="${shade(skin, 0.12)}"/><stop offset=".7" stop-color="${skin}"/><stop offset="1" stop-color="${shade(skin, -0.18)}"/></radialGradient>
     <linearGradient id="${id}-hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(hair, 0.15)}"/><stop offset="1" stop-color="${shade(hair, -0.2)}"/></linearGradient>
+    <linearGradient id="${id}-scarf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(scarf, 0.12)}"/><stop offset="1" stop-color="${shade(scarf, -0.18)}"/></linearGradient>
     <linearGradient id="${id}-shirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shirt}"/><stop offset="1" stop-color="${shirtDark}"/></linearGradient>
     <clipPath id="${id}-mouth"><path class="av-mouth-clip"/></clipPath>
   </defs>
   <g clip-path="url(#${id}-clip)">
   <circle cx="100" cy="112" r="100" class="av-bg"/>
-  <g class="av-body">
-    <path fill="url(#${id}-shirt)" d="M16,224 Q20,178 66,166 L134,166 Q180,178 184,224 Z"/>
-    <path fill="${shade(skin, -0.1)}" d="M83,138 L117,138 L120,170 Q100,184 80,170 Z"/>
-    <path fill="#000" opacity=".1" d="M83,146 Q100,160 117,146 L118,158 Q100,170 82,158 Z"/>
-    <path fill="${shade(shirt, 0.12)}" d="M78,166 L100,186 L90,196 L70,172 Z"/><path fill="${shade(shirt, 0.12)}" d="M122,166 L100,186 L110,196 L130,172 Z"/>
-  </g>
+  <g class="av-body">${clothes(outfit, id, shirt, skin)}</g>
   <g class="av-head">
     ${hairBack(a.hair_style, id)}
-    <ellipse cx="47" cy="100" rx="9" ry="13" fill="url(#${id}-skin)"/><path d="M45,94 Q50,100 45,106" stroke="${shade(skin, -0.25)}" stroke-width="1.5" fill="none"/>
-    <ellipse cx="153" cy="100" rx="9" ry="13" fill="url(#${id}-skin)"/><path d="M155,94 Q150,100 155,106" stroke="${shade(skin, -0.25)}" stroke-width="1.5" fill="none"/>
+    ${covered ? "" : `<ellipse cx="47" cy="100" rx="9" ry="13" fill="url(#${id}-skin)"/><path d="M45,94 Q50,100 45,106" stroke="${shade(skin, -0.25)}" stroke-width="1.5" fill="none"/>
+    <ellipse cx="153" cy="100" rx="9" ry="13" fill="url(#${id}-skin)"/><path d="M155,94 Q150,100 155,106" stroke="${shade(skin, -0.25)}" stroke-width="1.5" fill="none"/>`}
     <path fill="url(#${id}-skin)" d="${face}"/>
     <path fill="#000" opacity=".06" d="M58,128 Q70,154 100,160 Q130,154 142,128 Q130,148 100,152 Q70,148 58,128 Z"/>
+    <path d="M56,108 Q59,130 72,143 M144,108 Q141,130 128,143" stroke="${shade(skin, -0.2)}" stroke-width="4" fill="none" opacity=".18" stroke-linecap="round"/>
+    <path d="M96,92 Q94,104 92,112" stroke="${shade(skin, -0.15)}" stroke-width="3" fill="none" opacity=".3" stroke-linecap="round"/>
     <g opacity="${wrinkles}" stroke="#000" stroke-opacity=".16" stroke-width="1.1" fill="none" stroke-linecap="round">
       <path d="M78,60 Q100,56 122,60"/><path d="M82,67 Q100,64 118,67"/>
       <path d="M62,98 l-6,3"/><path d="M138,98 l6,3"/><path d="M62,94 l-5,0"/><path d="M138,94 l5,0"/>
@@ -124,14 +154,18 @@
     ${hairFront(a.hair_style, id, hair)}
     <g class="av-blush" opacity="0"><ellipse cx="70" cy="116" rx="11" ry="6" fill="#e0646e" opacity=".32"/><ellipse cx="130" cy="116" rx="11" ry="6" fill="#e0646e" opacity=".32"/></g>
     <g class="av-eye" data-x="79">
-      <ellipse cx="79" cy="95" rx="10" ry="6.5" fill="#fbfbfb"/>
+      <path d="M68,95 Q79,86.5 90,95 Q79,102.5 68,95 Z" fill="#fbfbfb"/>
+      <path d="M70,89.5 Q79,84 88,89.5" stroke="${shade(skin, -0.3)}" stroke-width="1" fill="none" opacity=".55"/>
+      <path d="M71,100.5 Q79,104.5 87,100.5" stroke="${shade(skin, -0.3)}" stroke-width="1" fill="none" opacity="${(0.15 + wrinkles * 0.5).toFixed(2)}"/>
       <g class="av-iris"><circle cx="79" cy="95" r="4.6" fill="${iris}"/><circle cx="79" cy="95" r="2.2" fill="#141414"/><circle cx="80.6" cy="93.4" r="1.2" fill="#fff"/></g>
       <path class="av-lid" fill="${shade(skin, -0.05)}"/>
       <path d="M69,94 Q79,87 89,94" stroke="#2a211c" stroke-width="${female ? 2.4 : 1.6}" fill="none" stroke-linecap="round"/>
       ${female ? '<path d="M70,92 l-3,-2 M73,89.5 l-2,-2.5 M86,89.5 l2,-2.5 M88.5,92 l3,-2" stroke="#2a211c" stroke-width="1.1" stroke-linecap="round"/>' : ""}
     </g>
     <g class="av-eye" data-x="121">
-      <ellipse cx="121" cy="95" rx="10" ry="6.5" fill="#fbfbfb"/>
+      <path d="M110,95 Q121,86.5 132,95 Q121,102.5 110,95 Z" fill="#fbfbfb"/>
+      <path d="M112,89.5 Q121,84 130,89.5" stroke="${shade(skin, -0.3)}" stroke-width="1" fill="none" opacity=".55"/>
+      <path d="M113,100.5 Q121,104.5 129,100.5" stroke="${shade(skin, -0.3)}" stroke-width="1" fill="none" opacity="${(0.15 + wrinkles * 0.5).toFixed(2)}"/>
       <g class="av-iris"><circle cx="121" cy="95" r="4.6" fill="${iris}"/><circle cx="121" cy="95" r="2.2" fill="#141414"/><circle cx="122.6" cy="93.4" r="1.2" fill="#fff"/></g>
       <path class="av-lid" fill="${shade(skin, -0.05)}"/>
       <path d="M111,94 Q121,87 131,94" stroke="#2a211c" stroke-width="${female ? 2.4 : 1.6}" fill="none" stroke-linecap="round"/>

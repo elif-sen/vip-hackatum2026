@@ -277,3 +277,6 @@ details.transcript-box pre { white-space: pre-wrap; font-family: var(--mono); fo
 .voice-pick button { padding: .3rem .6rem; white-space: nowrap; }
 
 .msg.patient.cut .txt::after { content: " (interrupted)"; font-size: .72rem; color: var(--muted); font-style: italic; }
+
+.progress-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.reset-btn.armed { background: var(--danger); color: #fff; border-color: var(--danger); }

@@ -30,11 +30,13 @@ ACCENTS = [
     "an Italian accent",
     "a Greek accent",
     "a Croatian accent",
+    "a Serbian accent",
     "a Russian accent",
     "an Arabic accent",
     "a Spanish accent",
     "a French accent",
     "an Indian English accent",
+    "a Nigerian English accent",
     "a Scottish accent",
     "an American accent",
 ]

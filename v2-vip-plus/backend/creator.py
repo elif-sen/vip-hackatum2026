@@ -11,6 +11,7 @@ validate  normalises the LLM output and rejects files the patient engine cannot 
 
 import json
 import re
+import unicodedata
 
 from backend.config import REALTIME_VOICES, TEXT_MODEL
 from backend.exam import EXAM_SCHEMA, exam_of
@@ -19,12 +20,18 @@ from backend.llm import client, cost_of, sampling
 
 MALE_VOICES = {"ash", "ballad", "echo", "verse", "cedar"}
 FEMALE_VOICES = {"coral", "sage", "shimmer", "marin"}
-SPECIALTIES = ["cardiology", "neurology", "dermatology", "gastroenterology", "pulmonology", "psychiatry",
-               "general medicine"]
+# The departments of a typical teaching hospital, i.e. the rotations a student can practise.
+SPECIALTIES = [
+    "cardiology", "pulmonology", "gastroenterology", "nephrology", "endocrinology", "rheumatology",
+    "hematology & oncology", "infectious diseases", "geriatrics", "general medicine",
+    "neurology", "psychiatry", "dermatology",
+    "general surgery", "orthopedics & trauma", "urology",
+    "gynecology & obstetrics", "pediatrics", "ENT", "ophthalmology", "emergency medicine",
+]
 SECTIONS = ["complaint", "hpi", "pmh", "meds", "social", "family", "ice"]
 AVATAR_OPTIONS = {
     "skin": ["light", "fair", "medium", "olive", "brown", "dark"],
-    "hair_style": ["bald", "short", "receding", "side_part", "curly", "bob", "long", "bun"],
+    "hair_style": ["bald", "short", "receding", "side_part", "curly", "bob", "long", "bun", "headscarf"],
     "hair_color": ["black", "dark_brown", "brown", "blonde", "red", "grey", "white"],
     "facial_hair": ["none", "stubble", "moustache", "beard"],
 }
@@ -114,10 +121,14 @@ Rules for the case file:
   must not miss. may_improvise: harmless life topics the patient may invent details about.
 - The medicine must be realistic and internally consistent. No contradictions between facts.
 - patient.name: a realistic full name (first and last name) that fits the setting (default: Munich, Germany).
+  If the brief gives a name, use exactly that name.
 - voice.openai_voice must fit the patient's sex: male {", ".join(sorted(MALE_VOICES))}; female {", ".join(sorted(FEMALE_VOICES))};
   alloy is neutral. voice.style describes tone, pace and emotion. voice.accent: how this person
   sounds when speaking English, fitting their background (a Munich clinic: many patients have a
   German, Bavarian, Turkish, Polish, Italian... accent; pick "no particular accent" only if it fits).
+- opening_line: the patient's first words when the student walks in: a greeting plus at most a vague hint
+  of why they came ("Hello... it's my belly, I think."), in character. No onset, location details, other
+  symptoms or numbers: the student has to ask for those.
 - Never split one fact into two (e.g. "meds_surface" + "meds"): a tier-3 fact already holds both
   the vague surface answer and the truth.
 - avatar describes how the patient looks (consistent with age and sex).
@@ -202,6 +213,7 @@ async def remix_case(case: dict, mode: str, instruction: str = "", personality: 
 
 
 def slug(text: str) -> str:
+    text = unicodedata.normalize("NFKD", text.replace("ß", "ss")).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:48] or "patient"
 
 
@@ -275,7 +287,5 @@ def validate_case(case: dict) -> dict:
     av = case.get("avatar") or {}
     case["avatar"] = {k: av.get(k) if av.get(k) in opts else opts[1] for k, opts in AVATAR_OPTIONS.items()}
     case["avatar"]["glasses"] = bool(av.get("glasses"))
-    if not case.get("id") or re.fullmatch(r"(case|patient)[-_ ]?\d*", str(case["id"]).lower()):
-        case["id"] = f'{case["patient"]["name"]}-{case["personality"]["archetype"]}'
-    case["id"] = slug(case["id"])
+    case["id"] = slug(case["patient"]["name"])  # files are named after the patient
     return case

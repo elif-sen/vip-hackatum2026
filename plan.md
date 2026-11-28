@@ -2,6 +2,15 @@
 
 Living plan for the hackaTUM 2026 Avelios challenge. Newest round at the top. Main app: [`v2-vip-plus/`](v2-vip-plus).
 
+## Round 6 – a full hospital, distinct names, better avatars, reset
+- **Rotations = the departments of a typical teaching hospital (21):** cardiology, pulmonology, gastroenterology, nephrology, endocrinology, rheumatology, hematology & oncology, infectious diseases, geriatrics, general medicine, neurology, psychiatry, dermatology, general surgery, orthopedics & trauma, urology, gynecology & obstetrics, pediatrics (teenagers), ENT, ophthalmology, emergency medicine.
+- **41 patients**, two per rotation (one in general medicine). 31 new ones generated with the Patient Constructor from hand-written briefs (diagnosis, twist, personality, origin). As before, **the medical content was written by a model and needs a doctor's review**.
+- **Distinct names:** no repeated first or last names. Renamed Klaus Berger → Jerzy Kowalski, Klaus Becker → Dieter Wagner, Lena Hoffmann → Nina Petrović, Lena Bauer → Clara Weiß; removed the duplicate Anna Schmitt. Patients come from varied backgrounds (German, Turkish, Polish, Italian, Greek, Serbian, Russian, Syrian, Nigerian, Spanish, Vietnamese…) with matching accents; voices are spread across all ten.
+- Case files are now named after the patient (`cases/dragan-jovanovic.json`).
+- **Avatars:** clothing varies (collared shirt, t-shirt, sweater, hoodie, blouse), headscarf option, almond eyes with lid creases and age lines under the eyes, cheek and nose shading, hair strands and side locks; hair style and colour vary with origin and age.
+- **Opening lines** are a greeting plus a vague hint only (no details the student should ask for); the constructor follows the same rule now.
+- **My progress:** a *Reset progress* button at the top (two clicks, no popup).
+
 ## Round 5b – interruptions and the patient card
 - **Interrupting the patient (voice mode).** The realtime model sends the reply's text much faster than it speaks, so the whole paragraph used to appear even when the student cut in after a few words. Now the text appears word by word in step with the voice (the speaking rate is learned per session), and when the student interrupts:
   the bubble keeps only what was said, ending in "—" (interrupted); the model is told exactly how much was heard (`conversation.item.truncate`), so it can bring the rest up later if it still matters; and the Director only audits the heard part.
@@ -70,4 +79,4 @@ How to test: start v2 (see README) → Interview → pick a patient → *Text* o
 
 ## Open questions for the team
 - Base or Advanced level in the pitch? (Examination is a nice-to-have in the brief.)
-- Budget: about $2.1 of the $30 key used so far.
+- Budget: about $2.4 of the $30 key used so far.

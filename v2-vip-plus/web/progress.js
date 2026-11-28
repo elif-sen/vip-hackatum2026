@@ -82,11 +82,17 @@ async function askCoach() {
 
 $("#coachBtn").addEventListener("click", askCoach);
 let armed = false;  // two clicks instead of a blocking confirm() dialog
-$("#clearBtn").addEventListener("click", (e) => {
-  if (!armed) { armed = true; e.target.textContent = "Click again to delete everything"; setTimeout(() => { armed = false; e.target.textContent = "Delete my saved sessions"; }, 4000); return; }
+$("#resetBtn").addEventListener("click", (e) => {
+  const b = e.target;
+  if (!armed) {
+    armed = true; b.textContent = "Sure? Click again to delete all"; b.classList.add("armed");
+    setTimeout(() => { armed = false; b.textContent = "Reset progress"; b.classList.remove("armed"); }, 4000);
+    return;
+  }
   localStorage.removeItem("vip-progress");
-  armed = false; e.target.textContent = "Delete my saved sessions";
+  armed = false; b.textContent = "Reset progress"; b.classList.remove("armed");
+  $("#coach").innerHTML = "";
   render();
-  banner("Your saved sessions were deleted from this browser.");
+  banner("Progress reset: all saved sessions were deleted from this browser.");
 });
 render();

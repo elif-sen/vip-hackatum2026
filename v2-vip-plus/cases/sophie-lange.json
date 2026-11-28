@@ -21,9 +21,9 @@
     "Asked about occupational concerns",
     "Assessed neurological signs"
   ],
-  "id": "neuro-34f-nurse-sah",
+  "id": "sophie-lange",
   "teaching_goal": "Recognize classic presentation of subarachnoid hemorrhage including thunderclap headache, neck stiffness, and photophobia and understand importance of rapid diagnosis and management.",
-  "opening_line": "I've had a really bad headache starting this morning when I was at work.",
+  "opening_line": "Hi, I have a really bad headache that started this morning.",
   "unknown_policy": "I don't have any other symptoms than what I've told you.",
   "patient": {
     "name": "Sophie Lange",
@@ -33,7 +33,7 @@
     "lives_with": "alone"
   },
   "voice": {
-    "openai_voice": "marin",
+    "openai_voice": "shimmer",
     "style": "Soft-spoken, hesitant, slow, pauses as if talking hurts",
     "accent": "a German accent"
   },
@@ -196,8 +196,8 @@
   ],
   "avatar": {
     "skin": "fair",
-    "hair_style": "bob",
-    "hair_color": "dark_brown",
+    "hair_style": "curly",
+    "hair_color": "blonde",
     "facial_hair": "none",
     "glasses": false
   },

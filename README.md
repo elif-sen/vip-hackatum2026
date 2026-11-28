@@ -7,7 +7,7 @@ This repo keeps the different versions side by side so we can compare them and p
 | Folder | What it is | Voice | Status |
 |---|---|---|---|
 | [`v1-original-realtime/`](v1-original-realtime) | The first MVP (written by Mykhailo): OpenAI realtime voice patient, a Director that audits every turn, facts that unlock in stages, trust, feedback, Patient CI | OpenAI realtime | Works, unchanged copy |
-| [`v2-vip-plus/`](v2-vip-plus) | v1 plus everything we added: Patient Constructor, avatar with emotions, examination (advanced level), rotations, diagnosis check, case checklists, My progress, accents, 6 languages, Quality lab | OpenAI realtime | **Main version.** Text mode, constructor and lab tested; live voice with a mic not yet |
+| [`v2-vip-plus/`](v2-vip-plus) | v1 plus everything we added: 41 patients in 21 hospital rotations, Patient Constructor, avatar with emotions, examination (advanced level), diagnosis check, case checklists, My progress, accents, 6 languages, Quality lab | OpenAI realtime | **Main version.** Text mode, constructor and lab tested; live voice with a mic not yet |
 | [`v3-elevenlabs-agents/`](v3-elevenlabs-agents) | No-code alternative: two ElevenLabs agents (same case, two personalities) with 17 evaluation criteria and 14 data-collection fields, configs exported as JSON | ElevenLabs (expressive, multilingual) | Agents live in the ElevenLabs account; text-tested |
 | [`results/`](results) | Patient CI runs comparing the supervision strategies | – | See below |
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VIP · My progress</title>
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body class="app">
 <header class="bar">
@@ -15,7 +15,7 @@
 <div id="banner" class="banner" hidden></div>
 <main class="page">
   <section class="card">
-    <h2>My progress</h2>
+    <div class="progress-head"><h2>My progress</h2><button type="button" id="resetBtn" class="reset-btn">Reset progress</button></div>
     <p class="muted">Sessions you chose to save (tick <i>Save to my progress</i> before getting feedback). They are stored only in this browser.</p>
     <div id="stats" class="stat-grid" style="margin-top:.8rem"></div>
   </section>
@@ -32,8 +32,8 @@
       <div id="coach" style="margin-top:.8rem"></div></section>
   </div>
   <section class="card"><h3>All saved sessions</h3><div style="overflow-x:auto"><table class="facts-table" id="sessions"></table></div>
-    <div class="btns" style="margin-top:.8rem"><button type="button" id="clearBtn">Delete my saved sessions</button></div></section>
+</section>
 </main>
-<script src="progress.js?v=12"></script>
+<script src="progress.js?v=13"></script>
 </body>
 </html>

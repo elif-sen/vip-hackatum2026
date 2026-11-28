@@ -21,9 +21,9 @@
     "Checked ECG for atrial fibrillation",
     "Assessed patient's concerns and expectations"
   ],
-  "id": "tia-retired-carpenter-71",
+  "id": "kurt-bauer",
   "teaching_goal": "To recognize the presentation of a transient ischemic attack, identify risk factors such as atrial fibrillation and anticoagulant non-adherence, and elicit hidden medication issues and patient concerns effectively.",
-  "opening_line": "Good morning, doctor. I was fine until this morning when my right arm felt weak and my speech was a bit unclear for a short while, but it's all back to normal now.",
+  "opening_line": "Good morning, I felt weakness and speech trouble earlier today.",
   "unknown_policy": "I do not have any other symptoms besides what I have shared with you.",
   "patient": {
     "name": "Kurt Bauer",
@@ -33,7 +33,7 @@
     "lives_with": "wife"
   },
   "voice": {
-    "openai_voice": "ash",
+    "openai_voice": "verse",
     "style": "Measured and formal tone, calm pace, very polite and understated emotion",
     "accent": "a light Bavarian German accent"
   },
@@ -203,7 +203,7 @@
   ],
   "avatar": {
     "skin": "fair",
-    "hair_style": "short",
+    "hair_style": "receding",
     "hair_color": "grey",
     "facial_hair": "none",
     "glasses": true

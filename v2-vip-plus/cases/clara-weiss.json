@@ -20,19 +20,19 @@
     "Explored living situation and support network",
     "Checked for signs of psychomotor retardation or agitation"
   ],
-  "id": "psy-depression-law-student-001",
+  "id": "clara-weiss",
   "teaching_goal": "To recognize and assess moderate to severe major depressive disorder with suicidal ideation in a young adult, including sensitive inquiry about suicidal thoughts and functional impact.",
-  "opening_line": "I've just been feeling really down lately.",
+  "opening_line": "Hello, I've been feeling really down recently.",
   "unknown_policy": "I don't have any other symptoms than what I've told you.",
   "patient": {
-    "name": "Lena Bauer",
+    "name": "Clara Weiß",
     "age": 24,
     "sex": "female",
     "job": "law student",
     "lives_with": "flatmates in a shared flat"
   },
   "voice": {
-    "openai_voice": "coral",
+    "openai_voice": "marin",
     "style": "Soft-spoken, hesitant, long pauses, flat and tired",
     "accent": "a German accent"
   },
@@ -227,8 +227,8 @@
   ],
   "avatar": {
     "skin": "fair",
-    "hair_style": "long",
-    "hair_color": "brown",
+    "hair_style": "bob",
+    "hair_color": "red",
     "facial_hair": "none",
     "glasses": false
   },

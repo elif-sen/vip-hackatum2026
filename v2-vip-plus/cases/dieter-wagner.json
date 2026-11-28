@@ -19,19 +19,19 @@
     "Checked for regional lymphadenopathy",
     "Asked about previous skin checks or dermatology visits"
   ],
-  "id": "derm-052-gardener-mole",
+  "id": "dieter-wagner",
   "teaching_goal": "Recognize clinical features of melanoma and understand importance of skin cancer screening and sun protection.",
-  "opening_line": "I've got this mole on my back my wife pointed out. It’s changed a bit, but I don’t think it’s anything serious.",
+  "opening_line": "Hello, there's a mole on my back that seems different now.",
   "unknown_policy": "I don’t have any other symptoms besides what I've told you.",
   "patient": {
-    "name": "Klaus Becker",
+    "name": "Dieter Wagner",
     "age": 52,
     "sex": "male",
     "job": "gardener",
     "lives_with": "wife"
   },
   "voice": {
-    "openai_voice": "ash",
+    "openai_voice": "cedar",
     "style": "calm, slightly dry tone, moderate pace",
     "accent": "a German accent"
   },
@@ -171,8 +171,8 @@
   ],
   "avatar": {
     "skin": "fair",
-    "hair_style": "short",
-    "hair_color": "dark_brown",
+    "hair_style": "receding",
+    "hair_color": "grey",
     "facial_hair": "stubble",
     "glasses": false
   },
