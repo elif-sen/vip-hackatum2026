@@ -62,7 +62,7 @@ It prints recall, leak rate, inventions, contradictions, unprompted jargon and o
 |---|---|---|
 | `REALTIME_MODEL` | `gpt-realtime-mini` | Use `gpt-realtime` (or newer) for the demo |
 | `TEXT_MODEL` | `gpt-4.1-mini` | Director, text mode, feedback, eval |
-| `TRANSCRIBE_MODEL` | `gpt-4o-mini-transcribe` | Student transcript (voice and Voice+) |
+| `TRANSCRIBE_MODEL` | `gpt-4o-mini-transcribe` | Student transcript in voice mode |
 | `FEEDBACK_MODEL` | `gpt-4.1` | Grades the interview; one call per session, a stronger judge is fairer |
 | `TTS_MODEL` | `gpt-4o-mini-tts` | Voice previews in the Patient Constructor |
 
