@@ -187,20 +187,40 @@ function logDirector(audit, delta, note, extra = {}) {
 }
 
 // ------------------------------------------------------------------ rotations
+// The patient list shows only name and age: specialty and personality would give the case away.
+const RANDOM = "__random";
+const rotationCases = () => st.cases.filter((c) => !$("#rotSel").value || c.specialty === $("#rotSel").value);
+
 function fillPatients() {
+  $("#caseSel").innerHTML = `<option value="${RANDOM}">🎲 Random patient</option>` +
+    rotationCases().map((c) => `<option value="${esc(c.id)}">${esc(c.name)}, ${c.age}</option>`).join("");
+}
+
+function pickCase() {
+  const chosen = $("#caseSel").value;
+  if (chosen !== RANDOM) return chosen;
+  const pool = rotationCases();
+  const fresh = pool.filter((c) => c.id !== st.lastCaseId);  // don't serve the same patient twice in a row
+  const list = fresh.length ? fresh : pool;
+  return list[Math.floor(Math.random() * list.length)].id;
+}
+
+function showMystery() {
+  st.avatar?.destroy(); st.avatar = null;
+  $("#avatar").innerHTML = '<div class="mystery">?</div>';
   const rot = $("#rotSel").value;
-  const list = st.cases.filter((c) => !rot || c.specialty === rot);
-  $("#caseSel").innerHTML = list.map((c) =>
-    `<option value="${esc(c.id)}">${esc(c.name)} (${c.age}, ${esc(c.archetype)}${rot ? "" : " · " + esc(c.specialty)})</option>`).join("");
+  $("#pName").textContent = "Random patient";
+  $("#pMeta").textContent = rot ? `Someone on the ${rot} ward is waiting for you.` : "Someone is waiting in the consultation room.";
 }
 
 // ------------------------------------------------------------------ avatar
 async function showPatient(caseId) {
+  if (caseId === RANDOM) return showMystery();
   try {
     const c = await api(`/api/cases/${encodeURIComponent(caseId)}`);
     mountAvatar(c.avatar, c.patient);
     $("#pName").textContent = c.patient.name;
-    $("#pMeta").textContent = `${c.patient.age} · ${c.patient.job} · ${c.personality.archetype}`;
+    $("#pMeta").textContent = `${c.patient.age} · ${c.patient.job}`;
   } catch (e) { banner(e.message, "error"); }
 }
 
@@ -574,13 +594,13 @@ async function start() {
   try {
     const wanted = $("#stratSel").value;
     const s = await api("/api/session", {
-      case_id: $("#caseSel").value, mode: st.mode, strategy: wanted,
+      case_id: (st.lastCaseId = pickCase()), mode: st.mode, strategy: wanted,
       language: $("#langSel").value, voice: $("#voiceSel").value || null, advanced: st.level === "advanced",
     });
     st.session = s;
     const p = s.patient;
     $("#pName").textContent = p.name;
-    $("#pMeta").textContent = `${p.age} · ${p.job} · ${p.archetype}`;
+    $("#pMeta").textContent = `${p.age} · ${p.job}`;
     $("#stratTag").textContent = `${s.strategy} · ${s.language} · voice ${s.voice}`;
     if (s.strategy !== wanted) banner(`Voice mode runs with the ${s.strategy} supervisor; ${wanted} works in text mode and the lab.`);
     mountAvatar(s.avatar, s.patient);

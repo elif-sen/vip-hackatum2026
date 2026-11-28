@@ -2,6 +2,10 @@
 
 Living plan for the hackaTUM 2026 Avelios challenge. Newest round at the top. Main app: [`v2-vip-plus/`](v2-vip-plus).
 
+## Round 4b – no spoilers in the patient picker
+- The patient list shows only name and age; rotation and personality are no longer shown in the list or on the patient card, so students have to find out who they are talking to.
+- New default: **🎲 Random patient** from the chosen rotation (never the same patient twice in a row); a "?" card until the interview starts.
+
 ## Round 4 – 28.11 evening: diagnosis, progress, rotations, case checklists
 
 | Request | What changed | Where |
