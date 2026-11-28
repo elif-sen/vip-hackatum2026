@@ -19,7 +19,9 @@
     "Checked vital signs including heart rate and respiratory rate",
     "Performed lung auscultation",
     "Assessed for signs of deep vein thrombosis",
-    "Considered ECG to rule out cardiac causes"
+    "Considered ECG to rule out cardiac causes",
+    "Clarified ibuprofen use despite 'no meds'",
+    "Clarified vaping despite only admitting to smoking"
   ],
   "id": "marco-bianchi",
   "teaching_goal": "Recognize classic presentation of pulmonary embolism and identify risk factors such as recent travel, smoking, and calf swelling to promptly initiate management.",
@@ -146,10 +148,12 @@
       "id": "meds",
       "section": "meds",
       "tier": 3,
-      "truth": "takes no regular medications",
-      "lay": "I don't take any meds",
-      "chart": "no regular medications",
-      "surface": "I don't take any meds"
+      "truth": "Occasionally takes ibuprofen 400mg for back pain, about 2-3 times a week for the past month, last dose two days ago.",
+      "lay": "Alright, I do take ibuprofen sometimes for my back. Maybe a couple times a week, last one was two days ago.",
+      "chart": "occasional ibuprofen use for back pain, last dose 2 days ago",
+      "surface": "I don't take any meds.",
+      "concealed": true,
+      "why": "Thinks over-the-counter painkillers are not 'real' medication and irrelevant to doctors, plus doesn't want to be judged for self-medicating."
     },
     {
       "id": "alcohol",
@@ -199,6 +203,17 @@
       "truth": "expects prompt investigations and treatment",
       "lay": "I want you to find out what's wrong quickly and fix it",
       "chart": "patient expectation: urgent evaluation and treatment"
+    },
+    {
+      "id": "smoking_vaping",
+      "section": "social",
+      "tier": 3,
+      "concealed": true,
+      "truth": "Also vapes nicotine daily, started about six months ago to cut down on cigarettes.",
+      "lay": "Okay, I also vape every day, started about half a year ago to smoke less.",
+      "chart": "daily nicotine vaping, started 6 months ago",
+      "surface": "I smoke sometimes, nothing big.",
+      "why": "Feels embarrassed about vaping and doesn't want to be lectured for doing both."
     }
   ],
   "negatives": [
@@ -424,5 +439,22 @@
       "abnormal": false,
       "report": "No acute abnormality seen in the chest."
     }
-  }
+  },
+  "records": [
+    {
+      "title": "GP Medication Plan",
+      "date": "10.11.2026",
+      "text": "No regular prescription medications. Patient reported occasional use of ibuprofen for musculoskeletal pain. No known drug allergies."
+    },
+    {
+      "title": "Pharmacy Dispensing History",
+      "date": "18.11.2026",
+      "text": "OTC purchase: Ibuprofen 400mg, 20 tablets. Previous similar purchase: 04.11.2026."
+    },
+    {
+      "title": "Referral Letter (Occupational Health)",
+      "date": "05.09.2026",
+      "text": "Mr. Bianchi reports switching to daily nicotine vaping to reduce cigarette use. Still smokes occasionally. No other substance use reported."
+    }
+  ]
 }

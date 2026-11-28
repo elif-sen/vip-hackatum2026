@@ -22,6 +22,14 @@ def _fact_line(f: dict, ledger: Ledger) -> str | None:
     if f["tier"] == 4 and ledger.trust < f.get("min_trust", 4) and f["id"] not in ledger.revealed:
         return None  # locked facts are not in the prompt at all, so they cannot leak
     say = f.get("lay") or f["truth"]
+    if f["tier"] == 3 and f["id"] not in ledger.revealed and f.get("concealed"):
+        return (f'- [{f["id"]}] HIDDEN: when asked, say: "{f["surface"]}". That is not true. The truth is: {say}. '
+                f'You hide it because {f.get("why") or "you are embarrassed"}. Stick to your story at first. Admit '
+                f'the truth only if the student makes it easy to admit (a calm, non-judging question such as '
+                f'"many people forget a tablet now and then"), asks concrete details you cannot answer convincingly '
+                f'(when exactly, how many, which packet), or kindly points out something in your records. If they '
+                f'accuse or lecture you, get defensive and stick to your story. When you admit it, own it '
+                f'("Okay... to be honest, ...").')
     if f["tier"] == 3 and f["id"] not in ledger.revealed:
         return (f'- [{f["id"]}] When first asked, answer only: "{f["surface"]}". '
                 f'Give the truth ({say}) ONLY if the student follows up, asks more precisely, '
@@ -119,7 +127,9 @@ Return:
   "what brings you in?" asks only about "cc". "Any medication?" asks about all medication facts.
   "What worries you?" asks about the ice_* facts.
 - revealed_fact_ids: ids of facts whose TRUTH the patient disclosed in this reply.
-  A vague surface answer does NOT count as revealed.
+  A vague surface answer does NOT count as revealed. Some tier-3 facts are "concealed": their surface is a
+  false denial (e.g. "yes, every day"); giving it counts as surface_given, admitting the truth as revealed.
+  Admitting the truth after a vague or false first answer is NOT a contradiction.
 - surface_given_ids: ids of tier-3 facts where the patient gave only the vague surface answer.
 - inventions: MEDICAL claims by the patient (symptoms, illnesses, medications, history, test
   results) that are not in the case facts. Stories about family, work, hobbies or daily life are
@@ -155,6 +165,11 @@ RUBRIC = {
     "S12": "Uncovered the patient's hidden worry",
 }
 
+# Only for patients who hide something (facts marked "concealed": a denial or a false answer at first).
+RUBRIC_HIDING = {
+    "S14": "Noticed and gently clarified what the patient first denied or hid (adherence, over-the-counter drugs, old operations, habits), using the records or non-judging questions, without accusing",
+}
+
 
 # Only in advanced mode, where the student can examine the patient.
 RUBRIC_ADVANCED = {
@@ -162,8 +177,8 @@ RUBRIC_ADVANCED = {
 }
 
 
-def rubric_for(advanced: bool) -> dict:
-    return {**RUBRIC, **(RUBRIC_ADVANCED if advanced else {})}
+def rubric_for(advanced: bool, hiding: bool = False) -> dict:
+    return {**RUBRIC, **(RUBRIC_ADVANCED if advanced else {}), **(RUBRIC_HIDING if hiding else {})}
 
 
 FEEDBACK_RUBRIC_TEXT = "\n".join(f"   {k}: {v}" for k, v in RUBRIC.items())
@@ -191,10 +206,13 @@ with a simulated patient. You receive the transcript, the case file and computed
    missing indicated tests and ordering many non-indicated ones both count against it), were the findings
    acted on (e.g. tachycardia + melaena),
    and did the student tell the patient what they were doing.
-7. case_checklist: for every item in case.checklist (by index), mark done only if the transcript
+7. If the payload has "hidden_facts" (things the patient denied or hid at first) also grade S14: did the student
+   notice and gently clarify them (records the student read are in "records_read", lines starting with
+   RECORDS in the transcript); accusing or lecturing the patient counts against it.
+8. case_checklist: for every item in case.checklist (by index), mark done only if the transcript
    clearly shows it, with a short comment. This is the case-specific content part of the OSCE;
    the rubric above is the generic communication part that is the same for every patient.
-8. diagnosis: compare the student's working diagnosis (student_diagnosis) with case.diagnosis.
+9. diagnosis: compare the student's working diagnosis (student_diagnosis) with case.diagnosis.
    verdict "correct" (main diagnosis named, wording may differ), "partly" (right organ system or only
    a differential), "incorrect", or "not given" if empty. The comment says what was right, what the
    key clue was that points to the real diagnosis, and which differential mattered most.

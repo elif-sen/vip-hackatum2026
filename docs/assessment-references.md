@@ -49,3 +49,22 @@ The overall score (0–10, 5 = borderline pass) grades the history taking. Guess
 
 - Hodges et al. (1999) and Scheffer et al. (2008) show that experienced interviewers can score lower on binary checklists. A **global rating** (like the 4-item Berlin Global Rating) captures communication better. Adding one next to the checklist is the obvious next step.
 - An AI model grades the criteria and quotes the moment in the transcript for each one, so students can check the grade. It has not been calibrated against human examiners yet.
+
+## Patients who hide things (branch feature/hiding-patients)
+
+Feedback from a medical student we asked: the hardest part of a real history is not the patient who forgets,
+but the one who says "yes, every day" about tablets they stopped, or "no operations" when the records show one.
+12 patients now hide 1-2 such things (facts marked `"concealed": true`, with a false first answer and a reason).
+They admit the truth only after a calm, non-judging question ("many people forget a tablet now and then"),
+concrete details, or a kind look at the records; accusing them makes them defensive.
+
+Each of these patients has a **Records** card (GP medication plan, pharmacy dispensing history, old discharge
+letters). Opening a record is logged, and the feedback grades a new criterion only for these patients:
+
+| Pico | Criterion |
+|---|---|
+| S14 | Noticed and gently clarified what the patient first denied or hid, using the records or non-judging questions, without accusing |
+
+Background: non-adherence to long-term medication is common (around half of patients, WHO report *Adherence to
+long-term therapies*, 2003), and patients often under-report over-the-counter and herbal medicines unless asked
+specifically.

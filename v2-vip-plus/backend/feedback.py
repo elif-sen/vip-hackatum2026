@@ -82,7 +82,8 @@ def compute_metrics(case: dict, ledger: Ledger, transcript: list[dict], latencie
             "missed": [{"id": f, "label": by_id[f].get("chart", by_id[f]["truth"]),
                         "red_flag": f in case.get("red_flags", [])} for f in missed],
             "red_flags_missed": [by_id[f].get("chart", f) for f in missed if f in case.get("red_flags", [])],
-            "surface_accepted": [{"id": f, "said": by_id[f]["surface"], "truth": by_id[f].get("chart")}
+            "surface_accepted": [{"id": f, "said": by_id[f]["surface"], "truth": by_id[f].get("chart"),
+                                  "concealed": bool(by_id[f].get("concealed"))}
                                  for f in sorted(ledger.surface)],
         },
         "communication": {
@@ -119,7 +120,8 @@ async def build_feedback(case: dict, ledger: Ledger, transcript: list[dict], lat
     """student_diagnosis None: the student chose not to guess, so the diagnosis is not graded at all."""
     guessed = student_diagnosis is not None
     student_diagnosis = student_diagnosis or ""
-    rubric = rubric_for(bool(exams))
+    hidden = [f for f in case["facts"] if f.get("concealed")]
+    rubric = rubric_for(bool(exams), bool(hidden))
     metrics = compute_metrics(case, ledger, transcript, latencies)
     payload = {
         "transcript": [f"{t['role'].upper()}: {t['text']}" for t in transcript if t["role"] != "note"],
@@ -129,6 +131,9 @@ async def build_feedback(case: dict, ledger: Ledger, transcript: list[dict], lat
         "student_diagnosis": student_diagnosis.strip(),
         "metrics": {k: metrics[k] for k in ("coverage", "communication")},
     }
+    if hidden:
+        payload["hidden_facts"] = [{"id": f["id"], "first_answer": f["surface"], "truth": f["truth"]} for f in hidden]
+        payload["records_read"] = [t["text"] for t in transcript if t["role"] == "records"]
     if exams:
         payload["examinations"] = exams
         payload["case"]["exam_findings"] = case.get("exam")

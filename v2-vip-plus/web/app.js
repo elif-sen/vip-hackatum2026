@@ -108,7 +108,7 @@ function renderLedger(v) {
     const flag = f.red_flag ? '<span class="flag">red flag</span>' : "";
     let text;
     if (f.state === "on") text = esc(f.label) + flag;
-    else if (f.state === "surface") text = `Said “${esc(f.surface)}”. Truth not uncovered yet.`;
+    else if (f.state === "surface") text = `Said “${esc(f.surface)}”. ${f.concealed ? "Not true (hidden)." : "Truth not uncovered yet."}`;
     else if (f.state === "locked") text = `Locked until trust ≥ ${f.min_trust}`;
     else text = "Not uncovered yet" + flag;
     return `<div class="fact ${f.state}${changed ? " flash" : ""}"><i></i><span>${text}</span></div>`;
@@ -137,7 +137,9 @@ function renderNotes() {
     if (f.state !== "on" && f.state !== "surface") continue;
     let g = groups.find((x) => x.title === f.section_title);
     if (!g) groups.push(g = { title: f.section_title, items: [] });
-    g.items.push(f.state === "on" ? esc(f.label) : `<span class="vague">said “${esc(f.surface)}” (not quantified yet)</span>`);
+    // a concealed fact's cover story is noted as said, with no hint that it is false
+    g.items.push(f.state === "on" ? esc(f.label) : f.concealed ? `said “${esc(f.surface)}”`
+      : `<span class="vague">said “${esc(f.surface)}” (not quantified yet)</span>`);
   }
   if (st.exams.length) groups.push({ title: "Examination & tests", items: st.exams.map((e) => `<b>${esc(e.name)}:</b> ${esc(e.summary)}`) });
   $("#notes").innerHTML = groups.length
@@ -186,6 +188,21 @@ function logDirector(audit, delta, note, extra = {}) {
   if (note) row.title = note;
   if (warn.length) row.className = "warn";
   $("#dirlog").prepend(row);
+}
+
+// ------------------------------------------------------------------ patient records
+function renderRecords(list) {
+  $("#recordsCard").hidden = !list?.length;
+  $("#records").innerHTML = (list || []).map((r, i) => `<details class="record" data-i="${i}">
+    <summary><span>${esc(r.title)}</span><small class="muted">${esc(r.date)}</small></summary><p class="small">…</p></details>`).join("");
+  document.querySelectorAll("#records details").forEach((d) => d.addEventListener("toggle", async () => {
+    if (!d.open || d.dataset.loaded) return;
+    try {
+      const r = await api("/api/records", { session_id: st.session.session_id, index: +d.dataset.i });
+      d.querySelector("p").textContent = r.text;
+      d.dataset.loaded = "1";
+    } catch (e) { banner(e.message, "error"); }
+  }));
 }
 
 // ------------------------------------------------------------------ rotations
@@ -531,6 +548,7 @@ async function start() {
   $("#dirlog").innerHTML = "";
   $("#report").innerHTML = "";
   $("#reportWrap").hidden = true;
+  renderRecords([]);
   st.pending = []; st.turns = []; st.latencies = []; st.lastFacts = {}; st.t0 = null; st.exams = [];
   st.reply = null; st.audioStart = null; st.patientSpeaking = false;
   $("#myNotes").value = "";
@@ -568,6 +586,7 @@ async function start() {
     $("#stratTag").textContent = `${s.language} · ${st.options.voice_labels[s.voice] || s.voice}`;
     mountAvatar(s.avatar, s.patient);
     renderLedger(s.ledger);
+    renderRecords(s.records);
     setTextCost(s.text_cost);
     if (st.mode === "voice") {
       await startVoice(s);
@@ -729,7 +748,8 @@ function renderReport(r) {
   <div class="rgrid" style="margin-top:1rem">
     <div class="rbox"><h3>What the patient told you</h3>
       <b class="small">Red flags missed</b>${li(c.red_flags_missed.map(esc))}
-      <b class="small">Vague answers you accepted</b>${li(c.surface_accepted.map((s) => `“${esc(s.said)}” <span class="muted">(really: ${esc(s.truth)})</span>`))}
+      <b class="small">Vague answers you accepted</b>${li(c.surface_accepted.filter((s) => !s.concealed).map((s) => `“${esc(s.said)}” <span class="muted">(really: ${esc(s.truth)})</span>`))}
+      ${c.surface_accepted.some((s) => s.concealed) ? `<b class="small">What the patient hid from you</b>${li(c.surface_accepted.filter((s) => s.concealed).map((s) => `“${esc(s.said)}” <span class="muted">(really: ${esc(s.truth)})</span>`))}` : ""}
       <details class="fold"><summary>Your history, as charted from the conversation</summary><table class="hist">${hist}</table></details>
     </div>
     <div class="rbox"><h3>How you talked</h3>

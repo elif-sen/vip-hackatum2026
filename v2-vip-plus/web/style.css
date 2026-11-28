@@ -352,3 +352,8 @@ table.lab .flag { font-weight: 700; width: 1rem; }
 .scanline { position: absolute; left: 0; right: 0; height: 3px; background: rgba(120, 230, 220, .7); box-shadow: 0 0 12px rgba(120, 230, 220, .8); top: 0; animation: scanline 1.8s linear; }
 .scan.done .scanline { display: none; }
 @keyframes scanline { from { top: 0; } to { top: 100%; } }
+
+/* patient records */
+.record { border: 1px solid var(--line); border-radius: 8px; padding: .35rem .6rem; margin-top: .4rem; background: var(--surface); }
+.record summary { cursor: pointer; display: flex; justify-content: space-between; gap: .5rem; font-weight: 600; font-size: .9rem; }
+.record p { margin: .4rem 0 .1rem; white-space: pre-line; }

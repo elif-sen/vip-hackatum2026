@@ -19,7 +19,9 @@
     "Performed cardiovascular and neurological examination",
     "Asked about family history of aortic disease or connective tissue disorders",
     "Considered urgent imaging (CT angiography)",
-    "Asked about smoking and alcohol use"
+    "Asked about smoking and alcohol use",
+    "Clarified history of varicose vein surgery despite initial denial",
+    "Clarified use of St. John’s Wort despite denying other medications"
   ],
   "id": "helga-braun",
   "teaching_goal": "Recognize the presentation of acute aortic dissection and the importance of detailed history and examination for early diagnosis and management.",
@@ -152,11 +154,32 @@
       "lay": "I am worried this pain might be very bad and hope you can help me",
       "chart": "concern about serious illness",
       "min_trust": 4.0
+    },
+    {
+      "id": "pmh_varicose_vein_surgery",
+      "section": "pmh",
+      "tier": 3,
+      "concealed": true,
+      "truth": "Had varicose vein surgery on left leg under general anaesthesia 7 years ago.",
+      "lay": "I had an operation for varicose veins in my left leg a few years back, but I didn’t think it was important.",
+      "chart": "history of varicose vein surgery (left), 2019",
+      "surface": "No, I have not had any operations.",
+      "why": "She thinks the operation was minor and irrelevant to her current problem, and is embarrassed about her legs."
+    },
+    {
+      "id": "meds_herbal",
+      "section": "meds",
+      "tier": 3,
+      "concealed": true,
+      "truth": "Regularly takes St. John’s Wort (Johanniskraut) tablets for mood, started 8 months ago.",
+      "lay": "I take St. John’s Wort tablets, from the pharmacy, for my mood. I started earlier this year.",
+      "chart": "St. John’s Wort (Johanniskraut) daily since March 2026",
+      "surface": "No, I don’t take anything else apart from my blood pressure tablets.",
+      "why": "She is embarrassed to admit needing something for her mood, and thinks herbal remedies are not real medicine."
     }
   ],
   "negatives": [
     "no chest trauma",
-    "no recent surgery",
     "no fever",
     "no cough",
     "no leg swelling",
@@ -390,5 +413,22 @@
       "abnormal": false,
       "report": "No acute abnormality seen in the chest."
     }
-  }
+  },
+  "records": [
+    {
+      "title": "GP Medication Plan (Medikationsplan)",
+      "date": "10.10.2026",
+      "text": "Helga Braun (DOB: 02.04.1952)\n- Amlodipine 5mg 1-0-0\n- Ramipril 5mg 1-0-0\n- Johanniskraut (St. John’s Wort) 300mg 1-0-1 (self-purchased)\nBrought by patient, medication review due."
+    },
+    {
+      "title": "Pharmacy Dispensing History",
+      "date": "15.09.2026",
+      "text": "Patient purchased: St. John’s Wort 300mg, 100 tablets (non-prescription). Last antihypertensive prescription collected: 10.08.2026 (30-day supply)."
+    },
+    {
+      "title": "Old Discharge Letter (Städtisches Krankenhaus)",
+      "date": "12.06.2019",
+      "text": "Ms. Helga Braun was admitted for elective stripping of left lower limb varicose veins under general anaesthesia. No complications. Discharged home on 14.06.2019. No follow-up required."
+    }
+  ]
 }

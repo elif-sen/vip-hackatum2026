@@ -17,7 +17,9 @@
     "Checked for peripheral neuropathy symptoms",
     "Asked about lifestyle and diet",
     "Asked about recent infections or wounds",
-    "Asked about erectile dysfunction or menstrual changes"
+    "Asked about erectile dysfunction or menstrual changes",
+    "Clarified stopped metformin despite 'no regular pills'",
+    "Clarified herbal supplement use despite 'just vitamins'"
   ],
   "id": "thomas-berger",
   "teaching_goal": "Recognize the typical presentation of type 2 diabetes mellitus including common symptoms and associated risk factors, and understand the importance of confirming diagnosis with blood glucose tests.",
@@ -120,10 +122,12 @@
       "id": "meds",
       "section": "meds",
       "tier": 3,
-      "truth": "Takes no regular medications currently.",
-      "lay": "I don't take any pills regularly, just vitamins sometimes.",
-      "chart": "no current medications",
-      "surface": "I don't take any pills regularly, just vitamins sometimes."
+      "truth": "Stopped taking metformin about 4 months ago after reading online about side effects.",
+      "lay": "I stopped taking metformin a few months ago because I read online it could hurt my kidneys.",
+      "chart": "stopped metformin 4 months ago due to concerns about side effects",
+      "surface": "I don't take any pills regularly, just vitamins sometimes.",
+      "concealed": true,
+      "why": "Embarrassed to admit he stopped his diabetes medication against medical advice after reading about side effects online. Fears being judged or told off by the doctor."
     },
     {
       "id": "ice_idea",
@@ -149,6 +153,17 @@
       "truth": "Wants blood sugar and HbA1c tests to confirm diagnosis.",
       "lay": "I want to have my sugar levels checked properly, like with an HbA1c test.",
       "chart": "wants diagnostic tests"
+    },
+    {
+      "id": "herbal_supplements",
+      "section": "meds",
+      "tier": 3,
+      "concealed": true,
+      "truth": "Takes a herbal supplement (bitter melon capsules) daily, bought online, hoping to lower blood sugar.",
+      "lay": "I've been taking bitter melon capsules every day because I read they help with blood sugar.",
+      "chart": "takes bitter melon supplement daily",
+      "surface": "No, I don't take anything else, just vitamins.",
+      "why": "Believes herbal supplements are safe and effective, thinks it's not important to mention because they're 'natural' and over-the-counter."
     }
   ],
   "negatives": [
@@ -399,5 +414,22 @@
       "abnormal": false,
       "report": "No MRI indicated for this presentation; neurological examination is normal."
     }
-  }
+  },
+  "records": [
+    {
+      "title": "GP Medication Plan",
+      "date": "15.07.2026",
+      "text": "Patient: Thomas Berger, DOB 12.03.1971\nCurrent medications:\n- Metformin 1000 mg, 1-0-1 (prescribed since 2023)\n- Vitamin D3 1000 IU, 1-0-0 (as needed)\nLast review: 15.07.2026. Patient advised to continue metformin."
+    },
+    {
+      "title": "Pharmacy Dispensing History",
+      "date": "10.08.2026",
+      "text": "Thomas Berger\nMetformin 1000 mg: Last prescription filled 10.08.2026 (30 tablets). No further refills since then."
+    },
+    {
+      "title": "Online Pharmacy Invoice",
+      "date": "05.09.2026",
+      "text": "Order confirmation for Thomas Berger\nItems:\n- Bitter melon extract capsules (60 pack)\n- Multivitamin tablets\nShipping address: Berger, 12345 Berlin"
+    }
+  ]
 }

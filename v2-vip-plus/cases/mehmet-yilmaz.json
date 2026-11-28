@@ -161,6 +161,28 @@
       "truth": "Wants a tablet for the stomach and to drive tonight",
       "chart": "Expects tablets, wants to work tonight",
       "lay": "you give me something for the stomach and I drive tonight, yes?"
+    },
+    {
+      "id": "pmh_ulcer_2018",
+      "section": "pmh",
+      "tier": 3,
+      "concealed": true,
+      "truth": "Admitted to hospital in 2018 for a stomach ulcer with bleeding, treated with endoscopy and PPI for a few months, no surgery.",
+      "lay": "Okay, yes, I did have a bleeding ulcer, some years ago. They put a camera down and gave me tablets, but I felt fine after that, so I stopped the pills.",
+      "chart": "2018: Upper GI bleed, endoscopic therapy, PPI started, no surgery.",
+      "surface": "No, never had any stomach problems before. Just the back pain.",
+      "why": "Ashamed and worried he will be blamed for not taking his tablets and for using ibuprofen again; thinks it was in the past and not relevant now."
+    },
+    {
+      "id": "ppi_stopped_2020",
+      "section": "meds",
+      "tier": 3,
+      "concealed": true,
+      "truth": "Was prescribed pantoprazole after ulcer in 2018, stopped taking it regularly about two years ago.",
+      "lay": "I stopped those stomach tablets a couple of years back. I felt fine, so I didn't see the point.",
+      "chart": "Stopped pantoprazole 2020, non-adherent since then.",
+      "surface": "No, not taking any regular stomach medication.",
+      "why": "Thought he didn't need it anymore, didn't like taking 'unnecessary' tablets, and didn't mention it because he thinks it is not important."
     }
   ],
   "negatives": [
@@ -253,7 +275,9 @@
     "Asked about dizziness, fainting or weakness (blood loss)",
     "Asked about alcohol and smoking",
     "Asked about weight loss and family history of stomach cancer",
-    "Recognised that melaena with tachycardia needs urgent assessment"
+    "Recognised that melaena with tachycardia needs urgent assessment",
+    "Clarified prior upper GI bleed and ulcer history despite initial denial",
+    "Clarified non-adherence to pantoprazole despite denying regular stomach medication"
   ],
   "investigations": {
     "bloods": {
@@ -432,5 +456,22 @@
       "abnormal": false,
       "report": "No acute abnormality seen in the abdomen."
     }
-  }
+  },
+  "records": [
+    {
+      "title": "Discharge Letter, St. Josef Hospital",
+      "date": "12.07.2018",
+      "text": "Mr Mehmet Yilmaz, DOB 12.01.1981, admitted 09.07.2018 with melaena and anaemia. Gastroscopy: Forrest III gastric ulcer, no active bleeding. Endoscopic therapy performed. Discharged on 12.07.2018 with pantoprazole 40 mg daily. Advised to avoid NSAIDs."
+    },
+    {
+      "title": "GP Medication Plan (Hausarztpraxis Dr. Klein)",
+      "date": "20.01.2020",
+      "text": "Current medications: Pantoprazole 40 mg 1-0-0 (since 07.2018), Ibuprofen 400 mg as needed. Next review in 6 months."
+    },
+    {
+      "title": "Pharmacy Dispensing History (Apotheke am Markt)",
+      "date": "15.11.2026",
+      "text": "Last pantoprazole 40 mg (28 tablets) dispensed: 22.02.2021. No further refills recorded. Ibuprofen 400 mg purchased regularly, most recent: 03.11.2026."
+    }
+  ]
 }

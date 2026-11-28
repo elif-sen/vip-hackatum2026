@@ -19,7 +19,9 @@
     "Checked neurovascular status of the leg",
     "Asked about living situation and support",
     "Asked about previous falls",
-    "Assessed medication adherence for osteoporosis"
+    "Assessed medication adherence for osteoporosis",
+    "Clarified regular OTC ibuprofen use despite initial denial",
+    "Clarified actual alcohol intake despite 'sometimes' answer"
   ],
   "id": "ursula-zimmermann",
   "teaching_goal": "Recognize classic signs of hip fracture in elderly patients with osteoporosis and understand the importance of detailed injury history and medication adherence.",
@@ -147,10 +149,12 @@
       "id": "social_alcohol",
       "section": "social",
       "tier": 3,
-      "truth": "occasionally drinks wine socially",
-      "lay": "I have a glass of wine sometimes, not often.",
-      "chart": "social alcohol use",
-      "surface": "I drink wine sometimes."
+      "truth": "drinks two glasses of wine most evenings, alone at home",
+      "lay": "Actually, I usually have two glasses of wine in the evenings, most days, when I’m at home.",
+      "chart": "regular daily alcohol consumption, moderate",
+      "surface": "I drink wine sometimes.",
+      "concealed": true,
+      "why": "She is embarrassed to admit drinking alone every evening, fearing it may be judged or seem inappropriate for her age."
     },
     {
       "id": "social_living",
@@ -183,6 +187,17 @@
       "truth": "hopes for treatment and recovery to walk again",
       "lay": "I hope you can fix it so I can walk again soon.",
       "chart": "expectation for treatment and recovery"
+    },
+    {
+      "id": "meds_otc_nsaids",
+      "section": "meds",
+      "tier": 3,
+      "concealed": true,
+      "truth": "has been taking over-the-counter ibuprofen 400 mg up to twice daily for hip and back pain for several weeks before the fall",
+      "lay": "I have been taking some ibuprofen for my hip and back pain, just from the pharmacy, usually once or twice a day for a few weeks now.",
+      "chart": "regular OTC ibuprofen use for musculoskeletal pain",
+      "surface": "No, I haven’t taken any painkillers regularly, just what you gave me here.",
+      "why": "She is embarrassed to admit self-medicating with over-the-counter painkillers, thinking it might seem irresponsible or irrelevant."
     }
   ],
   "negatives": [
@@ -363,5 +378,22 @@
       "abnormal": false,
       "report": "No acute abnormality seen in the left hip."
     }
-  }
+  },
+  "records": [
+    {
+      "title": "Pharmacy Dispensing History",
+      "date": "12.11.2026",
+      "text": "Frau Ursula Zimmermann collected a box of 20x400 mg ibuprofen (OTC) on 10.10.2026. Previous purchase: 14.09.2026, same product."
+    },
+    {
+      "title": "GP Medication Plan (Medikationsplan)",
+      "date": "01.09.2026",
+      "text": "Medications: None currently prescribed for osteoporosis. Last prescription for alendronate expired in May 2026. No regular medications recorded. OTC medications not listed."
+    },
+    {
+      "title": "GP Routine Check-up Note",
+      "date": "15.07.2026",
+      "text": "Patient reports feeling well, living alone with her cat. Admits to enjoying a glass of wine in the evening. No mention of pain or OTC medication use."
+    }
+  ]
 }

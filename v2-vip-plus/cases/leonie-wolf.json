@@ -19,7 +19,9 @@
     "Explored patient's understanding and concerns about symptoms",
     "Checked for proteinuria and hypertension history",
     "Asked about any medication use",
-    "Assessed for neurological symptoms such as seizures"
+    "Assessed for neurological symptoms such as seizures",
+    "Clarified stopped aspirin despite 'no medications'",
+    "Clarified vaping despite 'non-smoker'"
   ],
   "id": "leonie-wolf",
   "teaching_goal": "To recognize the signs and symptoms of pre-eclampsia and understand its urgency in pregnancy management.",
@@ -193,6 +195,28 @@
       "lay": "At my last check, they told me I had protein in my urine",
       "chart": "proteinuria",
       "min_trust": 4.0
+    },
+    {
+      "id": "meds_aspirin_self_stop",
+      "section": "meds",
+      "tier": 3,
+      "concealed": true,
+      "truth": "was prescribed low-dose aspirin for pre-eclampsia prevention but stopped taking it 6 weeks ago",
+      "lay": "I was told to take a baby aspirin every day for the pregnancy, but I stopped about a month and a half ago. I thought I didn’t really need it anymore since things were going well.",
+      "chart": "stopped low-dose aspirin 6 weeks ago, previously prescribed for pre-eclampsia prevention",
+      "surface": "Nothing regular, no.",
+      "why": "She felt fine and thought she didn’t need it anymore; also worried about taking 'medication' while pregnant and didn’t want to seem like a bad mother."
+    },
+    {
+      "id": "social_smoking_vape",
+      "section": "social",
+      "tier": 3,
+      "concealed": true,
+      "truth": "occasionally uses e-cigarettes (vapes) socially, about once a week, even during pregnancy",
+      "lay": "I have vaped a few times at parties, maybe once a week. I told myself it was just social and not real smoking.",
+      "chart": "occasional vaping in pregnancy, about weekly",
+      "surface": "No, I don't smoke.",
+      "why": "She thinks vaping is harmless compared to smoking, feels guilty, and is afraid of being judged, especially in pregnancy."
     }
   ],
   "negatives": [
@@ -446,5 +470,27 @@
       "abnormal": false,
       "report": "No acute abnormality seen in the brain."
     }
-  }
+  },
+  "records": [
+    {
+      "title": "GP Medication Plan",
+      "date": "12.09.2026",
+      "text": "Leonie Wolf, 31 years, G1P0. Medications: Acetylsalicylic acid 100 mg 1-0-0, started 20.03.2026 for pre-eclampsia prophylaxis. No other regular medications listed."
+    },
+    {
+      "title": "Pharmacy Dispensing History",
+      "date": "02.10.2026",
+      "text": "Acetylsalicylic acid 100 mg, last dispensed: 15.09.2026 (30-tablet pack). No further refills since. Previous regular monthly collection."
+    },
+    {
+      "title": "Antenatal Clinic Note",
+      "date": "20.07.2026",
+      "text": "Reports non-smoker. Mild swelling noted. Advised to continue ASA 100mg daily. Patient asked about safety of aspirin in pregnancy, reassured."
+    },
+    {
+      "title": "Emergency Department Note",
+      "date": "10.09.2026",
+      "text": "Brought in by friend after mild headache at party. No alcohol detected. Friend mentioned patient used an e-cigarette during the evening. Vitals normal. Discharged home."
+    }
+  ]
 }

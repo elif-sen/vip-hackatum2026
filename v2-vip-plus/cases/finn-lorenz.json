@@ -18,7 +18,9 @@
     "Asked about previous hospitalizations or ER visits",
     "Asked about impact on daily activities and school",
     "Asked about medication side effects",
-    "Checked for family history of asthma or allergies"
+    "Checked for family history of asthma or allergies",
+    "Clarified true preventer inhaler adherence despite 'just use the blue one'",
+    "Clarified cannabis vaping despite 'just the normal vape sometimes'"
   ],
   "id": "finn-lorenz",
   "teaching_goal": "Recognize poorly controlled asthma in an adolescent, identify non-adherence and vaping as contributing factors, and counsel appropriately.",
@@ -120,10 +122,12 @@
       "id": "meds",
       "section": "meds",
       "tier": 3,
-      "truth": "uses salbutamol inhaler frequently, stopped using inhaled corticosteroid preventer",
-      "lay": "I mostly just use the blue inhaler, stopped the brown one because I forgot or didn’t want to.",
-      "chart": "inconsistent ICS adherence, frequent SABA use",
-      "surface": "I just use the blue one, the brown one is boring and I don’t really need it."
+      "truth": "has not collected a prescription for the brown preventer inhaler (budesonide/formoterol) for over 4 months; has only used the blue salbutamol inhaler since then",
+      "lay": "Honestly, I haven’t picked up the brown inhaler for months. I just use the blue one now.",
+      "chart": "preventer inhaler not collected for 4+ months; only SABA used",
+      "surface": "I just use the blue one, the brown one is boring and I don’t really need it.",
+      "concealed": true,
+      "why": "Feels the preventer doesn't help, finds it boring, and doesn't want to be nagged by doctors or his mother about not taking it."
     },
     {
       "id": "smoking",
@@ -174,6 +178,17 @@
       "truth": "expects help with better asthma control and advice on inhalers",
       "lay": "I want some help to get this under control and maybe some tips on using the inhalers right.",
       "chart": "expectation for asthma management"
+    },
+    {
+      "id": "cannabis_vaping",
+      "section": "social",
+      "tier": 3,
+      "concealed": true,
+      "truth": "occasionally vapes cannabis with friends at parties",
+      "lay": "Sometimes at parties I vape weed with my friends, but not often.",
+      "chart": "occasional cannabis vaping at parties",
+      "surface": "I don’t smoke or do any drugs, just the normal vape sometimes.",
+      "why": "Embarrassed and fears getting in trouble with his mother or the doctor, and thinks it’s not relevant to his breathing problems."
     }
   ],
   "negatives": [
@@ -354,5 +369,22 @@
       "abnormal": false,
       "report": "No acute abnormality seen in the chest."
     }
-  }
+  },
+  "records": [
+    {
+      "title": "GP Medication Plan",
+      "date": "15.10.2026",
+      "text": "Current asthma medication: Salbutamol 100mcg inhaler as needed (last prescription 10.10.2026, 2x inhaler). Budesonide/formoterol inhaler: last prescription 10.07.2026, not refilled since. No other regular medication. No allergies recorded."
+    },
+    {
+      "title": "Pharmacy Dispensing History",
+      "date": "18.11.2026",
+      "text": "Patient has collected only salbutamol inhalers since August 2026. No preventer inhaler dispensed since July 2026. OTC cough drops purchased 3 times since September."
+    },
+    {
+      "title": "ED Note",
+      "date": "02.09.2026",
+      "text": "15-year-old male attended for mild wheeze after football. Noted faint smell of cannabis on clothes, patient denied use. No acute findings, discharged with advice to follow up with GP."
+    }
+  ]
 }

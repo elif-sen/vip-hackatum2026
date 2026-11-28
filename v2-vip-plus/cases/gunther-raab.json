@@ -19,7 +19,9 @@
     "Examined for elevated jugular venous pressure",
     "Checked for lung crackles and peripheral edema",
     "Evaluated heart sounds for murmurs or gallops",
-    "Asked about weight changes"
+    "Asked about weight changes",
+    "Clarified furosemide adherence despite 'every day'",
+    "Clarified true alcohol intake despite 'rarely drink'"
   ],
   "id": "gunther-raab",
   "teaching_goal": "Recognize and manage chronic heart failure, focusing on history clues like exertional dyspnea, orthopnea, leg swelling, and relevant past cardiac history. Differentiate from respiratory or other causes of dyspnea.",
@@ -140,10 +142,12 @@
       "id": "alcohol",
       "section": "social",
       "tier": 3,
-      "truth": "drinks wine socially, about 3-4 glasses per week",
-      "lay": "I have a glass of wine now and then when we have guests or on weekends.",
-      "chart": "social alcohol use",
-      "surface": "I rarely drink, maybe just a little sometimes."
+      "truth": "drinks wine socially, about 3-4 glasses per week, sometimes more at family gatherings",
+      "lay": "Well, sometimes at family gatherings or on weekends, I might have a couple more glasses of wine. It’s hard to say no when everyone’s celebrating.",
+      "chart": "social alcohol use, occasional excess",
+      "surface": "I rarely drink, maybe just a little sometimes.",
+      "concealed": true,
+      "why": "Wants to minimize alcohol use to avoid judgment or being told off by the doctor."
     },
     {
       "id": "family_history",
@@ -161,6 +165,17 @@
       "lay": "I worry that I might get worse and not be able to care for myself, and that bothers me a lot.",
       "chart": "fear of loss of independence",
       "min_trust": 4.0
+    },
+    {
+      "id": "meds_adherence",
+      "section": "meds",
+      "tier": 3,
+      "concealed": true,
+      "truth": "sometimes forgets to take his furosemide, especially on days when he feels better or is going out",
+      "lay": "Honestly, I sometimes skip my water pill, especially if I’m going out or feel okay that day. I just don’t want to be running to the toilet all the time.",
+      "chart": "occasional non-adherence with furosemide",
+      "surface": "Oh yes, I take all my pills every day, never miss them.",
+      "why": "Embarrassed to admit non-adherence and wants to appear responsible; dislikes side effects and inconvenience."
     }
   ],
   "negatives": [
@@ -423,5 +438,22 @@
       "abnormal": false,
       "report": "No acute abnormality seen in the heart."
     }
-  }
+  },
+  "records": [
+    {
+      "title": "GP Medication Plan",
+      "date": "15.09.2026",
+      "text": "Patient: Günther Raab. Current medications: Ramipril 5 mg 1-0-0, Bisoprolol 2.5 mg 1-0-0, Acetylsalicylic acid 100 mg 1-0-0, Furosemide 40 mg 1-0-0. Patient reports occasional missed doses of furosemide due to social activities. Next review in 6 months."
+    },
+    {
+      "title": "Pharmacy Dispensing History",
+      "date": "01.11.2026",
+      "text": "Furosemide 40 mg #30 dispensed: last refill 01.09.2026. Previous refill 01.07.2026. (Average refill interval: 2 months per 30-tablet pack.)"
+    },
+    {
+      "title": "Hospital Discharge Letter",
+      "date": "12.06.2025",
+      "text": "Discharge summary: Mr. Raab admitted for mild heart failure exacerbation. Social history: reports drinking wine regularly, especially at family events. Advised to moderate alcohol intake."
+    }
+  ]
 }
