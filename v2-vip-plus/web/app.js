@@ -46,7 +46,72 @@ const st = {
   level: "base",
   exams: [],            // examinations done this interview (advanced level)
   lastLedger: null,
+  hints: [],            // hint texts shown this interview
+  timer: null,          // {limit (s), start (ms), id}
 };
+
+// ------------------------------------------------------------------ OSCE timer
+const fmt = (s) => `${Math.floor(Math.abs(s) / 60)}:${String(Math.floor(Math.abs(s) % 60)).padStart(2, "0")}`;
+
+function startTimer() {
+  stopTimer();
+  const min = +$("#timerSel").value;
+  st.timer = { limit: min * 60, start: Date.now(), used: 0, warned: false, over: false };
+  $("#timer").hidden = !min;
+  if (!min) return;
+  const tick = () => {
+    const t = st.timer, used = (Date.now() - t.start) / 1000, left = t.limit - used;
+    t.used = used;
+    $("#timer").textContent = left >= 0 ? `⏱ ${fmt(left)}` : `⏱ +${fmt(left)}`;
+    $("#timer").className = "chip timer" + (left < 0 ? " over" : left <= 60 ? " last" : left <= 120 ? " soon" : "");
+    if (left <= 60 && !t.warned) { t.warned = true; banner("One minute left: summarise, ask if they have questions and close."); }
+    if (left <= 0 && !t.over) { t.over = true; banner("Time is up. Finish your sentence and hang up.", "error"); }
+  };
+  tick();
+  st.timer.id = setInterval(tick, 500);
+}
+
+function stopTimer() {
+  if (st.timer?.id) clearInterval(st.timer.id);
+  if (st.timer) st.timer.id = null;
+}
+
+// ------------------------------------------------------------------ hints
+// Generic nudges from what is still uncovered. They name a topic, never a fact, so they do not give the case away.
+const HINTS = [
+  ["hpi", "Explore the main complaint more: when it started, what it feels like, what makes it better or worse, how bad it is."],
+  ["pmh", "You have not asked about past illnesses or operations yet."],
+  ["meds", "Ask about medication: what they take, how regularly, and any allergies."],
+  ["social", "Ask about smoking and alcohol (with amounts), work and home."],
+  ["family", "Ask about illnesses in the family."],
+  ["ice", "Ask what the patient thinks is going on, what worries them and what they hope for today."],
+];
+
+function nextHint() {
+  const facts = st.lastLedger?.facts || [];
+  const seen = (sec) => facts.some((f) => f.section === sec && (f.state === "on" || f.state === "surface"));
+  const vague = facts.find((f) => f.state === "surface" && !f.concealed);
+  if (vague && !st.hints.some((h) => h.includes(vague.surface)))
+    return `The patient said “${vague.surface}”. That is vague: ask for the specifics.`;
+  const hpi = facts.filter((f) => f.section === "hpi");
+  for (const [sec, text] of HINTS) {
+    if (sec === "hpi" ? hpi.length && hpi.filter((f) => f.state === "on").length < hpi.length / 2 : !seen(sec)) {
+      if (!st.hints.includes(text)) return text;
+    }
+  }
+  return "You have covered the main areas. Summarise what you heard and ask if there is anything else.";
+}
+
+function showHint() {
+  if (!st.session) return;
+  const h = nextHint();
+  st.hints.push(h);
+  const el = document.createElement("div");
+  el.className = "msg hint";
+  el.innerHTML = `<span class="who">Hint ${st.hints.length}</span><span class="txt">${esc(h)}</span>`;
+  $("#transcript").appendChild(el);
+  $("#transcript").scrollTop = $("#transcript").scrollHeight;
+}
 
 // ------------------------------------------------------------------ helpers
 async function api(path, body) {
@@ -568,7 +633,7 @@ async function start() {
   $("#reportWrap").hidden = true;
   document.querySelectorAll("#spikes li").forEach((li) => li.classList.toggle("done", false));
   renderRecords([]);
-  st.pending = []; st.turns = []; st.latencies = []; st.lastFacts = {}; st.t0 = null; st.exams = [];
+  st.pending = []; st.turns = []; st.latencies = []; st.lastFacts = {}; st.t0 = null; st.exams = []; st.hints = [];
   st.reply = null; st.audioStart = null; st.patientSpeaking = false;
   $("#myNotes").value = "";
   window.Exam?.stop();
@@ -617,7 +682,8 @@ async function start() {
       st.avatar?.speak(s.opening_line);
       setStatus("text mode · type your questions", true);
     }
-    $("#typeInput").disabled = false; $("#sendBtn").disabled = false;
+    $("#typeInput").disabled = false; $("#sendBtn").disabled = false; $("#hintBtn").disabled = false;
+    startTimer();
     $("#hangBtn").hidden = false; $("#startBtn").hidden = true;
     $("#typeInput").focus();
   } catch (e) {
@@ -658,7 +724,8 @@ function hangUp() {
   stopMedia();
   window.Exam?.stop();
   setStatus("ended");
-  $("#typeInput").disabled = true; $("#sendBtn").disabled = true;
+  $("#typeInput").disabled = true; $("#sendBtn").disabled = true; $("#hintBtn").disabled = true;
+  stopTimer();
   $("#hangBtn").hidden = true; $("#muteBtn").hidden = true; $("#startBtn").hidden = false;
   $("#reportWrap").hidden = false;
   $("#reportWrap").scrollIntoView({ behavior: "smooth" });
@@ -701,6 +768,7 @@ function saveProgress(r) {
     missed_checklist: r.case_checklist.filter((x) => !x.done).map((x) => x.item),
     red_flags_missed: r.coverage.red_flags_missed, diagnosis: r.diagnosis ? r.diagnosis.verdict : "skipped",
     next_time: r.next_time.slice(0, 2),
+    hints: st.hints.length, minutes: st.timer?.limit ? Math.round(st.timer.used / 6) / 10 : null,
   };
   try {
     const all = JSON.parse(localStorage.getItem("vip-progress") || "[]");
@@ -717,6 +785,13 @@ function sparkline(values) {
   return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
     <line x1="0" x2="${w}" y1="${h - 4 - 0.8 * (h - 8)}" y2="${h - 4 - 0.8 * (h - 8)}" stroke-dasharray="3 3"/>
     <path d="M${pts.join(" L")}"/></svg>`;
+}
+
+function station() {
+  const t = st.timer, parts = [];
+  if (t?.limit) parts.push(`Time ${fmt(t.used)} of ${fmt(t.limit)}${t.used > t.limit ? ` <b class="warn">(+${fmt(t.used - t.limit)} over)</b>` : ""}`);
+  if (st.hints.length) parts.push(`${st.hints.length} hint${st.hints.length > 1 ? "s" : ""} used`);
+  return parts.length ? `<p class="small station">${parts.join(" · ")}</p>` : "";
 }
 
 function renderReport(r) {
@@ -752,6 +827,7 @@ function renderReport(r) {
       <div class="score"><b>${r.overall_score}</b><span>/ 10</span></div>
       <p class="band">${band[0]}</p>
       ${bar("History content", sc.content)}${bar("Communication", sc.communication)}
+      ${station()}
       <p class="muted small">${c.found} of ${c.total} facts uncovered${c.red_flags_missed.length ? ` · <b class="warn">${c.red_flags_missed.length} red flag${c.red_flags_missed.length > 1 ? "s" : ""} missed</b>` : " · all red flags found"}</p>
     </div>
     <div class="rbox fb-next"><h3>Work on next time</h3>
@@ -898,6 +974,9 @@ async function init() {
   $("#hangBtn").addEventListener("click", hangUp);
   $("#muteBtn").addEventListener("click", toggleMute);
   $("#feedbackBtn").addEventListener("click", generateFeedback);
+  $("#hintBtn").addEventListener("click", showHint);
+  try { $("#timerSel").value = localStorage.getItem("vip-timer") || "0"; } catch (_) {}
+  $("#timerSel").addEventListener("change", (e) => { try { localStorage.setItem("vip-timer", e.target.value); } catch (_) {} });
   $("#dxOn").addEventListener("change", (e) => {
     $("#dxField").hidden = !e.target.checked;
     if (!$("#feedbackBtn").textContent.startsWith("Regenerate"))
