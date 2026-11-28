@@ -27,7 +27,6 @@ const st = {
   pc: null, dc: null, mic: null,
   pending: [],          // student items not yet paired with a patient reply: {id, text, el}
   turns: [],            // {students: [...], patient, interrupted, sent}
-  patientEl: null,
   patientSpeaking: false,
   interruptedNext: false,
   t0: null,
@@ -36,6 +35,9 @@ const st = {
   lastFacts: {},
   raf: 0,
   cost: { voice: 0, text: 0, inTokens: 0, cachedTokens: 0 },
+  reply: null,          // the patient reply being spoken (realtime voice)
+  audioStart: null,
+  wps: 2.6,             // speaking rate in words per second, learned per session
   avatar: null,
   options: null,
   level: "base",
@@ -220,7 +222,7 @@ async function showPatient(caseId) {
     const c = await api(`/api/cases/${encodeURIComponent(caseId)}`);
     mountAvatar(c.avatar, c.patient);
     $("#pName").textContent = c.patient.name;
-    $("#pMeta").textContent = `${c.patient.age} · ${c.patient.job}`;
+    $("#pMeta").textContent = `${c.patient.age} years`;
   } catch (e) { banner(e.message, "error"); }
 }
 
@@ -333,7 +335,7 @@ async function startVoice(s) {
 function onRealtimeEvent(ev) {
   switch (ev.type) {
     case "input_audio_buffer.speech_started":
-      if (st.patientSpeaking) st.interruptedNext = true;
+      if (st.patientSpeaking) { st.interruptedNext = true; interruptReply(); }
       setStatus("listening…", true);
       break;
     case "input_audio_buffer.speech_stopped":
@@ -349,30 +351,40 @@ function onRealtimeEvent(ev) {
       break;
     case "response.done":
       addRealtimeCost(ev.response?.usage);
+      // no audio ever played (e.g. an error): show the text so nothing is lost
+      if (st.reply && !st.reply.audioStart && !st.reply.finalized) finalizeReply(false);
       break;
     case "conversation.item.input_audio_transcription.failed":
       fillStudent(ev.item_id, "[inaudible]");
       break;
     case "response.output_audio_transcript.delta":
     case "response.audio_transcript.delta":
-      if (!st.patientEl) st.patientEl = addMsg("patient", "");
-      setMsg(st.patientEl, st.patientEl.querySelector(".txt").textContent + ev.delta);
+      replyFor(ev.item_id).text += ev.delta;  // shown word by word in step with the voice (revealLoop)
       break;
     case "response.output_audio_transcript.done":
     case "response.audio_transcript.done":
-      finishPatient(ev.transcript || st.patientEl?.querySelector(".txt").textContent || "");
+      if (ev.transcript && st.reply && st.reply.itemId === ev.item_id && !st.reply.finalized) st.reply.text = ev.transcript;
+      if (st.reply?.itemId === ev.item_id) st.reply.done = true;
       break;
     case "output_audio_buffer.started":
       st.patientSpeaking = true;
+      st.audioStart = performance.now();
+      if (st.reply && !st.reply.audioStart) st.reply.audioStart = st.audioStart;
       setStatus("patient speaking", true);
       if (st.t0 != null) { recordLatency(performance.now() - st.t0); st.t0 = null; }
       break;
     case "output_audio_buffer.stopped":
+      st.patientSpeaking = false;
+      if (st.reply && !st.reply.finalized) finalizeReply(false);  // finished talking: show everything
+      setStatus("your turn", true);
+      break;
     case "output_audio_buffer.cleared":
       st.patientSpeaking = false;
+      if (st.reply && !st.reply.finalized) finalizeReply(true);   // cut off: keep what was said
       setStatus("your turn", true);
       break;
     case "error":
+      if (/truncat/i.test(ev.error?.message || "")) break;  // the server had already trimmed the reply
       banner(`Realtime error: ${ev.error?.message || JSON.stringify(ev.error)}`, "error");
       break;
   }
@@ -387,9 +399,64 @@ function fillStudent(id, text) {
   flushTurns();
 }
 
+// ------------------------------------------------------------------ patient replies in step with the voice
+// The realtime model sends the reply's text much faster than it speaks it. Showing it all at once would put
+// words on screen the student never heard (and that vanish when they interrupt). So the text is revealed
+// word by word at the voice's speaking rate, and an interruption keeps only what was actually said.
+function replyFor(itemId) {
+  if (!st.reply || st.reply.itemId !== itemId) {
+    st.reply = { itemId, text: "", audioStart: st.patientSpeaking ? st.audioStart : null, finalized: false,
+                 el: addMsg("patient", "…", true) };
+    revealLoop();
+  }
+  return st.reply;
+}
+
+function spokenWords(r, now = performance.now()) {
+  const words = r.text.trim().split(/\s+/).filter(Boolean);
+  if (!r.audioStart) return [];
+  return words.slice(0, Math.min(words.length, Math.floor(((now - r.audioStart) / 1000) * st.wps) + 1));
+}
+
+function revealLoop() {
+  const r = st.reply;
+  if (!r || r.finalized) return;
+  const shown = spokenWords(r);
+  if (shown.length) setMsg(r.el, shown.join(" "), false);
+  st.revealTimer = setTimeout(revealLoop, 120);
+}
+
+function interruptReply() {
+  const r = st.reply;
+  if (!r || r.finalized || !r.audioStart) return;
+  const heardMs = Math.max(0, Math.round(performance.now() - r.audioStart));
+  // tell the model what the student actually heard, so it can say the rest later if it still matters
+  st.dc?.send(JSON.stringify({ type: "conversation.item.truncate", item_id: r.itemId, content_index: 0, audio_end_ms: heardMs }));
+  finalizeReply(true);
+}
+
+function finalizeReply(interrupted) {
+  const r = st.reply;
+  if (!r || r.finalized) return;
+  r.finalized = true;
+  clearTimeout(st.revealTimer);
+  const all = r.text.trim();
+  let said = all;
+  if (interrupted) {
+    said = spokenWords(r).join(" ");
+    setMsg(r.el, said ? `${said} —` : "—", false);
+    r.el.classList.add("cut");
+  } else {
+    setMsg(r.el, all || "…", false);
+    if (r.audioStart) {  // learn this voice's speaking rate from replies that played to the end
+      const secs = (performance.now() - r.audioStart) / 1000, n = all.split(/\s+/).length;
+      if (secs > 1.5 && n > 3) st.wps = Math.min(4, Math.max(1.6, 0.7 * st.wps + 0.3 * (n / secs)));
+    }
+  }
+  finishPatient(said);
+}
+
 function finishPatient(text) {
-  if (st.patientEl) setMsg(st.patientEl, text);
-  st.patientEl = null;
   if (!st.pending.length) return; // the greeting, or a reply with no student turn
   st.turns.push({ students: st.pending, patient: text, interrupted: st.interruptedNext, sent: false });
   st.pending = [];
@@ -468,6 +535,7 @@ async function start() {
   $("#report").innerHTML = "";
   $("#reportWrap").hidden = true;
   st.pending = []; st.turns = []; st.latencies = []; st.lastFacts = {}; st.t0 = null; st.exams = [];
+  st.reply = null; st.audioStart = null; st.patientSpeaking = false;
   $("#myNotes").value = "";
   window.Exam?.stop();
   st.cost = { voice: 0, text: 0, inTokens: 0, cachedTokens: 0 };
@@ -484,7 +552,7 @@ async function start() {
     st.session = s;
     const p = s.patient;
     $("#pName").textContent = p.name;
-    $("#pMeta").textContent = `${p.age} · ${p.job}`;
+    $("#pMeta").textContent = `${p.age} years`;
     $("#stratTag").textContent = `${s.language} · ${st.options.voice_labels[s.voice] || s.voice}`;
     mountAvatar(s.avatar, s.patient);
     renderLedger(s.ledger);
@@ -510,6 +578,8 @@ async function start() {
 }
 
 function stopMedia() {
+  if (st.reply && !st.reply.finalized) finalizeReply(st.patientSpeaking);  // hung up mid-sentence
+  clearTimeout(st.revealTimer);
   cancelAnimationFrame(st.raf);
   st.avatar?.stopSpeaking();
   st.mic?.getTracks().forEach((t) => t.stop());

@@ -2,6 +2,12 @@
 
 Living plan for the hackaTUM 2026 Avelios challenge. Newest round at the top. Main app: [`v2-vip-plus/`](v2-vip-plus).
 
+## Round 5b – interruptions and the patient card
+- **Interrupting the patient (voice mode).** The realtime model sends the reply's text much faster than it speaks, so the whole paragraph used to appear even when the student cut in after a few words. Now the text appears word by word in step with the voice (the speaking rate is learned per session), and when the student interrupts:
+  the bubble keeps only what was said, ending in "—" (interrupted); the model is told exactly how much was heard (`conversation.item.truncate`), so it can bring the rest up later if it still matters; and the Director only audits the heard part.
+  Tested by simulating realtime events in the browser; still needs a real test with a microphone.
+- The patient card shows only the age, not the job.
+
 ## Round 5 – simplify: one supervisor, one voice mode, accents
 - **Only the Director is left.** The `none`, `gate` and `router` strategies and the *Supervisor* menu are removed from the app and the code (`backend/engine.py` replaces `supervisors.py`). The 28.11 comparison stays in `results/` as the reason we chose the Director; the lab is now the **Quality lab** (Patient CI).
 - **Voice+ (cascade) is removed.** Modes: *Voice* (OpenAI realtime) and *Text*.
