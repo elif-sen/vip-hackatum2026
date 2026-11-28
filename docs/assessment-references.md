@@ -60,5 +60,5 @@ one. Pico then writes a model presentation from the same interview, naming the g
 Items P1–P7: opening line (name, age, complaint, duration); key features of the complaint; past history,
 medication, allergies, family history; risk factors and social context; relevant negatives and red flags; own
 assessment and next step; structure and length. This follows the usual structure of the oral case presentation
-(e.g. Green EH et al., Developing and testing a structured case presentation, *Acad Med* 2009) and the German
+(Green EH et al. Developing and implementing universal guidelines for oral patient presentation skills. *Teach Learn Med* 2005;17(3):263–267) and the German
 "Patientenvorstellung" on the ward round.
