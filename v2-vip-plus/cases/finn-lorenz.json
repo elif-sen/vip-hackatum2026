@@ -247,5 +247,112 @@
       "diameter_mm": 0,
       "finding": "no suspicious skin lesions"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Mild eosinophilia with normal inflammatory markers and normal renal and liver function.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "14.2",
+          "unit": "g/dL",
+          "ref": "13.0-17.0",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cells",
+          "value": "8.5",
+          "unit": "x10^9/L",
+          "ref": "4.0-11.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Eosinophils",
+          "value": "0.7",
+          "unit": "x10^9/L",
+          "ref": "0.0-0.5",
+          "flag": "high"
+        },
+        {
+          "name": "Platelets",
+          "value": "250",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "C-reactive protein",
+          "value": "2",
+          "unit": "mg/L",
+          "ref": "<5",
+          "flag": "normal"
+        },
+        {
+          "name": "Sodium",
+          "value": "138",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.2",
+          "unit": "mmol/L",
+          "ref": "3.5-5.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "70",
+          "unit": "µmol/L",
+          "ref": "60-110",
+          "flag": "normal"
+        },
+        {
+          "name": "Alanine aminotransferase (ALT)",
+          "value": "22",
+          "unit": "U/L",
+          "ref": "10-40",
+          "flag": "normal"
+        },
+        {
+          "name": "Thyroid stimulating hormone (TSH)",
+          "value": "2.1",
+          "unit": "mIU/L",
+          "ref": "0.4-4.0",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": false,
+      "summary": "Urine dipstick normal.",
+      "items": []
+    },
+    "xray": {
+      "indicated": true,
+      "region": "chest",
+      "abnormal": true,
+      "report": "Chest X-ray shows hyperinflated lungs with flattened diaphragms consistent with air trapping. No focal consolidation or infiltrates identified."
+    },
+    "ultrasound": {
+      "indicated": false,
+      "region": "chest",
+      "abnormal": false,
+      "report": "Normal ultrasound of the chest is not typically indicated or informative for asthma."
+    },
+    "ct": {
+      "indicated": false,
+      "region": "chest",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the chest."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "chest",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the chest."
+    }
   }
 }

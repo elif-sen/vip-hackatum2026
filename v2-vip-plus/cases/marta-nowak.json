@@ -232,5 +232,126 @@
       "diameter_mm": 0,
       "finding": "warm, moist skin"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Suppressed TSH with elevated free T4 and T3, normal inflammatory markers and blood counts.",
+      "items": [
+        {
+          "name": "TSH",
+          "value": "0.01",
+          "unit": "mIU/L",
+          "ref": "0.4-4.0",
+          "flag": "low"
+        },
+        {
+          "name": "Free T4",
+          "value": "35",
+          "unit": "pmol/L",
+          "ref": "12-22",
+          "flag": "high"
+        },
+        {
+          "name": "Free T3",
+          "value": "12",
+          "unit": "pmol/L",
+          "ref": "3.1-6.8",
+          "flag": "high"
+        },
+        {
+          "name": "TSH receptor antibodies",
+          "value": "8.5",
+          "unit": "IU/L",
+          "ref": "<1.75",
+          "flag": "high"
+        },
+        {
+          "name": "Complete blood count - Hb",
+          "value": "13.5",
+          "unit": "g/dL",
+          "ref": "12-16",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cells",
+          "value": "7.0",
+          "unit": "x10^9/L",
+          "ref": "4-11",
+          "flag": "normal"
+        },
+        {
+          "name": "Platelets",
+          "value": "250",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "CRP",
+          "value": "2",
+          "unit": "mg/L",
+          "ref": "<5",
+          "flag": "normal"
+        },
+        {
+          "name": "Sodium",
+          "value": "140",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.2",
+          "unit": "mmol/L",
+          "ref": "3.5-5.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "70",
+          "unit": "µmol/L",
+          "ref": "50-90",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "5.1",
+          "unit": "mmol/L",
+          "ref": "3.9-5.5",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": false,
+      "summary": "Urine dipstick normal.",
+      "items": []
+    },
+    "xray": {
+      "indicated": false,
+      "region": "chest",
+      "abnormal": false,
+      "report": "Chest X-ray shows normal cardiac silhouette and clear lung fields. No abnormalities detected."
+    },
+    "ultrasound": {
+      "indicated": true,
+      "region": "thyroid",
+      "abnormal": true,
+      "report": "Thyroid ultrasound reveals diffusely enlarged gland with increased vascularity (thyroid inferno pattern). No discrete nodules identified."
+    },
+    "ct": {
+      "indicated": false,
+      "region": "abdomen",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the abdomen."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "brain",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the brain."
+    }
   }
 }

@@ -221,5 +221,183 @@
       "diameter_mm": 0,
       "finding": "no suspicious skin lesions"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Elevated fasting glucose and HbA1c confirming hyperglycemia; normal thyroid and renal function.",
+      "items": [
+        {
+          "name": "Fasting glucose",
+          "value": "9.8",
+          "unit": "mmol/L",
+          "ref": "3.9-5.5",
+          "flag": "high"
+        },
+        {
+          "name": "HbA1c",
+          "value": "8.2",
+          "unit": "%",
+          "ref": "<5.7",
+          "flag": "high"
+        },
+        {
+          "name": "TSH",
+          "value": "2.1",
+          "unit": "mIU/L",
+          "ref": "0.4-4.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Free T4",
+          "value": "15",
+          "unit": "pmol/L",
+          "ref": "12-22",
+          "flag": "normal"
+        },
+        {
+          "name": "Sodium",
+          "value": "139",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.2",
+          "unit": "mmol/L",
+          "ref": "3.5-5.1",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "85",
+          "unit": "µmol/L",
+          "ref": "60-110",
+          "flag": "normal"
+        },
+        {
+          "name": "ALT",
+          "value": "25",
+          "unit": "U/L",
+          "ref": "<40",
+          "flag": "normal"
+        },
+        {
+          "name": "AST",
+          "value": "22",
+          "unit": "U/L",
+          "ref": "<40",
+          "flag": "normal"
+        },
+        {
+          "name": "CRP",
+          "value": "2",
+          "unit": "mg/L",
+          "ref": "<5",
+          "flag": "normal"
+        },
+        {
+          "name": "Lipid profile - Total cholesterol",
+          "value": "5.8",
+          "unit": "mmol/L",
+          "ref": "<5.0",
+          "flag": "high"
+        },
+        {
+          "name": "Lipid profile - LDL cholesterol",
+          "value": "3.9",
+          "unit": "mmol/L",
+          "ref": "<3.0",
+          "flag": "high"
+        },
+        {
+          "name": "Lipid profile - HDL cholesterol",
+          "value": "1.0",
+          "unit": "mmol/L",
+          "ref": ">1.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Lipid profile - Triglycerides",
+          "value": "2.1",
+          "unit": "mmol/L",
+          "ref": "<1.7",
+          "flag": "high"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": true,
+      "summary": "Glucose positive, no ketones or infection markers detected.",
+      "items": [
+        {
+          "name": "Glucose",
+          "value": "++",
+          "unit": "",
+          "ref": "negative",
+          "flag": "high"
+        },
+        {
+          "name": "Ketones",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Protein",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Leukocytes",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Nitrites",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Blood",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        }
+      ]
+    },
+    "xray": {
+      "indicated": false,
+      "region": "chest",
+      "abnormal": false,
+      "report": "Chest X-ray shows clear lung fields with normal cardiac silhouette and no evidence of acute pathology."
+    },
+    "ultrasound": {
+      "indicated": false,
+      "region": "abdomen",
+      "abnormal": false,
+      "report": "Abdominal ultrasound is unremarkable with normal liver, pancreas, kidneys, and no evidence of masses or abnormalities."
+    },
+    "ct": {
+      "indicated": false,
+      "region": "abdomen",
+      "abnormal": false,
+      "report": "No CT scan indicated at this stage for this presentation."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "brain",
+      "abnormal": false,
+      "report": "No MRI indicated for this presentation; neurological examination is normal."
+    }
   }
 }

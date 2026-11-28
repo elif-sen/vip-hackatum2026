@@ -248,5 +248,162 @@
       "diameter_mm": 0,
       "finding": "no skin lesions noted"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Mildly elevated CRP and ESR indicating inflammation, mild anemia, otherwise normal blood counts and electrolytes.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "11.2",
+          "unit": "g/dL",
+          "ref": "12.0-16.0",
+          "flag": "low"
+        },
+        {
+          "name": "White blood cell count",
+          "value": "9.8",
+          "unit": "x10^9/L",
+          "ref": "4.0-11.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Platelets",
+          "value": "420",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "high"
+        },
+        {
+          "name": "C-reactive protein (CRP)",
+          "value": "18",
+          "unit": "mg/L",
+          "ref": "<5",
+          "flag": "high"
+        },
+        {
+          "name": "Erythrocyte sedimentation rate (ESR)",
+          "value": "30",
+          "unit": "mm/hr",
+          "ref": "<20",
+          "flag": "high"
+        },
+        {
+          "name": "Sodium",
+          "value": "138",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.1",
+          "unit": "mmol/L",
+          "ref": "3.5-5.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "70",
+          "unit": "µmol/L",
+          "ref": "50-90",
+          "flag": "normal"
+        },
+        {
+          "name": "Albumin",
+          "value": "34",
+          "unit": "g/L",
+          "ref": "35-50",
+          "flag": "low"
+        },
+        {
+          "name": "Liver function tests (ALT)",
+          "value": "22",
+          "unit": "U/L",
+          "ref": "<40",
+          "flag": "normal"
+        },
+        {
+          "name": "TSH",
+          "value": "2.1",
+          "unit": "mIU/L",
+          "ref": "0.4-4.0",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": true,
+      "summary": "Normal urine dipstick with no evidence of infection or blood.",
+      "items": [
+        {
+          "name": "Leukocytes",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Nitrites",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Blood",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Protein",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "pH",
+          "value": "6.0",
+          "unit": "",
+          "ref": "5.0-8.0",
+          "flag": "normal"
+        }
+      ]
+    },
+    "xray": {
+      "indicated": false,
+      "region": "abdomen",
+      "abnormal": false,
+      "report": "Abdominal X-ray shows normal bowel gas pattern without dilatation or air-fluid levels. No evidence of obstruction or perforation."
+    },
+    "ultrasound": {
+      "indicated": true,
+      "region": "abdomen",
+      "abnormal": true,
+      "report": "Abdominal ultrasound reveals mild thickening of the colonic wall in the descending and sigmoid colon regions. No abscess or free fluid detected."
+    },
+    "ct": {
+      "indicated": false,
+      "region": "abdomen and pelvis",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the abdomen and pelvis."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "pelvis",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the pelvis."
+    }
   }
 }

@@ -241,5 +241,169 @@
       "diameter_mm": 0,
       "finding": "No suspicious skin lesions"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Microcytic anemia with low iron studies consistent with iron-deficiency anemia; normal inflammatory markers and liver function tests.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "95",
+          "unit": "g/L",
+          "ref": "130-170",
+          "flag": "low"
+        },
+        {
+          "name": "Mean Corpuscular Volume (MCV)",
+          "value": "72",
+          "unit": "fL",
+          "ref": "80-100",
+          "flag": "low"
+        },
+        {
+          "name": "White Blood Cell Count",
+          "value": "6.5",
+          "unit": "x10^9/L",
+          "ref": "4-11",
+          "flag": "normal"
+        },
+        {
+          "name": "Platelets",
+          "value": "420",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "high"
+        },
+        {
+          "name": "Serum Iron",
+          "value": "5",
+          "unit": "µmol/L",
+          "ref": "10-30",
+          "flag": "low"
+        },
+        {
+          "name": "Total Iron Binding Capacity (TIBC)",
+          "value": "75",
+          "unit": "µmol/L",
+          "ref": "45-72",
+          "flag": "high"
+        },
+        {
+          "name": "Ferritin",
+          "value": "8",
+          "unit": "µg/L",
+          "ref": "30-300",
+          "flag": "low"
+        },
+        {
+          "name": "C-Reactive Protein (CRP)",
+          "value": "3",
+          "unit": "mg/L",
+          "ref": "<5",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "80",
+          "unit": "µmol/L",
+          "ref": "60-110",
+          "flag": "normal"
+        },
+        {
+          "name": "Liver Function Tests (ALT)",
+          "value": "22",
+          "unit": "U/L",
+          "ref": "10-40",
+          "flag": "normal"
+        },
+        {
+          "name": "TSH",
+          "value": "1.8",
+          "unit": "mIU/L",
+          "ref": "0.4-4.0",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": true,
+      "summary": "Urine dipstick normal with no evidence of hematuria or infection.",
+      "items": [
+        {
+          "name": "Color",
+          "value": "Yellow",
+          "unit": "",
+          "ref": "",
+          "flag": "normal"
+        },
+        {
+          "name": "Specific Gravity",
+          "value": "1.015",
+          "unit": "",
+          "ref": "1.005-1.030",
+          "flag": "normal"
+        },
+        {
+          "name": "pH",
+          "value": "6.0",
+          "unit": "",
+          "ref": "5.0-8.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Blood",
+          "value": "Negative",
+          "unit": "",
+          "ref": "Negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Protein",
+          "value": "Negative",
+          "unit": "",
+          "ref": "Negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Leukocytes",
+          "value": "Negative",
+          "unit": "",
+          "ref": "Negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Nitrites",
+          "value": "Negative",
+          "unit": "",
+          "ref": "Negative",
+          "flag": "normal"
+        }
+      ]
+    },
+    "xray": {
+      "indicated": false,
+      "region": "Chest",
+      "abnormal": false,
+      "report": "Normal chest x-ray with clear lung fields and normal cardiac silhouette."
+    },
+    "ultrasound": {
+      "indicated": true,
+      "region": "Abdomen",
+      "abnormal": true,
+      "report": "Ultrasound of the abdomen shows no hepatosplenomegaly or masses; bowel loops appear normal; no free fluid detected."
+    },
+    "ct": {
+      "indicated": true,
+      "region": "Abdomen and Pelvis",
+      "abnormal": true,
+      "report": "CT scan reveals a circumferential mass in the sigmoid colon causing partial luminal narrowing; no evidence of distant metastases; regional lymph nodes mildly enlarged."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "Pelvis",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the Pelvis."
+    }
   }
 }

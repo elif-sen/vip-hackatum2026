@@ -272,5 +272,133 @@
       "diameter_mm": 0,
       "finding": "no rash or skin lesions"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Mild lymphocytosis with atypical lymphocytes, mildly elevated liver enzymes, normal CRP and normal blood counts.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "135",
+          "unit": "g/L",
+          "ref": "120-160",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cells",
+          "value": "11.5",
+          "unit": "x10^9/L",
+          "ref": "4.0-10.0",
+          "flag": "high"
+        },
+        {
+          "name": "Lymphocytes",
+          "value": "6.5",
+          "unit": "x10^9/L",
+          "ref": "1.0-3.5",
+          "flag": "high"
+        },
+        {
+          "name": "Atypical lymphocytes",
+          "value": "15",
+          "unit": "%",
+          "ref": "0-5",
+          "flag": "high"
+        },
+        {
+          "name": "Platelets",
+          "value": "220",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "C-reactive protein",
+          "value": "5",
+          "unit": "mg/L",
+          "ref": "<10",
+          "flag": "normal"
+        },
+        {
+          "name": "Alanine aminotransferase (ALT)",
+          "value": "65",
+          "unit": "U/L",
+          "ref": "<40",
+          "flag": "high"
+        },
+        {
+          "name": "Aspartate aminotransferase (AST)",
+          "value": "58",
+          "unit": "U/L",
+          "ref": "<40",
+          "flag": "high"
+        },
+        {
+          "name": "Bilirubin total",
+          "value": "15",
+          "unit": "µmol/L",
+          "ref": "<21",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "70",
+          "unit": "µmol/L",
+          "ref": "60-110",
+          "flag": "normal"
+        },
+        {
+          "name": "Sodium",
+          "value": "138",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.1",
+          "unit": "mmol/L",
+          "ref": "3.5-5.1",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "5.0",
+          "unit": "mmol/L",
+          "ref": "3.9-5.8",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": false,
+      "summary": "Urine dipstick normal.",
+      "items": []
+    },
+    "xray": {
+      "indicated": false,
+      "region": "chest",
+      "abnormal": false,
+      "report": "Chest X-ray shows normal lung fields with no infiltrates or consolidations. Heart size and mediastinum are normal."
+    },
+    "ultrasound": {
+      "indicated": true,
+      "region": "abdomen (spleen)",
+      "abnormal": true,
+      "report": "Ultrasound of the abdomen reveals splenomegaly with spleen measuring 14.5 cm in length. No focal lesions or fluid collections noted."
+    },
+    "ct": {
+      "indicated": false,
+      "region": "neck",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the neck."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "head and neck",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the head and neck."
+    }
   }
 }

@@ -139,7 +139,7 @@ function renderNotes() {
     if (!g) groups.push(g = { title: f.section_title, items: [] });
     g.items.push(f.state === "on" ? esc(f.label) : `<span class="vague">said “${esc(f.surface)}” (not quantified yet)</span>`);
   }
-  if (st.exams.length) groups.push({ title: "Examination", items: st.exams.map((e) => `<b>${esc(e.name)}:</b> ${esc(e.summary)}`) });
+  if (st.exams.length) groups.push({ title: "Examination & tests", items: st.exams.map((e) => `<b>${esc(e.name)}:</b> ${esc(e.summary)}`) });
   $("#notes").innerHTML = groups.length
     ? groups.map((g) => `<div class="note-group"><b>${esc(g.title)}</b><ul>${g.items.map((i) => `<li>${i}</li>`).join("")}</ul></div>`).join("")
     : '<p class="muted small">Facts you uncover appear here as short clinical notes.</p>';

@@ -259,5 +259,197 @@
     "Asked about blood pressure, cholesterol and diabetes",
     "Asked about family history of heart disease",
     "Asked about medication adherence"
-  ]
+  ],
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Mildly elevated troponin and LDL cholesterol, otherwise normal blood count and metabolic panel.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "14.2",
+          "unit": "g/dL",
+          "ref": "13.5-17.5",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cells",
+          "value": "7.1",
+          "unit": "x10^9/L",
+          "ref": "4.0-10.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Platelets",
+          "value": "250",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "CRP",
+          "value": "2",
+          "unit": "mg/L",
+          "ref": "<5",
+          "flag": "normal"
+        },
+        {
+          "name": "Sodium",
+          "value": "139",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.2",
+          "unit": "mmol/L",
+          "ref": "3.5-5.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "85",
+          "unit": "µmol/L",
+          "ref": "60-110",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose (fasting)",
+          "value": "5.4",
+          "unit": "mmol/L",
+          "ref": "3.9-5.5",
+          "flag": "normal"
+        },
+        {
+          "name": "Troponin I",
+          "value": "0.06",
+          "unit": "ng/mL",
+          "ref": "<0.04",
+          "flag": "high"
+        },
+        {
+          "name": "Total cholesterol",
+          "value": "6.2",
+          "unit": "mmol/L",
+          "ref": "<5.0",
+          "flag": "high"
+        },
+        {
+          "name": "LDL cholesterol",
+          "value": "4.0",
+          "unit": "mmol/L",
+          "ref": "<3.0",
+          "flag": "high"
+        },
+        {
+          "name": "HDL cholesterol",
+          "value": "1.1",
+          "unit": "mmol/L",
+          "ref": ">1.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Triglycerides",
+          "value": "1.8",
+          "unit": "mmol/L",
+          "ref": "<1.7",
+          "flag": "high"
+        },
+        {
+          "name": "TSH",
+          "value": "2.0",
+          "unit": "mIU/L",
+          "ref": "0.4-4.0",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": true,
+      "summary": "Normal dipstick with no signs of infection or proteinuria.",
+      "items": [
+        {
+          "name": "Leukocytes",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Nitrites",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Protein",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Blood",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Ketones",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "pH",
+          "value": "6.0",
+          "unit": "",
+          "ref": "5.0-7.5",
+          "flag": "normal"
+        },
+        {
+          "name": "Specific gravity",
+          "value": "1.015",
+          "unit": "",
+          "ref": "1.005-1.030",
+          "flag": "normal"
+        }
+      ]
+    },
+    "xray": {
+      "indicated": true,
+      "region": "chest",
+      "abnormal": false,
+      "report": "Chest X-ray shows normal cardiac silhouette and clear lung fields. No signs of pulmonary congestion or effusion."
+    },
+    "ultrasound": {
+      "indicated": false,
+      "region": "heart",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the heart."
+    },
+    "ct": {
+      "indicated": false,
+      "region": "coronary arteries",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the coronary arteries."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "heart",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the heart."
+    }
+  }
 }

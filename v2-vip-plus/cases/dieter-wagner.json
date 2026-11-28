@@ -213,5 +213,112 @@
       "diameter_mm": 9,
       "finding": "Pigmented lesion on upper back showing asymmetry, irregular borders, three colours, diameter 9 mm"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Normal blood counts and metabolic panel, no signs of systemic inflammation or organ dysfunction.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "14.8",
+          "unit": "g/dL",
+          "ref": "13.5-17.5",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cells",
+          "value": "6.2",
+          "unit": "10^9/L",
+          "ref": "4.0-11.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Platelets",
+          "value": "250",
+          "unit": "10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "C-reactive protein",
+          "value": "1.2",
+          "unit": "mg/L",
+          "ref": "<5",
+          "flag": "normal"
+        },
+        {
+          "name": "Sodium",
+          "value": "140",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.1",
+          "unit": "mmol/L",
+          "ref": "3.5-5.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "85",
+          "unit": "µmol/L",
+          "ref": "60-110",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "5.2",
+          "unit": "mmol/L",
+          "ref": "3.9-5.8",
+          "flag": "normal"
+        },
+        {
+          "name": "Liver enzymes (ALT)",
+          "value": "22",
+          "unit": "U/L",
+          "ref": "<40",
+          "flag": "normal"
+        },
+        {
+          "name": "Lactate dehydrogenase (LDH)",
+          "value": "180",
+          "unit": "U/L",
+          "ref": "120-250",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": false,
+      "summary": "Urine dipstick normal.",
+      "items": []
+    },
+    "xray": {
+      "indicated": false,
+      "region": "chest",
+      "abnormal": false,
+      "report": "Chest X-ray shows normal lung fields and cardiac silhouette with no abnormalities detected."
+    },
+    "ultrasound": {
+      "indicated": true,
+      "region": "regional lymph nodes (axillary and cervical)",
+      "abnormal": false,
+      "report": "Ultrasound of regional lymph nodes shows normal size and morphology without suspicious features or enlargement."
+    },
+    "ct": {
+      "indicated": false,
+      "region": "body",
+      "abnormal": false,
+      "report": "No CT scan indicated at this stage for localized skin lesion evaluation."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "skin lesion area",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the skin lesion area."
+    }
   }
 }

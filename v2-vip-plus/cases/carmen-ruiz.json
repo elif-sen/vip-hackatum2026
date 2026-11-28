@@ -236,5 +236,112 @@
       "diameter_mm": 0,
       "finding": "no skin abnormalities"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "All blood tests are within normal limits, including inflammatory markers and thyroid function.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "138",
+          "unit": "g/L",
+          "ref": "120-160",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cell count",
+          "value": "6.5",
+          "unit": "x10^9/L",
+          "ref": "4.0-11.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Platelets",
+          "value": "250",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "C-reactive protein",
+          "value": "1.2",
+          "unit": "mg/L",
+          "ref": "<5",
+          "flag": "normal"
+        },
+        {
+          "name": "Erythrocyte sedimentation rate",
+          "value": "10",
+          "unit": "mm/hr",
+          "ref": "<20",
+          "flag": "normal"
+        },
+        {
+          "name": "Sodium",
+          "value": "140",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.1",
+          "unit": "mmol/L",
+          "ref": "3.5-5.1",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "70",
+          "unit": "µmol/L",
+          "ref": "45-90",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose (fasting)",
+          "value": "5.1",
+          "unit": "mmol/L",
+          "ref": "3.9-5.6",
+          "flag": "normal"
+        },
+        {
+          "name": "Thyroid stimulating hormone",
+          "value": "2.0",
+          "unit": "mIU/L",
+          "ref": "0.4-4.0",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": false,
+      "summary": "Urine dipstick normal.",
+      "items": []
+    },
+    "xray": {
+      "indicated": false,
+      "region": "head",
+      "abnormal": false,
+      "report": "Skull X-ray shows normal bone structures without abnormalities."
+    },
+    "ultrasound": {
+      "indicated": false,
+      "region": "temporal arteries",
+      "abnormal": false,
+      "report": "Ultrasound of temporal arteries shows normal vessel walls without thickening or stenosis."
+    },
+    "ct": {
+      "indicated": false,
+      "region": "brain",
+      "abnormal": false,
+      "report": "Non-contrast CT brain is normal with no evidence of mass lesion or hemorrhage."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "brain",
+      "abnormal": false,
+      "report": "MRI brain shows no abnormalities; normal brain parenchyma and no signs of intracranial pathology."
+    }
   }
 }

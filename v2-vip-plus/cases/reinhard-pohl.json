@@ -265,5 +265,162 @@
       "diameter_mm": 0,
       "finding": "No skin lesions"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Mildly elevated white cell count and CRP indicating inflammation, other parameters within normal limits.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "140",
+          "unit": "g/L",
+          "ref": "130-170",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cells",
+          "value": "12.5",
+          "unit": "x10^9/L",
+          "ref": "4.0-11.0",
+          "flag": "high"
+        },
+        {
+          "name": "Platelets",
+          "value": "280",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "C-reactive protein",
+          "value": "45",
+          "unit": "mg/L",
+          "ref": "<5",
+          "flag": "high"
+        },
+        {
+          "name": "Sodium",
+          "value": "138",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.1",
+          "unit": "mmol/L",
+          "ref": "3.5-5.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "85",
+          "unit": "µmol/L",
+          "ref": "60-110",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "5.4",
+          "unit": "mmol/L",
+          "ref": "3.9-5.8",
+          "flag": "normal"
+        },
+        {
+          "name": "Liver enzymes (ALT)",
+          "value": "25",
+          "unit": "U/L",
+          "ref": "<40",
+          "flag": "normal"
+        },
+        {
+          "name": "Lipase",
+          "value": "30",
+          "unit": "U/L",
+          "ref": "10-60",
+          "flag": "normal"
+        },
+        {
+          "name": "TSH",
+          "value": "2.1",
+          "unit": "mIU/L",
+          "ref": "0.4-4.0",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": true,
+      "summary": "Urine dipstick normal, no evidence of infection or hematuria.",
+      "items": [
+        {
+          "name": "Leukocytes",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Nitrites",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Blood",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Protein",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Ketones",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        }
+      ]
+    },
+    "xray": {
+      "indicated": true,
+      "region": "abdomen",
+      "abnormal": false,
+      "report": "Abdominal X-ray shows no evidence of bowel obstruction or free air under the diaphragm. Bowel gas pattern is unremarkable."
+    },
+    "ultrasound": {
+      "indicated": true,
+      "region": "lower abdomen",
+      "abnormal": true,
+      "report": "Ultrasound of the lower abdomen reveals thickening of the sigmoid colon wall with surrounding hyperechoic fat suggestive of localized inflammation. No abscess or free fluid detected."
+    },
+    "ct": {
+      "indicated": true,
+      "region": "abdomen and pelvis",
+      "abnormal": true,
+      "report": "CT scan demonstrates segmental thickening of the sigmoid colon with pericolic fat stranding consistent with diverticulitis. No evidence of perforation or abscess formation."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "abdomen",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the abdomen."
+    }
   }
 }

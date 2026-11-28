@@ -250,5 +250,183 @@
       "diameter_mm": 0,
       "finding": "no rash or skin lesions; scleral icterus noted"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Mild anemia, thrombocytopenia, elevated bilirubin and liver enzymes, normal renal function and inflammatory markers.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "11.2",
+          "unit": "g/dL",
+          "ref": "13.5-17.5",
+          "flag": "low"
+        },
+        {
+          "name": "White blood cells",
+          "value": "5.8",
+          "unit": "x10^9/L",
+          "ref": "4.0-11.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Platelets",
+          "value": "90",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "low"
+        },
+        {
+          "name": "C-reactive protein",
+          "value": "12",
+          "unit": "mg/L",
+          "ref": "<10",
+          "flag": "high"
+        },
+        {
+          "name": "Total bilirubin",
+          "value": "45",
+          "unit": "µmol/L",
+          "ref": "<21",
+          "flag": "high"
+        },
+        {
+          "name": "Direct bilirubin",
+          "value": "20",
+          "unit": "µmol/L",
+          "ref": "<7",
+          "flag": "high"
+        },
+        {
+          "name": "Alanine transaminase (ALT)",
+          "value": "78",
+          "unit": "U/L",
+          "ref": "<40",
+          "flag": "high"
+        },
+        {
+          "name": "Aspartate transaminase (AST)",
+          "value": "65",
+          "unit": "U/L",
+          "ref": "<40",
+          "flag": "high"
+        },
+        {
+          "name": "Creatinine",
+          "value": "85",
+          "unit": "µmol/L",
+          "ref": "60-110",
+          "flag": "normal"
+        },
+        {
+          "name": "Sodium",
+          "value": "138",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.1",
+          "unit": "mmol/L",
+          "ref": "3.5-5.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "5.2",
+          "unit": "mmol/L",
+          "ref": "3.9-5.8",
+          "flag": "normal"
+        },
+        {
+          "name": "Lactate dehydrogenase (LDH)",
+          "value": "320",
+          "unit": "U/L",
+          "ref": "120-250",
+          "flag": "high"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": true,
+      "summary": "Normal dipstick with no evidence of infection or hemoglobinuria.",
+      "items": [
+        {
+          "name": "Leukocytes",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Nitrites",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Blood",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Protein",
+          "value": "trace",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Bilirubin",
+          "value": "positive",
+          "unit": "",
+          "ref": "negative",
+          "flag": "high"
+        },
+        {
+          "name": "Urobilinogen",
+          "value": "elevated",
+          "unit": "mg/dL",
+          "ref": "0.1-1.0",
+          "flag": "high"
+        }
+      ]
+    },
+    "xray": {
+      "indicated": false,
+      "region": "chest",
+      "abnormal": false,
+      "report": "Chest X-ray is normal with clear lung fields and normal cardiac silhouette."
+    },
+    "ultrasound": {
+      "indicated": true,
+      "region": "abdomen",
+      "abnormal": true,
+      "report": "Ultrasound of the abdomen shows mild hepatomegaly with increased echogenicity consistent with hepatic inflammation; spleen size is normal."
+    },
+    "ct": {
+      "indicated": false,
+      "region": "abdomen",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the abdomen."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "brain",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the brain."
+    }
   }
 }

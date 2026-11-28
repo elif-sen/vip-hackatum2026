@@ -258,5 +258,112 @@
       "diameter_mm": 0,
       "finding": "no suspicious skin lesions"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Normal full blood count and metabolic panel, no inflammation or infection markers.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "14.2",
+          "unit": "g/dL",
+          "ref": "13.0-17.0",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cell count",
+          "value": "6.5",
+          "unit": "10^9/L",
+          "ref": "4.0-11.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Platelets",
+          "value": "250",
+          "unit": "10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "C-reactive protein",
+          "value": "1",
+          "unit": "mg/L",
+          "ref": "<5",
+          "flag": "normal"
+        },
+        {
+          "name": "Sodium",
+          "value": "140",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.2",
+          "unit": "mmol/L",
+          "ref": "3.5-5.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "85",
+          "unit": "µmol/L",
+          "ref": "60-110",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose (fasting)",
+          "value": "5.1",
+          "unit": "mmol/L",
+          "ref": "3.9-5.5",
+          "flag": "normal"
+        },
+        {
+          "name": "Liver enzymes (ALT)",
+          "value": "22",
+          "unit": "U/L",
+          "ref": "<40",
+          "flag": "normal"
+        },
+        {
+          "name": "Thyroid stimulating hormone",
+          "value": "2.0",
+          "unit": "mIU/L",
+          "ref": "0.4-4.0",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": false,
+      "summary": "Urine dipstick normal.",
+      "items": []
+    },
+    "xray": {
+      "indicated": false,
+      "region": "chest",
+      "abnormal": false,
+      "report": "Chest X-ray shows clear lung fields with normal cardiac silhouette and no acute abnormalities."
+    },
+    "ultrasound": {
+      "indicated": false,
+      "region": "eye",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the eye."
+    },
+    "ct": {
+      "indicated": false,
+      "region": "head",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the head."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "brain and orbit",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the brain and orbit."
+    }
   }
 }

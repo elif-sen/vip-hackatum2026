@@ -227,5 +227,190 @@
       "diameter_mm": 0,
       "finding": "No suspicious skin lesions."
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Mildly elevated creatinine, otherwise normal renal and liver function and blood counts.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "140",
+          "unit": "g/L",
+          "ref": "130-170",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cells",
+          "value": "7.5",
+          "unit": "x10^9/L",
+          "ref": "4-11",
+          "flag": "normal"
+        },
+        {
+          "name": "Platelets",
+          "value": "250",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "C-reactive protein",
+          "value": "2",
+          "unit": "mg/L",
+          "ref": "<5",
+          "flag": "normal"
+        },
+        {
+          "name": "Sodium",
+          "value": "139",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.2",
+          "unit": "mmol/L",
+          "ref": "3.5-5.1",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "110",
+          "unit": "µmol/L",
+          "ref": "60-105",
+          "flag": "high"
+        },
+        {
+          "name": "Estimated GFR",
+          "value": "58",
+          "unit": "mL/min/1.73m²",
+          "ref": ">60",
+          "flag": "low"
+        },
+        {
+          "name": "Glucose fasting",
+          "value": "5.4",
+          "unit": "mmol/L",
+          "ref": "3.9-5.5",
+          "flag": "normal"
+        },
+        {
+          "name": "Alanine aminotransferase (ALT)",
+          "value": "22",
+          "unit": "U/L",
+          "ref": "<40",
+          "flag": "normal"
+        },
+        {
+          "name": "Aspartate aminotransferase (AST)",
+          "value": "20",
+          "unit": "U/L",
+          "ref": "<40",
+          "flag": "normal"
+        },
+        {
+          "name": "Total bilirubin",
+          "value": "12",
+          "unit": "µmol/L",
+          "ref": "<21",
+          "flag": "normal"
+        },
+        {
+          "name": "Prostate specific antigen (PSA)",
+          "value": "3.8",
+          "unit": "ng/mL",
+          "ref": "<4.0",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": true,
+      "summary": "Microscopic hematuria present, no signs of infection.",
+      "items": [
+        {
+          "name": "Appearance",
+          "value": "Red",
+          "unit": "",
+          "ref": "Clear",
+          "flag": "normal"
+        },
+        {
+          "name": "Blood",
+          "value": "3+",
+          "unit": "",
+          "ref": "Negative",
+          "flag": "high"
+        },
+        {
+          "name": "Leukocytes",
+          "value": "Negative",
+          "unit": "",
+          "ref": "Negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Nitrites",
+          "value": "Negative",
+          "unit": "",
+          "ref": "Negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Protein",
+          "value": "Trace",
+          "unit": "",
+          "ref": "Negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "Negative",
+          "unit": "",
+          "ref": "Negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Microscopy RBCs",
+          "value": "20-30",
+          "unit": "per HPF",
+          "ref": "0-3",
+          "flag": "high"
+        },
+        {
+          "name": "Microscopy WBCs",
+          "value": "0-2",
+          "unit": "per HPF",
+          "ref": "0-5",
+          "flag": "normal"
+        }
+      ]
+    },
+    "xray": {
+      "indicated": false,
+      "region": "Kidneys, ureters, bladder",
+      "abnormal": false,
+      "report": "Plain abdominal X-ray shows no radiopaque renal or bladder calculi. Bowel gas pattern is normal."
+    },
+    "ultrasound": {
+      "indicated": true,
+      "region": "Prostate and bladder",
+      "abnormal": true,
+      "report": "Ultrasound shows an enlarged prostate gland measuring approximately 45 mL with heterogeneous echotexture consistent with benign prostatic hyperplasia. Post-void residual urine volume is mildly increased at 80 mL. No bladder masses or stones identified."
+    },
+    "ct": {
+      "indicated": false,
+      "region": "Abdomen and pelvis",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the Abdomen and pelvis."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "Pelvis",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the Pelvis."
+    }
   }
 }

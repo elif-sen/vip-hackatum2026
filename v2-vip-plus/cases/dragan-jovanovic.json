@@ -269,5 +269,169 @@
       "diameter_mm": 0,
       "finding": "no skin abnormalities"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Mild leukocytosis with normal renal function and electrolytes.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "145",
+          "unit": "g/L",
+          "ref": "130-170",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cells",
+          "value": "12.5",
+          "unit": "x10^9/L",
+          "ref": "4-11",
+          "flag": "high"
+        },
+        {
+          "name": "Platelets",
+          "value": "250",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "C-reactive protein",
+          "value": "8",
+          "unit": "mg/L",
+          "ref": "<10",
+          "flag": "normal"
+        },
+        {
+          "name": "Sodium",
+          "value": "140",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.2",
+          "unit": "mmol/L",
+          "ref": "3.5-5.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "85",
+          "unit": "µmol/L",
+          "ref": "60-110",
+          "flag": "normal"
+        },
+        {
+          "name": "Urea",
+          "value": "5.0",
+          "unit": "mmol/L",
+          "ref": "2.5-7.5",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "5.1",
+          "unit": "mmol/L",
+          "ref": "3.9-5.6",
+          "flag": "normal"
+        },
+        {
+          "name": "Liver enzymes (ALT)",
+          "value": "22",
+          "unit": "U/L",
+          "ref": "10-40",
+          "flag": "normal"
+        },
+        {
+          "name": "Lipase",
+          "value": "30",
+          "unit": "U/L",
+          "ref": "10-60",
+          "flag": "normal"
+        },
+        {
+          "name": "Urinalysis - Microscopy",
+          "value": "Red blood cells present",
+          "unit": "",
+          "ref": "None",
+          "flag": "high"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": true,
+      "summary": "Positive for blood, no nitrites or leukocytes detected.",
+      "items": [
+        {
+          "name": "Blood",
+          "value": "++",
+          "unit": "",
+          "ref": "negative",
+          "flag": "high"
+        },
+        {
+          "name": "Leukocytes",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Nitrites",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Protein",
+          "value": "trace",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "pH",
+          "value": "6.0",
+          "unit": "",
+          "ref": "5.0-8.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Specific gravity",
+          "value": "1.015",
+          "unit": "",
+          "ref": "1.005-1.030",
+          "flag": "normal"
+        }
+      ]
+    },
+    "xray": {
+      "indicated": false,
+      "region": "abdomen",
+      "abnormal": false,
+      "report": "Abdominal X-ray shows no visible calcifications or abnormalities. Soft tissues and bowel gas pattern are normal."
+    },
+    "ultrasound": {
+      "indicated": true,
+      "region": "kidneys and urinary tract",
+      "abnormal": true,
+      "report": "Ultrasound reveals mild right hydronephrosis. A hyperechoic focus with posterior acoustic shadowing is seen in the right proximal ureter, consistent with a calculus. No signs of perinephric fluid or abscess."
+    },
+    "ct": {
+      "indicated": false,
+      "region": "abdomen and pelvis",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the abdomen and pelvis."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "abdomen and pelvis",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the abdomen and pelvis."
+    }
   }
 }

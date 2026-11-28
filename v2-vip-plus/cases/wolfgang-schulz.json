@@ -273,5 +273,169 @@
       "diameter_mm": 0,
       "finding": "no skin lesions"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Mildly elevated serum uric acid, normal inflammatory markers and renal function.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "145",
+          "unit": "g/L",
+          "ref": "130-170",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cell count",
+          "value": "8.5",
+          "unit": "x10^9/L",
+          "ref": "4.0-11.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Platelets",
+          "value": "250",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "C-reactive protein",
+          "value": "5",
+          "unit": "mg/L",
+          "ref": "<10",
+          "flag": "normal"
+        },
+        {
+          "name": "Serum uric acid",
+          "value": "480",
+          "unit": "µmol/L",
+          "ref": "210-420",
+          "flag": "high"
+        },
+        {
+          "name": "Creatinine",
+          "value": "90",
+          "unit": "µmol/L",
+          "ref": "60-110",
+          "flag": "normal"
+        },
+        {
+          "name": "Sodium",
+          "value": "140",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.2",
+          "unit": "mmol/L",
+          "ref": "3.5-5.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Alanine aminotransferase (ALT)",
+          "value": "25",
+          "unit": "U/L",
+          "ref": "<40",
+          "flag": "normal"
+        },
+        {
+          "name": "Aspartate aminotransferase (AST)",
+          "value": "22",
+          "unit": "U/L",
+          "ref": "<40",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "5.4",
+          "unit": "mmol/L",
+          "ref": "3.9-5.8",
+          "flag": "normal"
+        },
+        {
+          "name": "Erythrocyte sedimentation rate (ESR)",
+          "value": "12",
+          "unit": "mm/hr",
+          "ref": "<20",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": true,
+      "summary": "Normal urine dipstick with no evidence of infection or hematuria.",
+      "items": [
+        {
+          "name": "Leukocytes",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Nitrites",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Blood",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Protein",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Ketones",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        }
+      ]
+    },
+    "xray": {
+      "indicated": true,
+      "region": "right foot",
+      "abnormal": true,
+      "report": "X-ray of the right foot shows soft tissue swelling around the first metatarsophalangeal joint. No fractures or joint space narrowing. No chondrocalcinosis seen."
+    },
+    "ultrasound": {
+      "indicated": false,
+      "region": "right first metatarsophalangeal joint",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the right first metatarsophalangeal joint."
+    },
+    "ct": {
+      "indicated": false,
+      "region": "right foot",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the right foot."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "right foot",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the right foot."
+    }
   }
 }

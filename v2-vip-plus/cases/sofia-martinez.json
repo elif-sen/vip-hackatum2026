@@ -260,5 +260,133 @@
       "diameter_mm": 0,
       "finding": "no suspicious skin lesions"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "All blood tests are within normal limits, including inflammatory markers and metabolic panel.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "14.2",
+          "unit": "g/dL",
+          "ref": "12.0-16.0",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cell count",
+          "value": "6.5",
+          "unit": "x10^9/L",
+          "ref": "4.0-11.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Platelets",
+          "value": "250",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "C-reactive protein",
+          "value": "1.2",
+          "unit": "mg/L",
+          "ref": "<5",
+          "flag": "normal"
+        },
+        {
+          "name": "Sodium",
+          "value": "140",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.1",
+          "unit": "mmol/L",
+          "ref": "3.5-5.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "75",
+          "unit": "µmol/L",
+          "ref": "50-90",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose (fasting)",
+          "value": "5.1",
+          "unit": "mmol/L",
+          "ref": "3.9-5.5",
+          "flag": "normal"
+        },
+        {
+          "name": "Thyroid stimulating hormone (TSH)",
+          "value": "2.0",
+          "unit": "mIU/L",
+          "ref": "0.4-4.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Liver function tests (ALT)",
+          "value": "22",
+          "unit": "U/L",
+          "ref": "10-40",
+          "flag": "normal"
+        },
+        {
+          "name": "Liver function tests (AST)",
+          "value": "20",
+          "unit": "U/L",
+          "ref": "10-40",
+          "flag": "normal"
+        },
+        {
+          "name": "Lipid profile (total cholesterol)",
+          "value": "4.5",
+          "unit": "mmol/L",
+          "ref": "<5.0",
+          "flag": "normal"
+        },
+        {
+          "name": "HbA1c",
+          "value": "5.2",
+          "unit": "%",
+          "ref": "4.0-5.6",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": false,
+      "summary": "Urine dipstick normal.",
+      "items": []
+    },
+    "xray": {
+      "indicated": false,
+      "region": "chest",
+      "abnormal": false,
+      "report": "Chest X-ray shows clear lung fields with normal cardiac silhouette and no acute abnormalities."
+    },
+    "ultrasound": {
+      "indicated": false,
+      "region": "neck",
+      "abnormal": false,
+      "report": "Neck ultrasound is normal with no lymphadenopathy or masses detected."
+    },
+    "ct": {
+      "indicated": true,
+      "region": "head",
+      "abnormal": false,
+      "report": "Non-contrast CT of the head shows no acute intracranial pathology, no evidence of stroke or hemorrhage, and normal temporal bone structures."
+    },
+    "mri": {
+      "indicated": true,
+      "region": "internal auditory canals and brain",
+      "abnormal": false,
+      "report": "MRI of the internal auditory canals and brain reveals normal anatomy without evidence of vestibular schwannoma, demyelination, or other structural lesions."
+    }
   }
 }

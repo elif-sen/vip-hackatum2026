@@ -230,5 +230,162 @@
       "diameter_mm": 0,
       "finding": "no skin lesions"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Mildly elevated white cell count and CRP, normal renal function and electrolytes.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "14.2",
+          "unit": "g/dL",
+          "ref": "13.5-17.5",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cells",
+          "value": "11.5",
+          "unit": "x10^9/L",
+          "ref": "4.0-10.0",
+          "flag": "high"
+        },
+        {
+          "name": "Platelets",
+          "value": "280",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "C-reactive protein",
+          "value": "25",
+          "unit": "mg/L",
+          "ref": "<5",
+          "flag": "high"
+        },
+        {
+          "name": "Sodium",
+          "value": "138",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.2",
+          "unit": "mmol/L",
+          "ref": "3.5-5.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "85",
+          "unit": "µmol/L",
+          "ref": "60-110",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "6.0",
+          "unit": "mmol/L",
+          "ref": "3.9-5.8",
+          "flag": "high"
+        },
+        {
+          "name": "Alanine aminotransferase (ALT)",
+          "value": "22",
+          "unit": "U/L",
+          "ref": "10-40",
+          "flag": "normal"
+        },
+        {
+          "name": "Aspartate aminotransferase (AST)",
+          "value": "20",
+          "unit": "U/L",
+          "ref": "10-40",
+          "flag": "normal"
+        },
+        {
+          "name": "Troponin I",
+          "value": "<0.01",
+          "unit": "ng/mL",
+          "ref": "<0.04",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": true,
+      "summary": "Normal dipstick with no evidence of infection or proteinuria.",
+      "items": [
+        {
+          "name": "Leukocytes",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Nitrites",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Blood",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Protein",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Ketones",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        }
+      ]
+    },
+    "xray": {
+      "indicated": true,
+      "region": "chest",
+      "abnormal": true,
+      "report": "Chest X-ray shows hyperinflated lungs with flattened diaphragms consistent with COPD. There is no focal consolidation or pleural effusion."
+    },
+    "ultrasound": {
+      "indicated": false,
+      "region": "chest",
+      "abnormal": false,
+      "report": "No ultrasound indicated for this presentation."
+    },
+    "ct": {
+      "indicated": false,
+      "region": "chest",
+      "abnormal": false,
+      "report": "No CT scan indicated at this stage."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "chest",
+      "abnormal": false,
+      "report": "No MRI indicated for this presentation."
+    }
   }
 }

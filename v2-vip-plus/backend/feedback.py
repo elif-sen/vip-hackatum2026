@@ -132,6 +132,8 @@ async def build_feedback(case: dict, ledger: Ledger, transcript: list[dict], lat
     if exams:
         payload["examinations"] = exams
         payload["case"]["exam_findings"] = case.get("exam")
+        if case.get("investigations"):  # which tests were indicated, to judge over- and under-ordering
+            payload["case"]["tests_indicated"] = {k: v["indicated"] for k, v in case["investigations"].items()}
     r = await client().responses.create(
         model=FEEDBACK_MODEL,
         instructions=FEEDBACK_INSTRUCTIONS.replace(

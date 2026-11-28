@@ -85,3 +85,40 @@ def reaction_note(case: dict, part: str) -> tuple[str, bool]:
     if pain:
         return head + pain + " React with real pain in ONE short line or sound, then wait.", True
     return head + " Say nothing about it and wait for the student's next question.", False
+
+
+# ---------------------------------------------------------------- investigations (advanced level)
+# Ordered tests. Results live in the case file (`investigations`), written by the constructor together
+# with the case so they match the diagnosis and the exam. Each test says whether it is indicated, so the
+# feedback can tell sensible ordering from ordering everything.
+TESTS = {
+    "bloods": "Blood tests",
+    "urine": "Urine test",
+    "xray": "X-ray",
+    "ultrasound": "Ultrasound",
+    "ct": "CT scan",
+    "mri": "MRI",
+}
+LAB_TESTS, IMAGING = ("bloods", "urine"), ("xray", "ultrasound", "ct", "mri")
+_LAB = {"type": "object", "additionalProperties": False, "required": ["indicated", "summary", "items"],
+        "properties": {"indicated": {"type": "boolean"}, "summary": _S,
+                       "items": {"type": "array", "items": {
+                           "type": "object", "additionalProperties": False,
+                           "required": ["name", "value", "unit", "ref", "flag"],
+                           "properties": {"name": _S, "value": _S, "unit": _S, "ref": _S,
+                                          "flag": {"type": "string", "enum": ["normal", "high", "low"]}}}}}}
+_IMG = {"type": "object", "additionalProperties": False, "required": ["indicated", "region", "abnormal", "report"],
+        "properties": {"indicated": {"type": "boolean"}, "region": _S, "abnormal": {"type": "boolean"}, "report": _S}}
+INVEST_SCHEMA = {"type": "object", "additionalProperties": False, "required": list(TESTS),
+                 "properties": {k: (_LAB if k in LAB_TESTS else _IMG) for k in TESTS}}
+
+
+def investigations_of(case: dict) -> dict | None:
+    return case.get("investigations")
+
+
+def test_summary(part: str, r: dict) -> str:
+    if part in LAB_TESTS:
+        abn = [f"{i['name']} {i['value']} {i['unit']} ({i['flag']})" for i in r["items"] if i["flag"] != "normal"]
+        return r["summary"] + (f" Abnormal: {'; '.join(abn)}." if abn else "")
+    return f"{r['region']}: {r['report']}"

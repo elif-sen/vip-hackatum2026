@@ -245,5 +245,169 @@
       "diameter_mm": 0,
       "finding": "No suspicious skin lesions"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Mildly elevated INR due to recent anticoagulant cessation; otherwise normal blood counts and metabolic panel.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "140",
+          "unit": "g/L",
+          "ref": "130-170",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cells",
+          "value": "7.5",
+          "unit": "x10^9/L",
+          "ref": "4-11",
+          "flag": "normal"
+        },
+        {
+          "name": "Platelets",
+          "value": "220",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "INR",
+          "value": "2.1",
+          "unit": "",
+          "ref": "0.9-1.2",
+          "flag": "high"
+        },
+        {
+          "name": "PT",
+          "value": "22",
+          "unit": "seconds",
+          "ref": "11-15",
+          "flag": "high"
+        },
+        {
+          "name": "aPTT",
+          "value": "38",
+          "unit": "seconds",
+          "ref": "25-35",
+          "flag": "high"
+        },
+        {
+          "name": "Creatinine",
+          "value": "85",
+          "unit": "µmol/L",
+          "ref": "60-110",
+          "flag": "normal"
+        },
+        {
+          "name": "Sodium",
+          "value": "139",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.2",
+          "unit": "mmol/L",
+          "ref": "3.5-5.1",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "5.8",
+          "unit": "mmol/L",
+          "ref": "3.9-6.1",
+          "flag": "normal"
+        },
+        {
+          "name": "CRP",
+          "value": "2",
+          "unit": "mg/L",
+          "ref": "<5",
+          "flag": "normal"
+        },
+        {
+          "name": "Troponin I",
+          "value": "5",
+          "unit": "ng/L",
+          "ref": "<14",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": true,
+      "summary": "Normal urine dipstick with no signs of infection or hematuria.",
+      "items": [
+        {
+          "name": "Leukocytes",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Nitrites",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Blood",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Protein",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Ketones",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        }
+      ]
+    },
+    "xray": {
+      "indicated": true,
+      "region": "Chest",
+      "abnormal": false,
+      "report": "Chest X-ray shows normal cardiac silhouette and clear lung fields with no acute pulmonary pathology."
+    },
+    "ultrasound": {
+      "indicated": true,
+      "region": "Carotid arteries",
+      "abnormal": true,
+      "report": "Doppler ultrasound of carotid arteries reveals 60% stenosis of the left internal carotid artery with plaque formation; right carotid artery is patent with no significant stenosis."
+    },
+    "ct": {
+      "indicated": true,
+      "region": "Head",
+      "abnormal": false,
+      "report": "Non-contrast CT head shows no acute intracranial hemorrhage or infarction; normal brain parenchyma and ventricles."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "Brain",
+      "abnormal": false,
+      "report": ""
+    }
   }
 }

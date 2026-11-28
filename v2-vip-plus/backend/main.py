@@ -19,7 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from backend import creator, guard, progress, voices
-from backend.exam import EXAM_NAMES, exam_of, reaction_note
+from backend.exam import EXAM_NAMES, TESTS, exam_of, investigations_of, reaction_note, test_summary
 from backend.cases import list_cases, load_case, save_case
 from backend.config import (ROOT, LANGUAGES, OPENAI_API_KEY, REALTIME_MODEL, REALTIME_VOICES, RESULTS_DIR, TEXT_MODEL,
                             TRANSCRIBE_MODEL, WEB_DIR)
@@ -303,6 +303,8 @@ async def examine(body: ExamIn):
     guard.check_budget()
     if not s.advanced:
         raise HTTPException(422, "Examination is only available in advanced mode.")
+    if body.part in TESTS:
+        return _order_test(s, body.part)
     if body.part not in EXAM_NAMES:
         raise HTTPException(422, f"Unknown examination '{body.part}'")
     exam = exam_of(s.case)
@@ -334,6 +336,21 @@ async def examine(body: ExamIn):
         else:
             s.engine.history.append({"role": "system", "content": note})
         return {**out, "text_cost": round(s.cost, 5)}
+
+
+def _order_test(s: "Session", part: str) -> dict:
+    """An ordered investigation: the result comes straight from the case file (no model call, no cost)."""
+    inv = investigations_of(s.case)
+    if not inv:
+        raise HTTPException(422, "This patient has no investigation results yet.")
+    r = inv[part]
+    summary = test_summary(part, r)
+    s.exams.append({"part": part, "name": TESTS[part], "finding": summary, "indicated": r["indicated"]})
+    s.transcript.append({"role": "exam", "text": f"Ordered {TESTS[part]}: {summary}"})
+    s.engine.history.append({"role": "system", "content": f"[Private stage direction. Never read this aloud.] "
+                             f"The student ordered: {TESTS[part]}. Say nothing about it unless asked."})
+    return {"part": part, "name": TESTS[part], "kind": "lab" if part in ("bloods", "urine") else "imaging",
+            "finding": r, "summary": summary}
 
 
 # ---------------------------------------------------------------- feedback

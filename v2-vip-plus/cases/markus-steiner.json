@@ -259,5 +259,133 @@
       "diameter_mm": 0,
       "finding": "no suspicious skin lesions"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Normal full blood count, liver and renal function, normal inflammatory markers and cardiac enzymes.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "145",
+          "unit": "g/L",
+          "ref": "130-170",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cells",
+          "value": "6.5",
+          "unit": "x10^9/L",
+          "ref": "4-11",
+          "flag": "normal"
+        },
+        {
+          "name": "Platelets",
+          "value": "250",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "C-reactive protein",
+          "value": "2",
+          "unit": "mg/L",
+          "ref": "<5",
+          "flag": "normal"
+        },
+        {
+          "name": "Sodium",
+          "value": "140",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.2",
+          "unit": "mmol/L",
+          "ref": "3.5-5.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "85",
+          "unit": "µmol/L",
+          "ref": "60-110",
+          "flag": "normal"
+        },
+        {
+          "name": "ALT (Alanine transaminase)",
+          "value": "25",
+          "unit": "U/L",
+          "ref": "<40",
+          "flag": "normal"
+        },
+        {
+          "name": "AST (Aspartate transaminase)",
+          "value": "22",
+          "unit": "U/L",
+          "ref": "<40",
+          "flag": "normal"
+        },
+        {
+          "name": "Alkaline phosphatase",
+          "value": "70",
+          "unit": "U/L",
+          "ref": "40-130",
+          "flag": "normal"
+        },
+        {
+          "name": "Troponin I",
+          "value": "<0.01",
+          "unit": "ng/mL",
+          "ref": "<0.04",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "5.1",
+          "unit": "mmol/L",
+          "ref": "3.9-5.8",
+          "flag": "normal"
+        },
+        {
+          "name": "TSH",
+          "value": "1.5",
+          "unit": "mIU/L",
+          "ref": "0.4-4.0",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": false,
+      "summary": "Urine dipstick normal.",
+      "items": []
+    },
+    "xray": {
+      "indicated": true,
+      "region": "chest",
+      "abnormal": false,
+      "report": "Chest X-ray shows normal cardiac silhouette and clear lung fields. No evidence of pulmonary pathology or mediastinal widening."
+    },
+    "ultrasound": {
+      "indicated": false,
+      "region": "abdomen",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the abdomen."
+    },
+    "ct": {
+      "indicated": false,
+      "region": "chest",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the chest."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "thorax",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the thorax."
+    }
   }
 }

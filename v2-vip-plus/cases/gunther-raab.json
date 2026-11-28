@@ -231,5 +231,197 @@
       "diameter_mm": 0,
       "finding": "no suspicious skin lesions"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Mildly elevated NT-proBNP, normal troponin, mild renal impairment, otherwise stable blood counts and electrolytes.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "138",
+          "unit": "g/L",
+          "ref": "130-170",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cells",
+          "value": "7.5",
+          "unit": "x10^9/L",
+          "ref": "4-11",
+          "flag": "normal"
+        },
+        {
+          "name": "Platelets",
+          "value": "220",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "C-reactive protein",
+          "value": "5",
+          "unit": "mg/L",
+          "ref": "<10",
+          "flag": "normal"
+        },
+        {
+          "name": "Sodium",
+          "value": "138",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.5",
+          "unit": "mmol/L",
+          "ref": "3.5-5.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "110",
+          "unit": "µmol/L",
+          "ref": "60-105",
+          "flag": "high"
+        },
+        {
+          "name": "Estimated GFR",
+          "value": "55",
+          "unit": "mL/min/1.73m2",
+          "ref": ">60",
+          "flag": "low"
+        },
+        {
+          "name": "Glucose (fasting)",
+          "value": "5.8",
+          "unit": "mmol/L",
+          "ref": "3.9-5.5",
+          "flag": "high"
+        },
+        {
+          "name": "NT-proBNP",
+          "value": "1800",
+          "unit": "ng/L",
+          "ref": "<125",
+          "flag": "high"
+        },
+        {
+          "name": "Troponin I",
+          "value": "12",
+          "unit": "ng/L",
+          "ref": "<15",
+          "flag": "normal"
+        },
+        {
+          "name": "ALT",
+          "value": "25",
+          "unit": "U/L",
+          "ref": "10-40",
+          "flag": "normal"
+        },
+        {
+          "name": "AST",
+          "value": "22",
+          "unit": "U/L",
+          "ref": "10-40",
+          "flag": "normal"
+        },
+        {
+          "name": "TSH",
+          "value": "2.1",
+          "unit": "mIU/L",
+          "ref": "0.4-4.0",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": true,
+      "summary": "No signs of infection or proteinuria, trace blood.",
+      "items": [
+        {
+          "name": "Leukocytes",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Nitrites",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Protein",
+          "value": "trace",
+          "unit": "",
+          "ref": "negative",
+          "flag": "high"
+        },
+        {
+          "name": "Blood",
+          "value": "trace",
+          "unit": "",
+          "ref": "negative",
+          "flag": "high"
+        },
+        {
+          "name": "Glucose",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Ketones",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Specific gravity",
+          "value": "1.015",
+          "unit": "",
+          "ref": "1.005-1.030",
+          "flag": "normal"
+        },
+        {
+          "name": "Microscopy",
+          "value": "no casts or crystals",
+          "unit": "",
+          "ref": "",
+          "flag": "normal"
+        }
+      ]
+    },
+    "xray": {
+      "indicated": true,
+      "region": "chest",
+      "abnormal": true,
+      "report": "Chest X-ray shows cardiomegaly with mild pulmonary venous congestion and bilateral basal haziness consistent with pulmonary edema. No focal consolidation or pleural effusion."
+    },
+    "ultrasound": {
+      "indicated": true,
+      "region": "heart (echocardiogram)",
+      "abnormal": true,
+      "report": "Echocardiogram reveals left ventricular dilatation with reduced ejection fraction (~35%), regional wall motion abnormalities consistent with ischemic cardiomyopathy, mild mitral regurgitation, and no significant valvular stenosis."
+    },
+    "ct": {
+      "indicated": false,
+      "region": "chest",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the chest."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "heart",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the heart."
+    }
   }
 }

@@ -263,5 +263,190 @@
       "diameter_mm": 0,
       "finding": "no skin abnormalities"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Mild leukocytosis with neutrophilia and elevated CRP, mild liver enzyme elevation, normal amylase and lipase.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "138",
+          "unit": "g/L",
+          "ref": "120-160",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cells",
+          "value": "14.2",
+          "unit": "x10^9/L",
+          "ref": "4.0-11.0",
+          "flag": "high"
+        },
+        {
+          "name": "Neutrophils",
+          "value": "11.0",
+          "unit": "x10^9/L",
+          "ref": "2.0-7.5",
+          "flag": "high"
+        },
+        {
+          "name": "Platelets",
+          "value": "320",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "C-reactive protein",
+          "value": "85",
+          "unit": "mg/L",
+          "ref": "<5",
+          "flag": "high"
+        },
+        {
+          "name": "Alanine transaminase (ALT)",
+          "value": "65",
+          "unit": "U/L",
+          "ref": "<40",
+          "flag": "high"
+        },
+        {
+          "name": "Aspartate transaminase (AST)",
+          "value": "58",
+          "unit": "U/L",
+          "ref": "<40",
+          "flag": "high"
+        },
+        {
+          "name": "Alkaline phosphatase (ALP)",
+          "value": "150",
+          "unit": "U/L",
+          "ref": "40-130",
+          "flag": "high"
+        },
+        {
+          "name": "Gamma-glutamyl transferase (GGT)",
+          "value": "90",
+          "unit": "U/L",
+          "ref": "<40",
+          "flag": "high"
+        },
+        {
+          "name": "Total bilirubin",
+          "value": "18",
+          "unit": "µmol/L",
+          "ref": "<21",
+          "flag": "normal"
+        },
+        {
+          "name": "Amylase",
+          "value": "45",
+          "unit": "U/L",
+          "ref": "30-110",
+          "flag": "normal"
+        },
+        {
+          "name": "Lipase",
+          "value": "40",
+          "unit": "U/L",
+          "ref": "<60",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "75",
+          "unit": "µmol/L",
+          "ref": "50-90",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "5.2",
+          "unit": "mmol/L",
+          "ref": "3.9-5.8",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": true,
+      "summary": "Urine dipstick normal with no evidence of infection or hematuria.",
+      "items": [
+        {
+          "name": "Leukocytes",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Nitrites",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Blood",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Protein",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Ketones",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "pH",
+          "value": "6.0",
+          "unit": "",
+          "ref": "5.0-7.5",
+          "flag": "normal"
+        }
+      ]
+    },
+    "xray": {
+      "indicated": true,
+      "region": "abdomen",
+      "abnormal": false,
+      "report": "Abdominal X-ray shows no signs of bowel obstruction, free air, or calcified gallstones. Gas pattern is normal."
+    },
+    "ultrasound": {
+      "indicated": true,
+      "region": "right upper quadrant",
+      "abnormal": true,
+      "report": "Ultrasound of the right upper quadrant demonstrates a thickened gallbladder wall measuring 5 mm with pericholecystic fluid. Multiple gallstones are seen within the gallbladder lumen. The common bile duct is normal in caliber. Positive sonographic Murphy's sign noted."
+    },
+    "ct": {
+      "indicated": false,
+      "region": "abdomen",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the abdomen."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "abdomen",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the abdomen."
+    }
   }
 }

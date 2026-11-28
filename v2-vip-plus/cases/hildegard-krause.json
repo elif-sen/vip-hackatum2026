@@ -264,5 +264,169 @@
       "diameter_mm": 0,
       "finding": "skin intact, no suspicious lesions"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Mildly low sodium, otherwise normal blood count and renal function.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "130",
+          "unit": "g/L",
+          "ref": "120-160",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cells",
+          "value": "6.5",
+          "unit": "x10^9/L",
+          "ref": "4.0-11.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Platelets",
+          "value": "220",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "Sodium",
+          "value": "132",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "low"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.1",
+          "unit": "mmol/L",
+          "ref": "3.5-5.1",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "85",
+          "unit": "µmol/L",
+          "ref": "45-90",
+          "flag": "normal"
+        },
+        {
+          "name": "Estimated GFR",
+          "value": ">60",
+          "unit": "mL/min/1.73m2",
+          "ref": ">60",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "5.4",
+          "unit": "mmol/L",
+          "ref": "3.9-5.8",
+          "flag": "normal"
+        },
+        {
+          "name": "TSH",
+          "value": "2.1",
+          "unit": "mIU/L",
+          "ref": "0.4-4.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Vitamin B12",
+          "value": "350",
+          "unit": "pmol/L",
+          "ref": "150-600",
+          "flag": "normal"
+        },
+        {
+          "name": "Folate",
+          "value": "12",
+          "unit": "nmol/L",
+          "ref": "7-45",
+          "flag": "normal"
+        },
+        {
+          "name": "CRP",
+          "value": "3",
+          "unit": "mg/L",
+          "ref": "<5",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": true,
+      "summary": "Urine dipstick normal, no infection or blood detected.",
+      "items": [
+        {
+          "name": "Leukocytes",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Nitrites",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Blood",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Protein",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Ketones",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        }
+      ]
+    },
+    "xray": {
+      "indicated": true,
+      "region": "chest",
+      "abnormal": false,
+      "report": "Chest X-ray shows clear lung fields, normal cardiac silhouette, no signs of pulmonary edema or consolidation."
+    },
+    "ultrasound": {
+      "indicated": false,
+      "region": "carotid arteries",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the carotid arteries."
+    },
+    "ct": {
+      "indicated": false,
+      "region": "head",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the head."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "brain",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the brain."
+    }
   }
 }

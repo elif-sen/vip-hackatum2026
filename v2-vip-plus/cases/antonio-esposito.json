@@ -242,5 +242,176 @@
       "diameter_mm": 0,
       "finding": "skin intact without suspicious lesions"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Mildly elevated TSH with normal other blood parameters.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "135",
+          "unit": "g/L",
+          "ref": "130-170",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cells",
+          "value": "6.5",
+          "unit": "x10^9/L",
+          "ref": "4.0-11.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Platelets",
+          "value": "250",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "C-reactive protein",
+          "value": "2",
+          "unit": "mg/L",
+          "ref": "<5",
+          "flag": "normal"
+        },
+        {
+          "name": "Sodium",
+          "value": "139",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.2",
+          "unit": "mmol/L",
+          "ref": "3.5-5.1",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "85",
+          "unit": "µmol/L",
+          "ref": "60-110",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose (fasting)",
+          "value": "5.2",
+          "unit": "mmol/L",
+          "ref": "3.9-5.5",
+          "flag": "normal"
+        },
+        {
+          "name": "TSH",
+          "value": "6.8",
+          "unit": "mIU/L",
+          "ref": "0.4-4.0",
+          "flag": "high"
+        },
+        {
+          "name": "Free T4",
+          "value": "14",
+          "unit": "pmol/L",
+          "ref": "12-22",
+          "flag": "normal"
+        },
+        {
+          "name": "Calcium",
+          "value": "2.35",
+          "unit": "mmol/L",
+          "ref": "2.15-2.55",
+          "flag": "normal"
+        },
+        {
+          "name": "Albumin",
+          "value": "40",
+          "unit": "g/L",
+          "ref": "35-50",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": true,
+      "summary": "Normal urine dipstick with no signs of infection or proteinuria.",
+      "items": [
+        {
+          "name": "Leukocytes",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Nitrites",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Protein",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Blood",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Ketones",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Specific gravity",
+          "value": "1.015",
+          "unit": "",
+          "ref": "1.005-1.030",
+          "flag": "normal"
+        }
+      ]
+    },
+    "xray": {
+      "indicated": false,
+      "region": "chest",
+      "abnormal": false,
+      "report": "Chest X-ray shows clear lung fields with normal cardiac silhouette and no evidence of infection or malignancy."
+    },
+    "ultrasound": {
+      "indicated": false,
+      "region": "abdomen",
+      "abnormal": false,
+      "report": "Abdominal ultrasound is unremarkable with no masses or organomegaly detected."
+    },
+    "ct": {
+      "indicated": false,
+      "region": "head",
+      "abnormal": false,
+      "report": "CT head shows no acute intracranial abnormalities, no evidence of stroke or mass lesions."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "brain",
+      "abnormal": false,
+      "report": "MRI brain is normal with no signs of neurodegeneration or structural abnormalities."
+    }
   }
 }

@@ -255,5 +255,126 @@
       "diameter_mm": 0,
       "finding": "no skin lesions"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Mildly elevated inflammatory markers with positive rheumatoid factor and anti-CCP antibodies, otherwise normal blood counts and biochemistry.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "135",
+          "unit": "g/L",
+          "ref": "120-160",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cells",
+          "value": "7.8",
+          "unit": "x10^9/L",
+          "ref": "4.0-11.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Platelets",
+          "value": "320",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "C-reactive protein",
+          "value": "12",
+          "unit": "mg/L",
+          "ref": "<5",
+          "flag": "high"
+        },
+        {
+          "name": "Erythrocyte sedimentation rate",
+          "value": "35",
+          "unit": "mm/h",
+          "ref": "<20",
+          "flag": "high"
+        },
+        {
+          "name": "Rheumatoid factor",
+          "value": "65",
+          "unit": "IU/mL",
+          "ref": "<20",
+          "flag": "high"
+        },
+        {
+          "name": "Anti-CCP antibodies",
+          "value": "120",
+          "unit": "U/mL",
+          "ref": "<20",
+          "flag": "high"
+        },
+        {
+          "name": "Creatinine",
+          "value": "75",
+          "unit": "µmol/L",
+          "ref": "45-90",
+          "flag": "normal"
+        },
+        {
+          "name": "Alanine aminotransferase (ALT)",
+          "value": "22",
+          "unit": "U/L",
+          "ref": "<40",
+          "flag": "normal"
+        },
+        {
+          "name": "Aspartate aminotransferase (AST)",
+          "value": "20",
+          "unit": "U/L",
+          "ref": "<40",
+          "flag": "normal"
+        },
+        {
+          "name": "Thyroid stimulating hormone (TSH)",
+          "value": "2.1",
+          "unit": "mIU/L",
+          "ref": "0.4-4.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "5.2",
+          "unit": "mmol/L",
+          "ref": "3.9-5.5",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": false,
+      "summary": "Urine dipstick normal.",
+      "items": []
+    },
+    "xray": {
+      "indicated": true,
+      "region": "hands and wrists",
+      "abnormal": true,
+      "report": "X-rays of both hands and wrists show periarticular osteopenia and joint space narrowing at the metacarpophalangeal and proximal interphalangeal joints, with marginal erosions noted at the second and third MCP joints bilaterally. No joint subluxation or fractures identified."
+    },
+    "ultrasound": {
+      "indicated": false,
+      "region": "hands and wrists",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the hands and wrists."
+    },
+    "ct": {
+      "indicated": false,
+      "region": "",
+      "abnormal": false,
+      "report": ""
+    },
+    "mri": {
+      "indicated": false,
+      "region": "",
+      "abnormal": false,
+      "report": ""
+    }
   }
 }

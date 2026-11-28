@@ -158,7 +158,7 @@ RUBRIC = {
 
 # Only in advanced mode, where the student can examine the patient.
 RUBRIC_ADVANCED = {
-    "S13": "Examined the relevant systems and checked vital signs, and the choice of examination fits the history",
+    "S13": "Examined the relevant systems and checked vital signs, and ordered sensible tests: the examination and investigations fit the history (no ordering everything)",
 }
 
 
@@ -187,7 +187,9 @@ with a simulated patient. You receive the transcript, the case file and computed
 5. overall_score: 0 to 10, as an OSCE examiner would (5 = borderline pass). It grades the history
    taking (and examination); the diagnosis guess does not change it.
 6. If the payload contains "examinations" (lines starting with EXAM in the transcript), also grade
-   S13: were the relevant systems examined, were the findings acted on (e.g. tachycardia + melaena),
+   S13: were the relevant systems examined, were sensible tests ordered (compare with case.tests_indicated:
+   missing indicated tests and ordering many non-indicated ones both count against it), were the findings
+   acted on (e.g. tachycardia + melaena),
    and did the student tell the patient what they were doing.
 7. case_checklist: for every item in case.checklist (by index), mark done only if the transcript
    clearly shows it, with a short comment. This is the case-specific content part of the OSCE;

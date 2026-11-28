@@ -235,5 +235,112 @@
     "main": "Practice exploring psychosocial history, mental health symptoms, and impact on daily life in a young adult with anxiety and insomnia.",
     "differentials": []
   },
-  "checklist": []
+  "checklist": [],
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Normal blood counts and metabolic panel, thyroid function normal, CRP normal.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "140",
+          "unit": "g/L",
+          "ref": "130-170",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cells",
+          "value": "6.2",
+          "unit": "x10^9/L",
+          "ref": "4.0-11.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Platelets",
+          "value": "250",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "C-reactive protein",
+          "value": "1",
+          "unit": "mg/L",
+          "ref": "<5",
+          "flag": "normal"
+        },
+        {
+          "name": "Sodium",
+          "value": "139",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.1",
+          "unit": "mmol/L",
+          "ref": "3.5-5.1",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "70",
+          "unit": "µmol/L",
+          "ref": "60-110",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose (fasting)",
+          "value": "5.0",
+          "unit": "mmol/L",
+          "ref": "3.9-5.5",
+          "flag": "normal"
+        },
+        {
+          "name": "TSH",
+          "value": "2.1",
+          "unit": "mIU/L",
+          "ref": "0.4-4.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Liver enzymes (ALT)",
+          "value": "22",
+          "unit": "U/L",
+          "ref": "<40",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": false,
+      "summary": "Urine dipstick normal.",
+      "items": []
+    },
+    "xray": {
+      "indicated": false,
+      "region": "chest",
+      "abnormal": false,
+      "report": "Chest X-ray shows clear lung fields with normal cardiac silhouette and no acute abnormalities."
+    },
+    "ultrasound": {
+      "indicated": false,
+      "region": "brain",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the brain."
+    },
+    "ct": {
+      "indicated": false,
+      "region": "brain",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the brain."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "brain",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the brain."
+    }
+  }
 }

@@ -257,5 +257,190 @@
       "diameter_mm": 0,
       "finding": "skin shows excoriations from scratching due to pruritus"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Elevated creatinine and urea indicating advanced kidney impairment, mild anemia, and electrolyte disturbances consistent with CKD stage 4.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "10.2",
+          "unit": "g/dL",
+          "ref": "13.5-17.5",
+          "flag": "low"
+        },
+        {
+          "name": "White blood cells",
+          "value": "7.8",
+          "unit": "x10^9/L",
+          "ref": "4.0-11.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Platelets",
+          "value": "250",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "350",
+          "unit": "µmol/L",
+          "ref": "60-110",
+          "flag": "high"
+        },
+        {
+          "name": "Urea",
+          "value": "18.5",
+          "unit": "mmol/L",
+          "ref": "2.5-7.5",
+          "flag": "high"
+        },
+        {
+          "name": "Sodium",
+          "value": "138",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "5.5",
+          "unit": "mmol/L",
+          "ref": "3.5-5.0",
+          "flag": "high"
+        },
+        {
+          "name": "Chloride",
+          "value": "102",
+          "unit": "mmol/L",
+          "ref": "98-107",
+          "flag": "normal"
+        },
+        {
+          "name": "Bicarbonate",
+          "value": "18",
+          "unit": "mmol/L",
+          "ref": "22-28",
+          "flag": "low"
+        },
+        {
+          "name": "Albumin",
+          "value": "32",
+          "unit": "g/L",
+          "ref": "35-50",
+          "flag": "low"
+        },
+        {
+          "name": "CRP",
+          "value": "4",
+          "unit": "mg/L",
+          "ref": "<5",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "7.2",
+          "unit": "mmol/L",
+          "ref": "4.0-6.0 fasting",
+          "flag": "high"
+        },
+        {
+          "name": "HbA1c",
+          "value": "7.8",
+          "unit": "%",
+          "ref": "<6.5",
+          "flag": "high"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": true,
+      "summary": "Proteinuria and hematuria present, consistent with chronic kidney damage; no signs of infection.",
+      "items": [
+        {
+          "name": "Protein",
+          "value": "++",
+          "unit": "",
+          "ref": "negative",
+          "flag": "high"
+        },
+        {
+          "name": "Blood",
+          "value": "+",
+          "unit": "",
+          "ref": "negative",
+          "flag": "high"
+        },
+        {
+          "name": "Leukocytes",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Nitrites",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Specific gravity",
+          "value": "1.015",
+          "unit": "",
+          "ref": "1.005-1.030",
+          "flag": "normal"
+        },
+        {
+          "name": "Microscopy RBCs",
+          "value": "5-10",
+          "unit": "per HPF",
+          "ref": "0-2",
+          "flag": "high"
+        },
+        {
+          "name": "Microscopy WBCs",
+          "value": "0-2",
+          "unit": "per HPF",
+          "ref": "0-5",
+          "flag": "normal"
+        }
+      ]
+    },
+    "xray": {
+      "indicated": false,
+      "region": "chest",
+      "abnormal": false,
+      "report": "Chest X-ray shows clear lung fields with normal cardiac silhouette and no signs of pulmonary congestion or effusion."
+    },
+    "ultrasound": {
+      "indicated": true,
+      "region": "kidneys",
+      "abnormal": true,
+      "report": "Renal ultrasound reveals bilaterally small, echogenic kidneys consistent with chronic kidney disease; no hydronephrosis or renal artery stenosis detected."
+    },
+    "ct": {
+      "indicated": false,
+      "region": "abdomen",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the abdomen."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "abdomen",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the abdomen."
+    }
   }
 }

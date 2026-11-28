@@ -254,5 +254,190 @@
       "diameter_mm": 0,
       "finding": "no skin abnormalities"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Elevated amylase and ALT with mild leukocytosis, other parameters normal.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "140",
+          "unit": "g/L",
+          "ref": "130-170",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cells",
+          "value": "12.5",
+          "unit": "x10^9/L",
+          "ref": "4.0-11.0",
+          "flag": "high"
+        },
+        {
+          "name": "Platelets",
+          "value": "250",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "C-reactive protein",
+          "value": "25",
+          "unit": "mg/L",
+          "ref": "0-5",
+          "flag": "high"
+        },
+        {
+          "name": "Sodium",
+          "value": "138",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.2",
+          "unit": "mmol/L",
+          "ref": "3.5-5.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "85",
+          "unit": "µmol/L",
+          "ref": "60-110",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "6.0",
+          "unit": "mmol/L",
+          "ref": "3.9-5.8",
+          "flag": "high"
+        },
+        {
+          "name": "Alanine aminotransferase (ALT)",
+          "value": "150",
+          "unit": "U/L",
+          "ref": "0-40",
+          "flag": "high"
+        },
+        {
+          "name": "Aspartate aminotransferase (AST)",
+          "value": "90",
+          "unit": "U/L",
+          "ref": "0-40",
+          "flag": "high"
+        },
+        {
+          "name": "Alkaline phosphatase",
+          "value": "110",
+          "unit": "U/L",
+          "ref": "40-130",
+          "flag": "normal"
+        },
+        {
+          "name": "Bilirubin total",
+          "value": "18",
+          "unit": "µmol/L",
+          "ref": "0-20",
+          "flag": "normal"
+        },
+        {
+          "name": "Amylase",
+          "value": "450",
+          "unit": "U/L",
+          "ref": "30-110",
+          "flag": "high"
+        },
+        {
+          "name": "Lipase",
+          "value": "600",
+          "unit": "U/L",
+          "ref": "13-60",
+          "flag": "high"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": true,
+      "summary": "Urine dipstick normal, no signs of infection or hematuria.",
+      "items": [
+        {
+          "name": "Leukocytes",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Nitrites",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Blood",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Protein",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Ketones",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Specific gravity",
+          "value": "1.015",
+          "unit": "",
+          "ref": "1.005-1.030",
+          "flag": "normal"
+        }
+      ]
+    },
+    "xray": {
+      "indicated": true,
+      "region": "abdomen",
+      "abnormal": false,
+      "report": "Abdominal X-ray shows no signs of bowel obstruction, free air, or calcifications. Gas pattern is normal."
+    },
+    "ultrasound": {
+      "indicated": true,
+      "region": "right upper quadrant",
+      "abnormal": true,
+      "report": "Ultrasound reveals multiple gallstones within the gallbladder with a thickened gallbladder wall measuring 4 mm. No pericholecystic fluid. Common bile duct is mildly dilated at 8 mm with an echogenic stone visible in the distal duct."
+    },
+    "ct": {
+      "indicated": false,
+      "region": "abdomen",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the abdomen."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "abdomen",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the abdomen."
+    }
   }
 }

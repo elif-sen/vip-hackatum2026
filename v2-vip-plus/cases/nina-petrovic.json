@@ -264,5 +264,119 @@
       "diameter_mm": 20,
       "finding": "well-demarcated silvery plaques on extensor surfaces with nail pitting"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Mildly elevated inflammatory markers with normal blood counts and liver function.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "135",
+          "unit": "g/L",
+          "ref": "120-160",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cell count",
+          "value": "8.5",
+          "unit": "x10^9/L",
+          "ref": "4.0-11.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Platelets",
+          "value": "320",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "C-reactive protein",
+          "value": "12",
+          "unit": "mg/L",
+          "ref": "<5",
+          "flag": "high"
+        },
+        {
+          "name": "Erythrocyte sedimentation rate",
+          "value": "28",
+          "unit": "mm/hr",
+          "ref": "<20",
+          "flag": "high"
+        },
+        {
+          "name": "Rheumatoid factor",
+          "value": "5",
+          "unit": "IU/mL",
+          "ref": "<14",
+          "flag": "normal"
+        },
+        {
+          "name": "Anti-CCP antibodies",
+          "value": "<7",
+          "unit": "U/mL",
+          "ref": "<20",
+          "flag": "normal"
+        },
+        {
+          "name": "Liver function tests (ALT)",
+          "value": "22",
+          "unit": "U/L",
+          "ref": "10-40",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "70",
+          "unit": "µmol/L",
+          "ref": "50-90",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose fasting",
+          "value": "5.1",
+          "unit": "mmol/L",
+          "ref": "3.9-5.5",
+          "flag": "normal"
+        },
+        {
+          "name": "TSH",
+          "value": "2.1",
+          "unit": "mIU/L",
+          "ref": "0.4-4.0",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": false,
+      "summary": "Urine dipstick normal.",
+      "items": []
+    },
+    "xray": {
+      "indicated": true,
+      "region": "hands",
+      "abnormal": true,
+      "report": "X-rays of both hands show mild soft tissue swelling around the proximal interphalangeal joints of the second and third fingers with no erosions or joint space narrowing."
+    },
+    "ultrasound": {
+      "indicated": false,
+      "region": "",
+      "abnormal": false,
+      "report": ""
+    },
+    "ct": {
+      "indicated": false,
+      "region": "",
+      "abnormal": false,
+      "report": ""
+    },
+    "mri": {
+      "indicated": false,
+      "region": "",
+      "abnormal": false,
+      "report": ""
+    }
   }
 }

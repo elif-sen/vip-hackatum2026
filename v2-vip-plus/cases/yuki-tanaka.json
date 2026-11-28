@@ -253,5 +253,119 @@
       "diameter_mm": 0,
       "finding": "no skin abnormalities"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "All blood tests are within normal limits, including thyroid function and inflammatory markers.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "14.2",
+          "unit": "g/dL",
+          "ref": "12.0-16.0",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cell count",
+          "value": "6.5",
+          "unit": "x10^9/L",
+          "ref": "4.0-11.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Platelets",
+          "value": "250",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "C-reactive protein",
+          "value": "1.2",
+          "unit": "mg/L",
+          "ref": "<5",
+          "flag": "normal"
+        },
+        {
+          "name": "Sodium",
+          "value": "140",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.1",
+          "unit": "mmol/L",
+          "ref": "3.5-5.1",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "70",
+          "unit": "µmol/L",
+          "ref": "45-90",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose (fasting)",
+          "value": "5.0",
+          "unit": "mmol/L",
+          "ref": "3.9-5.5",
+          "flag": "normal"
+        },
+        {
+          "name": "TSH",
+          "value": "2.1",
+          "unit": "mIU/L",
+          "ref": "0.4-4.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Liver enzymes (ALT)",
+          "value": "22",
+          "unit": "U/L",
+          "ref": "<40",
+          "flag": "normal"
+        },
+        {
+          "name": "Calcium",
+          "value": "2.35",
+          "unit": "mmol/L",
+          "ref": "2.15-2.55",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": false,
+      "summary": "Urine dipstick normal.",
+      "items": []
+    },
+    "xray": {
+      "indicated": false,
+      "region": "chest",
+      "abnormal": false,
+      "report": "Chest X-ray shows normal lung fields and cardiac silhouette with no abnormalities detected."
+    },
+    "ultrasound": {
+      "indicated": false,
+      "region": "abdomen",
+      "abnormal": false,
+      "report": "Abdominal ultrasound is unremarkable with normal liver, gallbladder, pancreas, and kidneys."
+    },
+    "ct": {
+      "indicated": false,
+      "region": "head",
+      "abnormal": false,
+      "report": "CT head without contrast shows no acute intracranial pathology."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "brain",
+      "abnormal": false,
+      "report": "MRI brain is normal with no structural abnormalities or lesions."
+    }
   }
 }

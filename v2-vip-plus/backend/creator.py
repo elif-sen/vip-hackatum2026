@@ -14,7 +14,7 @@ import re
 import unicodedata
 
 from backend.config import REALTIME_VOICES, TEXT_MODEL
-from backend.exam import EXAM_SCHEMA, exam_of
+from backend.exam import EXAM_SCHEMA, INVEST_SCHEMA, exam_of
 from backend.voices import ACCENTS
 from backend.llm import client, cost_of, sampling
 
@@ -162,6 +162,31 @@ async def _complete(instructions: str, payload: dict) -> tuple[dict, float]:
     return json.loads(r.output_text), cost_of(TEXT_MODEL, r.usage)
 
 
+INVEST_RULES = """You write the investigation results for a teaching case (a simulated patient for medical
+students). They must fit the case's diagnosis, history and examination findings exactly; never contradict them.
+- bloods: the panel a doctor would order for this complaint (8 to 14 items, e.g. Hb, WBC, platelets, CRP, sodium,
+  potassium, creatinine, glucose, plus what this case needs: troponin, lipase, liver tests, TSH, D-dimer, HbA1c...).
+  Realistic values with units and reference ranges (European SI units); flag high/low correctly.
+- urine: dipstick (and microscopy if relevant), 4 to 8 items.
+- xray, ultrasound, ct, mri: a short radiology report (2 to 4 sentences) with the region examined. If the test
+  would not show anything for this diagnosis, write a plausible normal report and abnormal=false.
+- indicated: true only if a careful doctor would order it at this point for this presentation. Over-ordering
+  (e.g. MRI for reflux) must be indicated=false, even when the result is normal.
+- summary (labs): one plain sentence for the student, e.g. "Raised CRP and white cells, otherwise normal."
+Results are what the test shows, not the diagnosis: never name the diagnosis in a report unless a radiologist
+would (e.g. "appendix 9 mm, non-compressible, periappendiceal fat stranding" is fine)."""
+
+
+async def generate_investigations(case: dict) -> tuple[dict, float]:
+    payload = {k: case.get(k) for k in ("patient", "specialty", "diagnosis", "facts", "negatives", "exam")}
+    r = await client().responses.create(
+        model=TEXT_MODEL, instructions=INVEST_RULES, input=json.dumps(payload, ensure_ascii=False),
+        text={"format": {"type": "json_schema", "name": "investigations", "schema": INVEST_SCHEMA, "strict": True}},
+        **sampling(TEXT_MODEL, 0.3),
+    )
+    return json.loads(r.output_text), cost_of(TEXT_MODEL, r.usage)
+
+
 DIFFICULTY = {
     "easy": "Easy case: a cooperative patient who answers clearly; at most one tier-3 fact; trust.start 3.",
     "medium": "Medium case: the usual mix; one or two tier-3 facts and a private worry (tier 4); trust.start 2.",
@@ -194,7 +219,9 @@ async def generate_case(brief: str, personality: str | None = None, voice: str |
     instructions = (FORMAT_RULES + "\n\nWrite a complete, realistic case file from the teacher's brief. Fill in "
                     "everything the brief leaves open. Use the personality preset and voice if given.")
     case, cost = await _complete(instructions, payload)
-    return validate_case(case), cost
+    case = validate_case(case)
+    case["investigations"], c2 = await generate_investigations(case)
+    return case, cost + c2
 
 
 REMIX_GOALS = {

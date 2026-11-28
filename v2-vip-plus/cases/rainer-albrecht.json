@@ -227,5 +227,119 @@
       "diameter_mm": 0,
       "finding": "No suspicious skin lesions noted"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Mildly elevated inflammatory markers, otherwise normal blood count and organ function tests.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "138",
+          "unit": "g/L",
+          "ref": "130-170",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cells",
+          "value": "11.2",
+          "unit": "x10^9/L",
+          "ref": "4-10",
+          "flag": "high"
+        },
+        {
+          "name": "Platelets",
+          "value": "280",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "C-reactive protein",
+          "value": "12",
+          "unit": "mg/L",
+          "ref": "<5",
+          "flag": "high"
+        },
+        {
+          "name": "Sodium",
+          "value": "139",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.2",
+          "unit": "mmol/L",
+          "ref": "3.5-5.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "85",
+          "unit": "µmol/L",
+          "ref": "60-110",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "5.1",
+          "unit": "mmol/L",
+          "ref": "3.9-5.8",
+          "flag": "normal"
+        },
+        {
+          "name": "Alanine transaminase (ALT)",
+          "value": "28",
+          "unit": "U/L",
+          "ref": "<40",
+          "flag": "normal"
+        },
+        {
+          "name": "Aspartate transaminase (AST)",
+          "value": "30",
+          "unit": "U/L",
+          "ref": "<40",
+          "flag": "normal"
+        },
+        {
+          "name": "Thyroid stimulating hormone (TSH)",
+          "value": "1.8",
+          "unit": "mIU/L",
+          "ref": "0.4-4.0",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": false,
+      "summary": "Urine dipstick normal.",
+      "items": []
+    },
+    "xray": {
+      "indicated": true,
+      "region": "neck (soft tissue)",
+      "abnormal": true,
+      "report": "Soft tissue neck X-ray shows asymmetric thickening of the right vocal cord region with mild narrowing of the airway. No cervical lymphadenopathy or foreign body seen."
+    },
+    "ultrasound": {
+      "indicated": true,
+      "region": "neck",
+      "abnormal": true,
+      "report": "Neck ultrasound reveals a hypoechoic lesion involving the right vocal cord area with irregular margins. No suspicious cervical lymph nodes detected."
+    },
+    "ct": {
+      "indicated": true,
+      "region": "neck with contrast",
+      "abnormal": true,
+      "report": "Contrast-enhanced CT scan of the neck demonstrates an irregular mass lesion involving the right true vocal cord with mild infiltration into adjacent paraglottic space. No enlarged cervical lymph nodes identified."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "neck",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the neck."
+    }
   }
 }

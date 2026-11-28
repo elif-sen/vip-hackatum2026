@@ -21,6 +21,16 @@
     skin: `<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L21 21"/><circle cx="10" cy="10" r="2"/></svg>`,
   };
   const LABELS = { heart: "Heart", lungs: "Lungs", vitals: "Vitals", abdomen: "Abdomen", ecg: "ECG", neuro: "Neuro", skin: "Skin" };
+  // ordered tests: results come from the case file
+  const TEST_ICONS = {
+    bloods: `<svg viewBox="0 0 24 24"><path d="M12 3c3 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 3-6.5 6-11z"/><path d="M9 15a3 3 0 0 0 3 3"/></svg>`,
+    urine: `<svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-4 9a2 2 0 0 0 2 3h8a2 2 0 0 0 2-3l-4-9V3"/><path d="M7.5 15h9"/></svg>`,
+    xray: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 6v12M8 8c2 1 6 1 8 0M7.5 11c2.5 1 6.5 1 9 0M8 14c2 1 6 1 8 0"/></svg>`,
+    ultrasound: `<svg viewBox="0 0 24 24"><path d="M9 3h6v5l2 3H7l2-3z"/><path d="M6 15a8 8 0 0 0 12 0M4 18a11 11 0 0 0 16 0"/></svg>`,
+    ct: `<svg viewBox="0 0 24 24"><circle cx="12" cy="11" r="7"/><circle cx="12" cy="11" r="3"/><path d="M3 21h18"/></svg>`,
+    mri: `<svg viewBox="0 0 24 24"><path d="M4 5h16v12H4z"/><path d="M8 17v3M16 17v3M9 11h6"/><circle cx="12" cy="11" r="3"/></svg>`,
+  };
+  const TEST_LABELS = { bloods: "Bloods", urine: "Urine", xray: "X-ray", ultrasound: "Ultrasound", ct: "CT", mri: "MRI" };
 
   let root, canvas, ctx, actx, raf = 0, stopAudio = () => {}, onExamine, busy = false;
 
@@ -30,6 +40,10 @@
     el.innerHTML = `
       <div class="exam-tools">${Object.keys(ICONS).map((k) => `
         <button type="button" class="exam-btn" data-part="${k}" title="${LABELS[k]}">${ICONS[k]}<span>${LABELS[k]}</span></button>`).join("")}
+      </div>
+      <p class="small tests-head">Order tests<span>results come from the lab / radiology</span></p>
+      <div class="exam-tools tests">${Object.keys(TEST_ICONS).map((k) => `
+        <button type="button" class="exam-btn test-btn" data-part="${k}" title="Order: ${TEST_LABELS[k]}">${TEST_ICONS[k]}<span>${TEST_LABELS[k]}</span></button>`).join("")}
       </div>
       <div class="exam-stage" hidden>
         <div class="exam-head"><b class="exam-title"></b><button type="button" class="exam-stop" title="Stop">■</button></div>
@@ -278,9 +292,38 @@
       <span class="chip">A ${f.asymmetric ? "✗" : "✓"} · B ${f.irregular_border ? "✗" : "✓"} · C ${f.colours} · D ${f.diameter_mm} mm</span>`, false);
   }
 
+  // ---------------------------------------------------------------- ordered tests
+  function showLab(r) {
+    const rows = r.finding.items.map((i) => `<tr class="${i.flag}"><td>${esc(i.name)}</td><td class="num"><b>${esc(i.value)}</b> ${esc(i.unit)}</td>
+      <td class="muted">${esc(i.ref)}</td><td class="flag">${i.flag === "high" ? "↑" : i.flag === "low" ? "↓" : ""}</td></tr>`).join("");
+    frame(`${r.name} · lab report`, "Sample sent to the lab…", `<div class="lab-wait"><span></span></div>`, false);
+    setTimeout(() => {
+      root.querySelector(".exam-visual").innerHTML = `<table class="lab">${rows}</table>`;
+      root.querySelector(".exam-finding").textContent = r.finding.summary;
+    }, 1300);
+  }
+
+  function showImaging(r) {
+    const f = r.finding, part = r.part;
+    const body = part === "ultrasound"
+      ? `<path d="M10 80 L50 18 L90 80 Q50 92 10 80Z" class="cone"/><ellipse cx="50" cy="58" rx="13" ry="8" class="organ ${f.abnormal ? "abn" : ""}"/>`
+      : part === "xray"
+      ? `<path d="M30 15 Q20 50 28 85 M70 15 Q80 50 72 85" class="rib"/>${[25, 37, 49, 61].map((y) => `<path d="M32 ${y} Q50 ${y + 7} 68 ${y}" class="rib"/>`).join("")}<path d="M50 12 V88" class="spine"/>${f.abnormal ? '<circle cx="62" cy="58" r="9" class="spot"/>' : ""}`
+      : `<ellipse cx="50" cy="50" rx="38" ry="30" class="slice"/><ellipse cx="50" cy="50" rx="24" ry="18" class="slice inner"/>${f.abnormal ? '<circle cx="62" cy="46" r="7" class="spot"/>' : ""}`;
+    frame(`${r.name} · ${esc(f.region)}`, "Acquiring images…", `<div class="scan"><svg viewBox="0 0 100 100">${body}</svg><div class="scanline"></div></div>`, false);
+    setTimeout(() => {
+      root.querySelector(".exam-finding").innerHTML = `<b>Report:</b> ${esc(f.report)}`;
+      root.querySelector(".scan").classList.add("done");
+    }, 1800);
+  }
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
   function show(r) {
     stop();
     if (!r) return;
+    if (r.kind === "lab") return showLab(r);
+    if (r.kind === "imaging") return showImaging(r);
     if (r.part === "heart") showHeart(r.finding, r.hr || 76);
     else if (r.part === "lungs") showLungs(r.finding, r.rr || 15);
     else if (r.part === "ecg") showEcg(r.finding, r.hr || 76);

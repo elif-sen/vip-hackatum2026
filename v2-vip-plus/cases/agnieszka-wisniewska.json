@@ -260,5 +260,112 @@
       "diameter_mm": 0,
       "finding": "no skin lesions"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Mildly elevated white blood cells, otherwise normal blood panel.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "14.2",
+          "unit": "g/dL",
+          "ref": "12.0-16.0",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cells",
+          "value": "11.5",
+          "unit": "x10^9/L",
+          "ref": "4.0-10.0",
+          "flag": "high"
+        },
+        {
+          "name": "Platelets",
+          "value": "250",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "C-reactive protein",
+          "value": "8",
+          "unit": "mg/L",
+          "ref": "<10",
+          "flag": "normal"
+        },
+        {
+          "name": "Sodium",
+          "value": "139",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.1",
+          "unit": "mmol/L",
+          "ref": "3.5-5.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "80",
+          "unit": "µmol/L",
+          "ref": "50-90",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "5.2",
+          "unit": "mmol/L",
+          "ref": "3.9-5.8",
+          "flag": "normal"
+        },
+        {
+          "name": "Liver enzymes (ALT)",
+          "value": "22",
+          "unit": "U/L",
+          "ref": "7-35",
+          "flag": "normal"
+        },
+        {
+          "name": "Thyroid stimulating hormone",
+          "value": "2.1",
+          "unit": "mIU/L",
+          "ref": "0.4-4.0",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": false,
+      "summary": "Urine dipstick normal.",
+      "items": []
+    },
+    "xray": {
+      "indicated": false,
+      "region": "orbit",
+      "abnormal": false,
+      "report": "Normal orbital x-ray with no evidence of fracture or foreign body."
+    },
+    "ultrasound": {
+      "indicated": true,
+      "region": "right eye and orbit",
+      "abnormal": true,
+      "report": "Ocular ultrasound shows a shallow anterior chamber and increased intraocular pressure signs; no retinal detachment or vitreous hemorrhage detected."
+    },
+    "ct": {
+      "indicated": false,
+      "region": "head and orbits",
+      "abnormal": false,
+      "report": "Non-contrast CT of the head and orbits is normal with no acute intracranial pathology or orbital masses."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "brain and orbits",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the brain and orbits."
+    }
   }
 }

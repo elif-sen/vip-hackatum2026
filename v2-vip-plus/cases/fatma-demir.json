@@ -263,5 +263,162 @@
       "diameter_mm": 0,
       "finding": "no skin lesions or rashes"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Low serum albumin and elevated cholesterol, otherwise normal renal function and blood counts.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "13.5",
+          "unit": "g/dL",
+          "ref": "12.0-16.0",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cells",
+          "value": "7.2",
+          "unit": "x10^9/L",
+          "ref": "4.0-11.0",
+          "flag": "normal"
+        },
+        {
+          "name": "Platelets",
+          "value": "250",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "Serum creatinine",
+          "value": "85",
+          "unit": "µmol/L",
+          "ref": "45-90",
+          "flag": "normal"
+        },
+        {
+          "name": "eGFR",
+          "value": "75",
+          "unit": "mL/min/1.73m²",
+          "ref": ">60",
+          "flag": "normal"
+        },
+        {
+          "name": "Serum albumin",
+          "value": "22",
+          "unit": "g/L",
+          "ref": "35-50",
+          "flag": "low"
+        },
+        {
+          "name": "Total cholesterol",
+          "value": "7.5",
+          "unit": "mmol/L",
+          "ref": "<5.0",
+          "flag": "high"
+        },
+        {
+          "name": "Triglycerides",
+          "value": "2.3",
+          "unit": "mmol/L",
+          "ref": "<1.7",
+          "flag": "high"
+        },
+        {
+          "name": "Serum sodium",
+          "value": "138",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Serum potassium",
+          "value": "4.2",
+          "unit": "mmol/L",
+          "ref": "3.5-5.0",
+          "flag": "normal"
+        },
+        {
+          "name": "C-reactive protein",
+          "value": "2",
+          "unit": "mg/L",
+          "ref": "<5",
+          "flag": "normal"
+        },
+        {
+          "name": "TSH",
+          "value": "2.0",
+          "unit": "mIU/L",
+          "ref": "0.4-4.0",
+          "flag": "normal"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": true,
+      "summary": "Heavy proteinuria with no blood or infection.",
+      "items": [
+        {
+          "name": "Protein",
+          "value": "+++",
+          "unit": "",
+          "ref": "negative",
+          "flag": "high"
+        },
+        {
+          "name": "Blood",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Leukocytes",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Nitrites",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Specific gravity",
+          "value": "1.020",
+          "unit": "",
+          "ref": "1.005-1.030",
+          "flag": "normal"
+        }
+      ]
+    },
+    "xray": {
+      "indicated": false,
+      "region": "chest",
+      "abnormal": false,
+      "report": "Chest X-ray shows clear lung fields with normal heart size and no pleural effusions."
+    },
+    "ultrasound": {
+      "indicated": true,
+      "region": "kidneys",
+      "abnormal": false,
+      "report": "Renal ultrasound demonstrates normal size and echogenicity of both kidneys without hydronephrosis or masses."
+    },
+    "ct": {
+      "indicated": false,
+      "region": "",
+      "abnormal": false,
+      "report": ""
+    },
+    "mri": {
+      "indicated": false,
+      "region": "",
+      "abnormal": false,
+      "report": ""
+    }
   }
 }

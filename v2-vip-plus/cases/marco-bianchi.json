@@ -274,5 +274,155 @@
       "diameter_mm": 0,
       "finding": "no suspicious skin lesions"
     }
+  },
+  "investigations": {
+    "bloods": {
+      "indicated": true,
+      "summary": "Elevated D-dimer, mild leukocytosis, otherwise normal blood tests.",
+      "items": [
+        {
+          "name": "Hemoglobin",
+          "value": "150",
+          "unit": "g/L",
+          "ref": "130-170",
+          "flag": "normal"
+        },
+        {
+          "name": "White blood cells",
+          "value": "11.5",
+          "unit": "x10^9/L",
+          "ref": "4.0-10.0",
+          "flag": "high"
+        },
+        {
+          "name": "Platelets",
+          "value": "250",
+          "unit": "x10^9/L",
+          "ref": "150-400",
+          "flag": "normal"
+        },
+        {
+          "name": "C-reactive protein",
+          "value": "5",
+          "unit": "mg/L",
+          "ref": "<10",
+          "flag": "normal"
+        },
+        {
+          "name": "Sodium",
+          "value": "138",
+          "unit": "mmol/L",
+          "ref": "135-145",
+          "flag": "normal"
+        },
+        {
+          "name": "Potassium",
+          "value": "4.2",
+          "unit": "mmol/L",
+          "ref": "3.5-5.1",
+          "flag": "normal"
+        },
+        {
+          "name": "Creatinine",
+          "value": "85",
+          "unit": "µmol/L",
+          "ref": "60-110",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "5.4",
+          "unit": "mmol/L",
+          "ref": "3.9-5.8",
+          "flag": "normal"
+        },
+        {
+          "name": "Troponin I",
+          "value": "0.01",
+          "unit": "ng/mL",
+          "ref": "<0.04",
+          "flag": "normal"
+        },
+        {
+          "name": "D-dimer",
+          "value": "1500",
+          "unit": "ng/mL FEU",
+          "ref": "<500",
+          "flag": "high"
+        }
+      ]
+    },
+    "urine": {
+      "indicated": true,
+      "summary": "Urine dipstick normal, no signs of infection or hematuria.",
+      "items": [
+        {
+          "name": "Leukocytes",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Nitrites",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Blood",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Protein",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Glucose",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        },
+        {
+          "name": "Ketones",
+          "value": "negative",
+          "unit": "",
+          "ref": "negative",
+          "flag": "normal"
+        }
+      ]
+    },
+    "xray": {
+      "indicated": true,
+      "region": "chest",
+      "abnormal": false,
+      "report": "Chest X-ray shows normal lung fields with no consolidation, effusion, or pneumothorax. Cardiac silhouette is normal size."
+    },
+    "ultrasound": {
+      "indicated": true,
+      "region": "left leg veins",
+      "abnormal": true,
+      "report": "Compression ultrasound of the left lower limb reveals non-compressible thrombus in the popliteal vein consistent with deep vein thrombosis."
+    },
+    "ct": {
+      "indicated": true,
+      "region": "chest (CT pulmonary angiogram)",
+      "abnormal": true,
+      "report": "CT pulmonary angiogram demonstrates filling defects in segmental branches of the left lower lobe pulmonary artery consistent with pulmonary embolism. No evidence of pulmonary infarction or pleural effusion."
+    },
+    "mri": {
+      "indicated": false,
+      "region": "chest",
+      "abnormal": false,
+      "report": "No acute abnormality seen in the chest."
+    }
   }
 }
