@@ -2,7 +2,8 @@
 
 Voice patients that medical students can take a history from, with feedback afterwards and a tool for teachers to create new patients. Built for the Avelios challenge ("VIP – Virtual Interview Patient") at hackaTUM 2026.
 
-- Demo video: [`docs/pico-demo.mp4`](docs/pico-demo.mp4)
+- **Try it:** https://pico-ifn8.onrender.com (free Render instance; the first visit after a quiet spell can take ~50 s)
+- Demo video: https://youtu.be/RNBbBwat-jE (also in [`docs/pico-demo.mp4`](docs/pico-demo.mp4))
 - Where the feedback criteria come from: [`docs/assessment-references.md`](docs/assessment-references.md)
 
 This repo keeps the different versions side by side so we can compare them and pick what to demo.
