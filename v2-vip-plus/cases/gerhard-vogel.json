@@ -442,5 +442,40 @@
       "abnormal": false,
       "report": "No acute abnormality seen in the abdomen."
     }
+  },
+  "bad_news": {
+    "setting": "It is a week later. Mr Vogel is back in the renal clinic for the results of his recent blood tests and kidney ultrasound. You have his latest eGFR, bloods, and the ultrasound report in front of you.",
+    "news": "Mr Vogel, your kidneys are now working at less than 15 percent. That is why you feel so tired, itchy and sick. We have reached the point where we need to prepare for dialysis, a treatment where a machine or a fluid in the belly takes over the work of the kidneys.",
+    "plan": "Refer to the dialysis team this month to choose between haemodialysis and peritoneal dialysis at home, plan the access (a fistula in the arm or a catheter) and check whether a kidney transplant is an option. Conservative care without dialysis is also a choice he can discuss. Adjust tablets and diet for the high potassium now.",
+    "opening_line": "Good afternoon, doctor. Thank you for seeing me again.",
+    "patient_knows": "He suspects his kidneys are getting worse but is hoping it can still be managed without drastic measures.",
+    "wants_to_know": "Wants the facts clearly, but in a gentle, stepwise manner. Prefers not to dwell on worst-case scenarios unless necessary.",
+    "reaction": "He sits very still, nods politely, and asks measured questions. He does not show much emotion outwardly, but his voice is even more formal than usual. If the student responds with empathy and gives him time, he will eventually admit to being very worried about dialysis.",
+    "hidden_concern": "He is deeply worried about becoming a burden to his wife, who is also aging and not in the best of health herself.",
+    "results": [
+      {
+        "name": "Renal function panel",
+        "text": "eGFR 13 mL/min/1.73m2 (3 months ago 19); creatinine 390 umol/L (previously 310); urea 22 mmol/L; potassium 5.6 mmol/L. Progression to CKD stage 5."
+      },
+      {
+        "name": "Ultrasound kidneys",
+        "text": "Both kidneys small and echogenic, no obstruction. Findings consistent with chronic kidney disease."
+      },
+      {
+        "name": "Full blood count",
+        "text": "Hemoglobin: 95 g/L (low), consistent with anemia of chronic disease."
+      }
+    ],
+    "questions": [
+      "Does this mean I will definitely need dialysis now?",
+      "Is there anything I can do to stop it getting worse?",
+      "Will I still be able to live normally at home with my wife?"
+    ],
+    "must_cover": [
+      "Checked what Mr Vogel already understands about his kidney disease before giving the news",
+      "Explained in plain words that the kidneys are failing and that dialysis needs to be prepared",
+      "Explained the options (haemodialysis, home peritoneal dialysis, transplant check, conservative care) without overwhelming him",
+      "Explored how this affects him and his wife, and offered support (dialysis nurse, follow-up appointment)"
+    ]
   }
 }

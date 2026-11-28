@@ -437,5 +437,40 @@
       "abnormal": false,
       "report": "MRI brain is normal with no abnormalities detected."
     }
+  },
+  "bad_news": {
+    "setting": "It is the same day, a few hours after Lukas Brandt was seen in the emergency clinic for his symptoms. Blood tests, urine tests, and a blood gas analysis have been done urgently. You have the results and must explain them to Lukas and discuss the next steps.",
+    "news": "Lukas, your test results show that you have type 1 diabetes. This means your body is not making enough insulin, which is why you’ve been so thirsty and tired. Right now, you also have something called early diabetic ketoacidosis, which is a complication that needs treatment in hospital.",
+    "plan": "You will need to stay in hospital today so we can start insulin and fluids to get your body back into balance. Once things are stable, we’ll teach you how to manage diabetes and make sure you have all the support you need. I know this is a lot to take in, but we’ll go step by step.",
+    "opening_line": "So, can we get this over with? I’ve been waiting forever.",
+    "patient_knows": "He thinks his symptoms are probably from the heat and drinking too many energy drinks, and hopes it’s nothing serious.",
+    "wants_to_know": "He wants the truth, but not all at once—he gets annoyed if overwhelmed, and prefers things in small, clear steps.",
+    "reaction": "At first, Lukas is visibly annoyed and skeptical, maybe even rolls his eyes. When told it’s diabetes and he needs to stay, he reacts with frustration and disbelief: 'You’ve got to be kidding. I’m not sick enough for all that.' If the student is calm, respectful, and explains why it’s urgent, he softens a bit and listens.",
+    "hidden_concern": "He’s scared this will ruin his apprenticeship and make him look weak in front of his friends and family. If the student listens to his worries, he admits: 'I can’t miss work. My boss will think I’m useless. What if I mess this up?'",
+    "results": [
+      {
+        "name": "Capillary blood glucose",
+        "text": "Blood glucose: 27.4 mmol/L (normal: 3.9–7.8 mmol/L)"
+      },
+      {
+        "name": "Venous blood gas",
+        "text": "pH: 7.28 (low), Bicarbonate: 16 mmol/L (low), Ketones: 4.5 mmol/L (high)"
+      },
+      {
+        "name": "Urine dipstick",
+        "text": "Glucose: +++, Ketones: ++"
+      }
+    ],
+    "questions": [
+      "So what, I just have to take some pills now? Or what?",
+      "Do I really have to stay in hospital? For how long?",
+      "Will this go away, or am I stuck with it forever?"
+    ],
+    "must_cover": [
+      "Checked what Lukas thinks is causing his symptoms before giving the news.",
+      "Explained what type 1 diabetes is and why it needs urgent treatment now.",
+      "Explained the need for hospital admission and insulin therapy for ketoacidosis.",
+      "Addressed Lukas’s concerns about work, independence, and long-term management."
+    ]
   }
 }

@@ -18,7 +18,10 @@ const REALTIME_PRICES = {
 };
 const TRANSCRIBE_PRICES = { audioIn: 3, textIn: 1.25, textOut: 5, perMinute: 0.003 };
 
-const $ = (s) => document.querySelector(s);
+// "history" (index.html) or "bad_news" (bad-news.html). Pages leave out the panels they do not use, so a missing
+// element becomes a detached stub instead of an error.
+const TASK = document.body.dataset.task || "history";
+const $ = (s) => document.querySelector(s) || document.createElement("div");
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 const st = {
@@ -172,7 +175,9 @@ function setLevel(level) {
 
 function logDirector(audit, delta, note, extra = {}) {
   setEmotion(audit.patient_emotion);
-  const parts = [`act: ${audit.student_act}`, `trust ${delta.trust_delta >= 0 ? "+" : ""}${delta.trust_delta}`];
+  if (audit.spikes_step) markStep(audit.spikes_step);
+  const parts = [`act: ${audit.student_act}`, ...(audit.spikes_step ? [`step: ${audit.spikes_step}`] : []),
+                 ...(audit.false_reassurance ? ["FALSE REASSURANCE"] : []), ...(audit.info_dump ? ["TOO MUCH AT ONCE"] : []), `trust ${delta.trust_delta >= 0 ? "+" : ""}${delta.trust_delta}`];
   if (extra.routed?.length) parts.push(`router → ${extra.routed.join(", ")}`);
   if (extra.rewritten) parts.push(`GATE rewrote draft (${extra.rewritten.problems.join("; ")})`);
   if (delta.revealed.length) parts.push(`revealed: ${delta.revealed.join(", ")}`);
@@ -186,6 +191,18 @@ function logDirector(audit, delta, note, extra = {}) {
   if (note) row.title = note;
   if (warn.length) row.className = "warn";
   $("#dirlog").prepend(row);
+}
+
+// ------------------------------------------------------------------ breaking bad news
+function markStep(step) {
+  document.querySelector(`#spikes li[data-step="${step}"]`)?.classList.add("done");
+}
+
+function renderBrief(c) {
+  const bn = c.bad_news;
+  if (!bn) return;
+  $("#brief").innerHTML = `<h3>Before you go in</h3><p class="setting">${esc(bn.setting)}</p>
+    <div class="results">${bn.results.map((r) => `<div class="result-doc"><b>${esc(r.name)}</b>${esc(r.text)}</div>`).join("")}</div>`;
 }
 
 // ------------------------------------------------------------------ rotations
@@ -217,10 +234,11 @@ function showMystery() {
 
 // ------------------------------------------------------------------ avatar
 async function showPatient(caseId) {
-  if (caseId === RANDOM) return showMystery();
+  if (caseId === RANDOM) { $("#brief").innerHTML = '<p class="muted small">The results appear when you go in.</p>'; return showMystery(); }
   try {
     const c = await api(`/api/cases/${encodeURIComponent(caseId)}`);
     mountAvatar(c.avatar, c.patient);
+    if (TASK === "bad_news") renderBrief(c);
     $("#pName").textContent = c.patient.name;
     $("#pMeta").textContent = `${c.patient.age} years`;
   } catch (e) { banner(e.message, "error"); }
@@ -531,6 +549,7 @@ async function start() {
   $("#dirlog").innerHTML = "";
   $("#report").innerHTML = "";
   $("#reportWrap").hidden = true;
+  document.querySelectorAll("#spikes li").forEach((li) => li.classList.toggle("done", false));
   st.pending = []; st.turns = []; st.latencies = []; st.lastFacts = {}; st.t0 = null; st.exams = [];
   st.reply = null; st.audioStart = null; st.patientSpeaking = false;
   $("#myNotes").value = "";
@@ -560,7 +579,9 @@ async function start() {
       random: $("#caseSel").value === RANDOM,
       case_id: (st.lastCaseId = pickCase()), mode: st.mode,
       language: $("#langSel").value, voice: $("#voiceSel").value || null, advanced: st.level === "advanced",
+      task: TASK,
     });
+    if (s.bad_news) renderBrief(s);
     st.session = s;
     const p = s.patient;
     $("#pName").textContent = p.name;
@@ -642,6 +663,7 @@ async function generateFeedback() {
     const r = await api("/api/feedback", { session_id: st.session.session_id, latencies: st.latencies,
                                            voice_cost: st.cost.voice, diagnosis: $("#dxOn").checked ? $("#dxInput").value : null });
     setTextCost(r.cost_usd.text);
+    if (TASK === "bad_news") { renderBadNewsReport(r); return; }
     renderReport(r);
     if ($("#saveProgress").checked) saveProgress(r);
   } catch (e) {
@@ -759,6 +781,51 @@ function renderReport(r) {
     model and still need review by a physician. Full list: <code>docs/assessment-references.md</code>.</p></details>`;
 }
 
+function renderBadNewsReport(r) {
+  const m = r.communication;
+  const band = r.overall_score >= 7 ? ["Good", "pass"] : r.overall_score >= 5 ? ["Borderline pass", "partly"] : ["Not there yet", "fail"];
+  const nOk = r.rubric.filter((x) => x.passed).length, nCase = r.case_checklist.filter((x) => x.done).length;
+  const rows = (arr, ok, label) => `<ul class="crit">${arr.map((x) => `<li class="${ok(x) ? "pass" : "fail"}"><span class="mark">${ok(x) ? "✓" : "✗"}</span>
+      <div><b>${esc(label(x))}</b><span class="muted small">${esc(x.comment)}</span></div></li>`).join("")}</ul>`;
+  const NAMES = { setting: "Setting", perception: "Perception", invitation: "Invitation", warning_shot: "Warning shot",
+                  news: "News", emotions: "Emotions", strategy: "Strategy", summary: "Summary" };
+  const path = r.steps.filter((x, i, a) => x !== "other" && x !== a[i - 1]);
+  const b = r.better_line || {};
+  $("#report").innerHTML = `
+  <div class="fb-top">
+    <div class="rbox fb-score ${band[1]}">
+      <div class="score"><b>${r.overall_score}</b><span>/ 10</span></div>
+      <p class="band">${band[0]}</p>
+      <p class="muted small">SPIKES ${nOk}/${r.rubric.length} · case points ${nCase}/${r.case_checklist.length} · trust at the end ${m.final_trust}/5</p>
+    </div>
+    <div class="rbox fb-next"><h3>Work on next time</h3><ol>${r.next_time.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>
+    <div class="rbox fb-good"><h3>What went well</h3><ul>${r.strengths.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      ${r.best_moment ? `<p class="small"><span class="muted">Your best line:</span> <q>${esc(r.best_moment)}</q></p>` : ""}</div>
+  </div>
+  <div class="rbox" style="margin-bottom:1rem"><h3>Your path through the conversation</h3>
+    <div class="path">${path.length ? path.map((x, i) => `${i ? "<i>→</i>" : ""}<span class="${x === "news" ? "k" : ""}">${esc(NAMES[x] || x)}</span>`).join("") : '<span class="muted small">—</span>'}</div>
+    <p class="muted small">SPIKES order: Setting → Perception → Invitation → Warning shot → News → Emotions → Strategy → Summary.</p>
+    ${b.you_said ? `<div class="better"><span class="small"><span class="muted">You said:</span> <q>${esc(b.you_said)}</q></span>
+      <span class="small"><span class="muted">Try:</span> <q>${esc(b.try)}</q></span></div>` : ""}
+  </div>
+  <div class="rgrid fb-lists">
+    <div class="rbox"><h3>SPIKES <span class="count">${nOk}/${r.rubric.length}</span></h3>${rows(r.rubric, (x) => x.passed, (x) => x.criterion)}</div>
+    <div class="rbox"><h3>For ${esc(r.case.name)} <span class="count">${nCase}/${r.case_checklist.length}</span></h3>
+      ${rows(r.case_checklist, (x) => x.done, (x) => x.item)}
+      <b class="small">Trust over the conversation</b>${sparkline(m.trust_history)}
+      <p class="small">Jargon: <b>${m.jargon_terms.length ? esc(m.jargon_terms.join(", ")) : "none"}</b> · Interruptions: <b>${m.interruptions}</b></p>
+    </div>
+  </div>
+  <details class="fold"><summary>One way to say it</summary>
+    <p class="small"><b>The news:</b> ${esc(r.news)}</p><p class="small"><b>The plan:</b> ${esc(r.plan)}</p></details>
+  <details class="fold sources"><summary>Where do these criteria come from?</summary>
+    <p class="small">SPIKES: Baile WF, Buckman R, Lenzi R, Glober G, Beale EA, Kudelka AP. SPIKES, a six-step protocol for delivering bad
+    news: application to the patient with cancer. <i>The Oncologist</i> 2000;5(4):302–311. In Germany, breaking bad news is part of the
+    NKLM communication objectives and is trained with simulated patients. Scenarios and results were written with an AI model and still need
+    review by a physician.</p></details>
+  <p class="muted small xray-only">Session cost ≈ $${r.cost_usd.total.toFixed(3)}</p>`;
+}
+
 // ------------------------------------------------------------------ init
 async function init() {
   try {
@@ -767,10 +834,11 @@ async function init() {
     else if (h.public_demo) banner("Public demo of Pico: pick a rotation, press Start and talk (or switch to Text). Use headphones for voice.");
     const [cases, o] = await Promise.all([api("/api/cases"), api("/api/options")]);
     st.options = o;
-    st.cases = cases;
+    st.cases = TASK === "bad_news" ? cases.filter((c) => c.bad_news) : cases;
     $("#rotSel").innerHTML += o.specialties.filter((sp) => cases.some((c) => c.specialty === sp))
       .map((sp) => `<option value="${esc(sp)}">${esc(sp[0].toUpperCase() + sp.slice(1))}</option>`).join("");
     fillPatients();
+    if (TASK === "bad_news" && st.cases.length) $("#caseSel").value = st.cases[0].id;  // show a patient's results right away
     $("#langSel").innerHTML = Object.entries(o.languages).map(([k, v]) =>
       `<option value="${k}">${k === "auto" ? "Auto (follow student)" : esc(v)}</option>`).join("");
     $("#voiceSel").innerHTML += o.voices.map((v) => `<option value="${v}">${esc(o.voice_labels[v] || v)}</option>`).join("");
@@ -799,7 +867,8 @@ async function init() {
     if (st.session && !$("#hangBtn").hidden) return;  // don't switch mid-interview
     setLevel(b.dataset.level);
   }));
-  window.Exam.mount($("#exam"), examine);
+  window.Exam?.mount($("#exam"), examine);
+  $("#spikesLive").addEventListener("change", (e) => document.body.classList.toggle("spikes-off", !e.target.checked));
   $("#autoNotes").addEventListener("change", (e) => {
     $("#autoNotesBox").hidden = !e.target.checked;
     try { localStorage.setItem("vip-autonotes", e.target.checked ? "1" : "0"); } catch (_) {}

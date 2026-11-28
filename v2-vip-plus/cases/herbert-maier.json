@@ -451,5 +451,36 @@
       "abnormal": false,
       "report": "No acute abnormality seen in the heart."
     }
+  },
+  "bad_news": {
+    "setting": "Two days later. Mr Maier was admitted after his visit and had a coronary angiography yesterday. The heart team has looked at the images. You are seeing him on the ward with the results.",
+    "news": "Mr Maier, the pictures of your heart arteries show that three of them are badly narrowed. That is why you get the tightness on the stairs. A stent is not enough here; the best treatment is a bypass operation on the heart in the next few weeks.",
+    "plan": "The heart surgeons will see him this week to plan the bypass operation within 2-3 weeks. Until then he takes the new tablets, avoids heavy exertion and does not drive the bus; after the operation and rehab most people of his age get back to normal life, and a return to bus driving is assessed some months later.",
+    "opening_line": "So, doc, what's the verdict? Can I get back to my bus on Monday?",
+    "patient_knows": "Thinks it’s probably a pulled muscle from steering the bus, but a bit worried it could be his heart like his dad.",
+    "wants_to_know": "Wants it straight, but in plain words and not too much fuss. Prefers short, clear answers.",
+    "reaction": "He tries to joke it off at first, maybe says something about 'rusty pipes', but goes quiet and looks away when told he can’t drive. He avoids eye contact and changes the subject to football or buses if the conversation gets emotional. What helps is a direct, no-nonsense approach and clear next steps.",
+    "hidden_concern": "He’s deeply worried about losing his bus licence and job, especially since his father died of a heart attack at a similar age. If the student responds with empathy and gives him space, he’ll admit: 'If I can’t drive, I don’t know what I’ll do. That’s my job. My mates. Everything.'",
+    "results": [
+      {
+        "name": "Coronary angiography",
+        "text": "Three-vessel coronary artery disease: 90% stenosis of the proximal LAD, 80% circumflex, 75% RCA. Left ventricular function preserved (EF 55%)."
+      },
+      {
+        "name": "Heart team recommendation",
+        "text": "Not suitable for stenting. Recommend coronary artery bypass surgery (CABG), elective within the next 2-3 weeks. Continue aspirin, statin, beta-blocker."
+      }
+    ],
+    "questions": [
+      "An operation? On my heart? Is there no other way?",
+      "Is this what happened to my dad?",
+      "When can I drive my bus again?"
+    ],
+    "must_cover": [
+      "Checked what Mr Maier already thinks the angiography showed before giving the news",
+      "Explained in plain words: three narrowed heart arteries, bypass operation is the best treatment",
+      "Was honest that he cannot drive the bus for now, and explained why",
+      "Outlined the next steps: meeting the heart surgeons, operation in 2-3 weeks, tablets and rest until then"
+    ]
   }
 }

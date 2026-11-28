@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pico · Breaking bad news</title>
+<link rel="stylesheet" href="style.css?v=20">
+</head>
+<body class="app" data-task="bad_news">
+<header class="bar">
+  <div class="brand"><span class="logo">Pico</span><span>Breaking bad news</span></div>
+  <nav class="nav"><a href="/">Interview</a><a href="/bad-news.html" aria-current="page">Bad news</a><a href="/progress.html">My progress</a><a href="/creator.html">Patient Constructor</a><a href="/lab.html">Quality lab</a></nav>
+  <label class="toggle team" title="For the team and judges: the Director's turn-by-turn log and costs."><input type="checkbox" id="xray"> Team view</label>
+</header>
+
+<section class="setup">
+  <label class="field">Patient <select id="caseSel"></select></label>
+  <label class="field">Language <select id="langSel"></select></label>
+  <label class="field">Voice <select id="voiceSel"><option value="">patient's own voice</option></select></label>
+  <div class="field">Mode
+    <div class="seg" role="radiogroup" aria-label="Mode">
+      <button type="button" data-mode="voice" aria-pressed="true">Voice</button>
+      <button type="button" data-mode="text" aria-pressed="false">Text</button>
+    </div>
+  </div>
+  <div class="actions">
+    <button type="button" id="startBtn" class="primary big">Go in</button>
+    <button type="button" id="hangBtn" class="danger big" hidden>End conversation</button>
+    <button type="button" id="muteBtn" hidden>Mute (M)</button>
+  </div>
+</section>
+
+<div id="banner" class="banner" hidden></div>
+
+<main class="stage">
+  <aside class="patient-col">
+    <div class="card patient-card">
+      <div id="avatar" class="avatar" data-emotion="neutral"></div>
+      <h2 id="pName">Pick a patient</h2>
+      <p id="pMeta" class="muted">Read the results, then press Go in.</p>
+      <div class="chips">
+        <span class="chip mood">Mood <b id="emotion">neutral</b></span>
+        <span id="stratTag" class="chip"></span>
+      </div>
+      <div class="rapport" title="How safe the patient feels with you. Warning shots, pauses and empathy build it; rushing, jargon and false comfort lower it.">
+        <span>Trust</span><span id="trustCells" class="cells"></span>
+      </div>
+      <p id="status" class="status">idle</p>
+      <div class="hud xray-only">
+        <span>Latency <b id="latLast">—</b></span>
+        <small id="latStats">p50 — · p95 — · n 0</small>
+        <small id="costLine">$0.000</small>
+      </div>
+    </div>
+  </aside>
+
+  <section class="chat-col">
+    <div class="card brief-card" id="brief">
+      <p class="muted small">Pick a patient to see their results.</p>
+    </div>
+    <div class="card transcript-card">
+      <div id="transcript" class="transcript" aria-live="polite">
+        <div class="empty-chat">
+          <b>You are the doctor.</b>
+          <span>The patient does not know the result yet. Take your time.</span>
+        </div>
+      </div>
+      <form id="typeForm" class="typeform">
+        <input id="typeInput" autocomplete="off" placeholder="Type what you say (works in voice mode too)" disabled>
+        <button type="submit" id="sendBtn" class="primary" disabled>Send</button>
+      </form>
+    </div>
+  </section>
+
+  <aside class="notes-col">
+    <div class="card notes-card">
+      <div class="notes-head">
+        <h3>SPIKES</h3>
+        <label class="switch" title="Ticks each step when you do it. Turn off to practise without help.">
+          <input type="checkbox" id="spikesLive" checked><span></span> Live ticks
+        </label>
+      </div>
+      <ol class="spikes" id="spikes">
+        <li data-step="setting"><b>S</b>etting<span>Introduce yourself, sit down, ask who should be there.</span></li>
+        <li data-step="perception"><b>P</b>erception<span>"What do you know so far about why we did the scan?"</span></li>
+        <li data-step="invitation"><b>I</b>nvitation<span>"How much detail would you like me to go into?"</span></li>
+        <li data-step="warning_shot"><b>K</b>nowledge: warning shot<span>"I'm afraid the results are not what we hoped."</span></li>
+        <li data-step="news"><b>K</b>nowledge: the news<span>Plain words, short. Then stop and wait.</span></li>
+        <li data-step="emotions"><b>E</b>motions<span>Name the feeling, give room: "This is a shock."</span></li>
+        <li data-step="strategy"><b>S</b>trategy<span>Next steps, together. No false promises.</span></li>
+        <li data-step="summary"><b>S</b>ummary<span>Sum up, check understanding, offer questions.</span></li>
+      </ol>
+      <p class="muted small">Baile et al., <i>The Oncologist</i> 2000.</p>
+      <label class="field my-notes">Your own notes
+        <textarea id="myNotes" rows="4" placeholder="What do you want to say first?"></textarea>
+      </label>
+    </div>
+    <div class="card xray-only">
+      <h3>Director log <span class="tag">team</span></h3>
+      <div id="dirlog" class="dirlog"></div>
+    </div>
+  </aside>
+</main>
+
+<section id="reportWrap" class="report" hidden>
+  <div class="report-head"><h2>Feedback</h2></div>
+  <div class="dx-entry">
+    <div class="dx-actions">
+      <button type="button" id="feedbackBtn" class="primary">Get feedback</button>
+    </div>
+  </div>
+  <div id="report"></div>
+</section>
+
+<audio id="remoteAudio" autoplay playsinline></audio>
+<script src="avatar.js?v=20"></script>
+<script src="app.js?v=20"></script>
+</body>
+</html>

@@ -18,7 +18,7 @@ from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from backend import creator, guard, progress, voices
+from backend import bad_news, creator, guard, progress, voices
 from backend.exam import EXAM_NAMES, TESTS, exam_of, investigations_of, reaction_note, test_summary
 from backend.cases import list_cases, load_case, save_case
 from backend.config import (ROOT, LANGUAGES, OPENAI_API_KEY, REALTIME_MODEL, REALTIME_VOICES, RESULTS_DIR, TEXT_MODEL,
@@ -56,6 +56,7 @@ class Session:
     voice: str = "ash"
     voice_style: str = ""
     advanced: bool = False                         # advanced mode: physical examination is available
+    task: str = "history"                          # "history" or "bad_news" (breaking bad news, SPIKES)
     exams: list[dict] = field(default_factory=list)
     transcript: list[dict] = field(default_factory=list)  # [{"role": "student"|"patient"|"note", "text": str}]
     text_cost: float = 0.0  # USD spent on text-model calls in voice mode (Director, feedback)
@@ -78,7 +79,7 @@ LOG_DIR = ROOT / "data" / "transcripts"  # local only (data/ is gitignored): let
 def _save_log(sid: str, s: "Session") -> None:
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     (LOG_DIR / f"{sid}.json").write_text(json.dumps(
-        {"case": s.case["id"], "mode": s.mode, "language": s.language, "advanced": s.advanced,
+        {"case": s.case["id"], "task": s.task, "mode": s.mode, "language": s.language, "advanced": s.advanced,
          "trust": s.ledger.trust, "transcript": s.transcript, "audits": s.audits}, ensure_ascii=False, indent=1))
 guard._live = lambda: sum(s.cost for s in SESSIONS.values())
 
@@ -140,6 +141,7 @@ class SessionIn(BaseModel):
     voice: str | None = None  # overrides the case's voice
     advanced: bool = False    # adds physical examination
     random: bool = False      # picked by "Random patient": vary the accent a little
+    task: Literal["history", "bad_news"] = "history"
 
 
 @app.post("/api/session")
@@ -151,7 +153,13 @@ async def new_session(body: SessionIn):
     voice = body.voice if body.voice in REALTIME_VOICES else case["voice"]["openai_voice"]
     if body.random:
         case = {**case, "voice": {**case["voice"], "accent": voices.vary_accent(case["voice"].get("accent", ""), _rng)}}
-    engine = Engine(case, language=body.language)
+    if body.task == "bad_news":
+        if not case.get("bad_news"):
+            raise HTTPException(422, "This patient has no bad-news scenario.")
+        case = bad_news.as_case(case)
+        engine = bad_news.BadNewsEngine(case, language=body.language)
+    else:
+        engine = Engine(case, language=body.language)
 
     out = {}
     if body.mode == "voice":
@@ -169,14 +177,16 @@ async def new_session(body: SessionIn):
 
     sid = os.urandom(8).hex()
     s = Session(case=case, engine=engine, mode=body.mode, language=body.language, voice=voice,
-                voice_style=case["voice"]["style"], advanced=body.advanced)
+                voice_style=case["voice"]["style"], advanced=body.advanced and body.task == "history", task=body.task)
     s.transcript.append({"role": "patient", "text": opening})
     SESSIONS[sid] = s
     _save_log(sid, s)
     return {
         "session_id": sid,
         "mode": body.mode,
-        "advanced": body.advanced,
+        "advanced": s.advanced,
+        "task": s.task,
+        "bad_news": {k: case["bad_news"][k] for k in ("setting", "results")} if s.task == "bad_news" else None,
         "language": body.language,
         "voice": voice,
         "patient": {**case["patient"], "archetype": case["personality"]["archetype"]},
@@ -236,10 +246,15 @@ async def turn(body: TurnIn):
     s = _session(body.session_id)
     async with s.lock:  # audits must apply in order
         s.transcript += [{"role": "student", "text": body.student}, {"role": "patient", "text": body.patient}]
-        audit, cost = await audit_turn(s.case, s.ledger, body.student, body.patient)
+        if s.task == "bad_news":
+            audit, cost = await bad_news.audit_turn(s.case, s.ledger, body.student, body.patient)
+            delta = bad_news.apply(s.case, s.ledger, audit, body.interrupted)
+            note = bad_news.state_note(s.case, s.ledger, delta, audit)
+        else:
+            audit, cost = await audit_turn(s.case, s.ledger, body.student, body.patient)
+            delta = s.ledger.apply(s.case, audit, body.interrupted)
+            note = render_state_note(s.case, s.ledger, delta, audit)
         s.text_cost += cost
-        delta = s.ledger.apply(s.case, audit, body.interrupted)
-        note = render_state_note(s.case, s.ledger, delta, audit)
         if note:
             s.transcript.append({"role": "note", "text": note})
         s.audits.append(audit)
@@ -367,6 +382,15 @@ async def feedback(body: FeedbackIn):
     guard.check_budget()
     async with s.lock:
         await s.engine.settled()  # the last reply may still be under audit
+        if s.task == "bad_news":
+            report = await bad_news.build_feedback(s.case, s.ledger, s.transcript, s.language)
+            s.text_cost += report.pop("feedback_cost")
+            report["cost_usd"] = {"voice": round(body.voice_cost, 4), "text": round(s.cost, 4),
+                                  "total": round(body.voice_cost + s.cost, 4)}
+            report["case"] = {"id": s.case["id"], "name": s.case["patient"]["name"], "task": "bad_news",
+                              "specialty": s.case.get("specialty", "general medicine")}
+            _save_log(body.session_id, s)
+            return report
         report = await build_feedback(s.case, s.ledger, s.transcript, body.latencies, s.language, s.exams,
                                       body.diagnosis)
         s.text_cost += report.pop("feedback_cost")

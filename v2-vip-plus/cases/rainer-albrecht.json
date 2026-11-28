@@ -341,5 +341,40 @@
       "abnormal": false,
       "report": "No acute abnormality seen in the neck."
     }
+  },
+  "bad_news": {
+    "setting": "It is a week later. Mr Rainer Albrecht is back in the ENT clinic for the results of his laryngoscopy, CT neck, and biopsy of his vocal cord lesion.",
+    "news": "Mr Albrecht, the tests show that there is a growth on your vocal cord, and the biopsy confirms it is a type of cancer called laryngeal squamous cell carcinoma. I know this is a lot to take in, but we have found it now and can talk about the next steps together.",
+    "plan": "The next step is to refer you to the head and neck cancer team, who will discuss treatment options. This usually involves more scans to see if it has spread and then a plan for treatment, which could be surgery, radiotherapy, or both. We will support you through this and answer any questions you have.",
+    "opening_line": "Alright, doc, let’s get this over with. What’s the verdict?",
+    "patient_knows": "Thinks it’s probably nothing serious, maybe just voice strain from work. Secretly worries about cancer but hides it.",
+    "wants_to_know": "Wants it straight, but in small steps. Prefers plain language and no fuss.",
+    "reaction": "Goes very quiet, then tries to make a dry joke or change the subject. If the doctor is gentle and gives him time, he might open up a little. Needs space and not too much sympathy.",
+    "hidden_concern": "Worried about losing his voice and job—being a bartender is all he knows, and he lives alone. Fears becoming dependent or a burden.",
+    "results": [
+      {
+        "name": "Laryngoscopy report",
+        "text": "Direct laryngoscopy shows an irregular, exophytic lesion on the right true vocal cord, limited mobility, no visible extension beyond the glottis."
+      },
+      {
+        "name": "CT neck",
+        "text": "CT neck with contrast: 2.2cm mass on right true vocal cord, no invasion of cartilage, no enlarged cervical lymph nodes."
+      },
+      {
+        "name": "Biopsy report",
+        "text": "Histology: Moderately differentiated squamous cell carcinoma of the larynx."
+      }
+    ],
+    "questions": [
+      "How bad is it? Am I going to lose my voice?",
+      "What happens now—do I need an operation or chemo?",
+      "Is this because of my smoking? Did I do this to myself?"
+    ],
+    "must_cover": [
+      "Checked what Mr Albrecht already knows and suspects about his symptoms.",
+      "Explained the diagnosis in clear, jargon-free language.",
+      "Outlined the next steps: referral to head and neck cancer team, more scans, multidisciplinary discussion.",
+      "Gave space for Mr Albrecht to react, and responded to his emotional cues (including his use of humour and attempts to downplay)."
+    ]
   }
 }

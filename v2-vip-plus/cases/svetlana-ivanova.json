@@ -424,5 +424,40 @@
       "abnormal": false,
       "report": ""
     }
+  },
+  "bad_news": {
+    "setting": "It is one week later. Svetlana Ivanova is back in the outpatient clinic for the results of her neck ultrasound, blood tests, and lymph node biopsy. You have the reports in front of you.",
+    "news": "Svetlana, the tests show that the lump in your neck is due to a type of cancer called Hodgkin lymphoma. I know this is very difficult news to hear, but I want you to know that this is a condition we can treat, and there are good options available.",
+    "plan": "The next step is to refer you to a specialist team who will arrange further scans to see if the lymphoma has spread anywhere else, and then discuss the best treatment plan for you, which usually involves chemotherapy. We will support you through every step and answer all your questions as we go.",
+    "opening_line": "Hi, do you have the results? I’ve been so nervous waiting for this.",
+    "patient_knows": "She is very anxious and has convinced herself it could be cancer, but is desperately hoping it is something less serious.",
+    "wants_to_know": "She wants to know everything, but needs it explained gently and in small steps, as she gets overwhelmed easily.",
+    "reaction": "She goes pale, starts to breathe quickly, and asks a flurry of questions in a panicked tone. She may ramble or apologise for asking so much. Gentle reassurance and clear, stepwise information help her regain composure.",
+    "hidden_concern": "She is terrified of being alone through treatment and worries she will not be able to keep working or pay her rent if she gets very sick.",
+    "results": [
+      {
+        "name": "Neck Ultrasound",
+        "text": "Enlarged left cervical lymph node, 2.5 x 1.5 cm, hypoechoic with loss of fatty hilum. No other significant findings."
+      },
+      {
+        "name": "Excisional Lymph Node Biopsy",
+        "text": "Histology shows nodular sclerosing Hodgkin lymphoma. Reed-Sternberg cells present. No evidence of extranodal extension."
+      },
+      {
+        "name": "Blood tests",
+        "text": "Mild normocytic anaemia (Hb 10.8 g/dL), ESR 68 mm/hr, LDH mildly elevated. Liver and renal function normal."
+      }
+    ],
+    "questions": [
+      "Is this definitely cancer? Are you sure?",
+      "What happens now? Am I going to die?",
+      "Will I lose my hair or get very sick from the treatment?"
+    ],
+    "must_cover": [
+      "Checked what she already knows and is worried about before giving the news",
+      "Explained clearly that this is Hodgkin lymphoma, a type of cancer, and what that means",
+      "Outlined the next steps: referral to haematology/oncology and staging scans",
+      "Addressed her anxiety and offered support, including discussing prognosis and that treatment is available"
+    ]
   }
 }

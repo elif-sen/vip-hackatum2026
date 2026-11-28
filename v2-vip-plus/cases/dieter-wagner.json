@@ -320,5 +320,36 @@
       "abnormal": false,
       "report": "No acute abnormality seen in the skin lesion area."
     }
+  },
+  "bad_news": {
+    "setting": "It is one week later. Mr Wagner is back in the dermatology clinic for the results of his mole biopsy and skin check. You have the histology report and staging bloods in his file.",
+    "news": "Mr Wagner, the tests show that the mole on your back is a type of skin cancer called melanoma. I know this isn’t what you were hoping to hear, but it’s important we caught it now so we can make a plan together.",
+    "plan": "The next step is to arrange surgery to remove a wider area of skin around where the mole was, to make sure all the cancer cells are gone. We’ll also refer you to a specialist team who will talk you through any further tests or treatments you might need, and you’ll have regular check-ups to watch your skin closely.",
+    "opening_line": "So, is it just a weird mole, or am I in trouble?",
+    "patient_knows": "Thinks it’s probably nothing serious, just a mole acting up. Hopes for reassurance.",
+    "wants_to_know": "Wants it straight, but in small steps. Will joke and downplay, but does want the truth.",
+    "reaction": "Tries to joke it off at first—'Well, I always said my back was my best side.' Goes quiet, then asks practical questions. May change the subject or make dry comments if it gets emotional. Responds best to calm, matter-of-fact explanations.",
+    "hidden_concern": "Worries about being a burden to his wife if he gets very sick or needs help at home, but won’t say this unless the doctor shows real empathy and gives him space to talk.",
+    "results": [
+      {
+        "name": "Histology report",
+        "text": "Excision biopsy of upper back lesion: Malignant melanoma, Breslow thickness 1.8 mm, Clark level IV. Margins involved. No ulceration. Mitoses present."
+      },
+      {
+        "name": "Staging bloods",
+        "text": "FBC, U&E, LFTs all within normal limits. No evidence of systemic involvement."
+      }
+    ],
+    "questions": [
+      "So, what happens now? Is it going to spread?",
+      "Do I need chemo or anything like that?",
+      "Will I be able to get back to work soon?"
+    ],
+    "must_cover": [
+      "Checked what Mr Wagner already knows and expects about the mole.",
+      "Explained clearly that this is melanoma (a type of skin cancer), not just a harmless mole.",
+      "Outlined the next step: wider excision surgery and referral to specialist team.",
+      "Discussed importance of regular skin checks and sun protection going forward."
+    ]
   }
 }

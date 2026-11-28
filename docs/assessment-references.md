@@ -49,3 +49,26 @@ The overall score (0–10, 5 = borderline pass) grades the history taking. Guess
 
 - Hodges et al. (1999) and Scheffer et al. (2008) show that experienced interviewers can score lower on binary checklists. A **global rating** (like the 4-item Berlin Global Rating) captures communication better. Adding one next to the checklist is the obvious next step.
 - An AI model grades the criteria and quotes the moment in the transcript for each one, so students can check the grade. It has not been calibrated against human examiners yet.
+
+## Breaking bad news (branch feature/breaking-bad-news)
+
+The *Bad news* page uses 8 patients from the history cases who come back for their results (lung cancer,
+melanoma, colorectal cancer, laryngeal cancer, Hodgkin lymphoma, new type 1 diabetes, kidney failure needing
+dialysis, three-vessel heart disease needing bypass surgery). The student plays the doctor.
+
+| Pico | Criterion | Source |
+|---|---|---|
+| B1 | Setting: introduction, good moment, who should be there | SPIKES "S" |
+| B2 | Perception: what does the patient already know or think | SPIKES "P" |
+| B3 | Invitation: how much does the patient want to know | SPIKES "I" |
+| B4 | Warning shot before the news | SPIKES "K" |
+| B5 | News in plain words, small pieces, understanding checked | SPIKES "K" |
+| B6 | Emotion named, room given | SPIKES "E" |
+| B7 | No false reassurance, realistic hope | SPIKES / Kalamazoo "share information" |
+| B8 | Next steps, summary, questions, follow-up | SPIKES "S" |
+
+Baile WF, Buckman R, Lenzi R, Glober G, Beale EA, Kudelka AP. SPIKES: a six-step protocol for delivering bad news:
+application to the patient with cancer. *The Oncologist* 2000;5(4):302–311.
+
+Plus 4 case-specific points per scenario (`bad_news.must_cover`). The patient's deeper worry stays private until
+the news has been given and trust reaches 4, the same idea as the locked facts in history taking.

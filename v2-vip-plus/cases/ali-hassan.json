@@ -392,5 +392,36 @@
       "abnormal": false,
       "report": "No acute abnormality seen in the chest."
     }
+  },
+  "bad_news": {
+    "setting": "It is a week later. Mr Hassan is back in the respiratory clinic for the results of his chest CT scan and bronchoscopy with biopsy. You have the reports in front of you.",
+    "news": "Mr Hassan, I’m sorry to tell you that the tests show you have lung cancer. I know this is very difficult news to hear. We will support you and discuss what happens next.",
+    "plan": "The next step is to refer you to the oncology team, who will talk with you about treatment options such as surgery, chemotherapy, or radiotherapy, depending on the stage and type of cancer. We will also arrange for you to meet a specialist nurse who can support you and your family through this process.",
+    "opening_line": "Good afternoon, Doctor. Thank you for seeing me again.",
+    "patient_knows": "He suspects something serious but hopes it is not cancer. He thinks the tests may have found an infection or something treatable.",
+    "wants_to_know": "He wants the truth, delivered gently and clearly, with a chance to ask questions.",
+    "reaction": "He becomes even more formal and quiet, nodding and thanking the doctor, but his hands tremble slightly. He does not cry or get angry, but his voice is softer. He appreciates calm, clear explanations and respectful pauses.",
+    "hidden_concern": "He worries deeply about how his illness will affect his wife and grandchildren, especially as he is the main provider and role model in the family.",
+    "results": [
+      {
+        "name": "CT Thorax Report",
+        "text": "There is a 4.2 cm mass in the right upper lobe with spiculated margins. No obvious distant metastases. Right hilar lymphadenopathy present."
+      },
+      {
+        "name": "Bronchoscopy and Biopsy Report",
+        "text": "Endobronchial lesion in right upper lobe bronchus. Biopsy shows non-small cell lung carcinoma."
+      }
+    ],
+    "questions": [
+      "Is it definitely cancer? Is there any chance it could be something else?",
+      "What happens now? Can it be treated?",
+      "How long do I have to wait before treatment starts?"
+    ],
+    "must_cover": [
+      "Checked what Mr Hassan already knows and is worried about before giving the news",
+      "Explained the diagnosis clearly and gently",
+      "Outlined the next steps: oncology referral and support",
+      "Gave space for Mr Hassan’s questions and acknowledged his concerns about family impact"
+    ]
   }
 }

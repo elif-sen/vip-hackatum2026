@@ -405,5 +405,40 @@
       "abnormal": false,
       "report": "No acute abnormality seen in the Pelvis."
     }
+  },
+  "bad_news": {
+    "setting": "It is a week later. Mr Fischer is back in the outpatient clinic to discuss the results of his colonoscopy and blood tests. You have the colonoscopy report and histology from the biopsy.",
+    "news": "Mr Fischer, the tests show that you have a cancer in your large bowel. I know this is a lot to take in, but we now have a clear answer for what has been causing your symptoms.",
+    "plan": "The next step is to refer you to the specialist team, who will arrange some more scans to see if the cancer has spread and talk to you about treatment options. We will support you through every step, and you will have a chance to ask all your questions. You won’t go through this alone.",
+    "opening_line": "So, what’s the verdict then? Am I still in one piece?",
+    "patient_knows": "Thinks it’s probably nothing serious, maybe just old age or a minor problem.",
+    "wants_to_know": "Wants the truth, but prefers it plain and not drawn out. Doesn’t want fuss or drama.",
+    "reaction": "Tries to make a joke at first, then goes quiet. May say something like, 'Well, that’s a turn up.' Avoids eye contact and quickly tries to change the subject. Responds best to calm, matter-of-fact empathy and short, honest answers.",
+    "hidden_concern": "Worries about being a burden to his wife and losing his independence. He won’t say this unless the student gently explores how he feels about the impact on his life and family.",
+    "results": [
+      {
+        "name": "Colonoscopy Report",
+        "text": "Colonoscopy reveals a friable, ulcerated mass in the sigmoid colon, partially obstructing the lumen. Biopsies taken."
+      },
+      {
+        "name": "Histology Report",
+        "text": "Biopsy of sigmoid colon mass: Moderately differentiated adenocarcinoma."
+      },
+      {
+        "name": "Full Blood Count",
+        "text": "Hemoglobin 9.2 g/dL (ref: 13-17), MCV 72 fL (ref: 80-100), consistent with iron-deficiency anemia."
+      }
+    ],
+    "questions": [
+      "So what happens now? Do I need an operation?",
+      "Is it going to be a big deal for my wife? She worries.",
+      "How bad is it—am I on the way out or is there a chance to fix this?"
+    ],
+    "must_cover": [
+      "Checked what Mr Fischer already knows and expects from the visit.",
+      "Explained the diagnosis clearly and simply, using the word 'cancer'.",
+      "Outlined the next steps: referral to specialist team and further scans.",
+      "Gave space for Mr Fischer’s emotional reaction and explored any worries about his wife or independence."
+    ]
   }
 }
