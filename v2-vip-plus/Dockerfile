@@ -8,8 +8,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY --chown=user backend backend
 COPY --chown=user cases cases
 COPY --chown=user web web
-COPY --chown=user results results
-RUN mkdir -p data && chown user data
+RUN mkdir -p data results && chown user data results
 USER user
 ENV PUBLIC_DEMO=1 SPEND_CAP_USD=10 PORT=7860
 EXPOSE 7860
