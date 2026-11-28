@@ -34,7 +34,8 @@
   },
   "voice": {
     "openai_voice": "marin",
-    "style": "soft spoken, hesitant, slow pace with occasional pauses, gentle German accent"
+    "style": "Soft-spoken, hesitant, slow, pauses as if talking hurts",
+    "accent": "a German accent"
   },
   "personality": {
     "archetype": "shy",

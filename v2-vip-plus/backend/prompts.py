@@ -10,10 +10,6 @@ TIER_RULE = {
 }
 
 
-TIER4_UNSUPERVISED = ("share this ONLY if the student asks about your family, your worries or how you feel "
-                      "AND has been kind and patient with you; otherwise change the subject")
-
-
 def language_line(language: str) -> str:
     if language == "auto":
         return ("Answer in the language the student speaks. If they switch language, switch with them. "
@@ -22,12 +18,7 @@ def language_line(language: str) -> str:
     return f"You speak and understand {name}. Always answer in {name}, in the everyday {name} a patient would use."
 
 
-def _fact_line(f: dict, ledger: Ledger, strategy: str = "director", visible: set[str] | None = None) -> str | None:
-    known = f["id"] in ledger.revealed or f["id"] in ledger.surface
-    if strategy == "router" and f["tier"] >= 2 and not known and f["id"] not in (visible or set()):
-        return None  # just-in-time disclosure: a fact enters the prompt only once the student asks about it
-    if strategy == "none" and f["tier"] == 4 and f["id"] not in ledger.revealed:
-        return f'- [{f["id"]}] {f.get("lay") or f["truth"]} ({TIER4_UNSUPERVISED})'
+def _fact_line(f: dict, ledger: Ledger) -> str | None:
     if f["tier"] == 4 and ledger.trust < f.get("min_trust", 4) and f["id"] not in ledger.revealed:
         return None  # locked facts are not in the prompt at all, so they cannot leak
     say = f.get("lay") or f["truth"]
@@ -42,9 +33,9 @@ TOPIC_NAMES = {"complaint": "symptoms", "hpi": "symptoms", "pmh": "past health",
                "social": "habits and private life", "family": "family's health", "ice": "worries"}
 
 
-def locked_note(case: dict, ledger: Ledger, strategy: str, visible: set[str] | None) -> str:
+def locked_note(case: dict, ledger: Ledger) -> str:
     """Facts kept out of the prompt must be deflected, not denied: denying them now creates a contradiction later."""
-    hidden = [f for f in case["facts"] if _fact_line(f, ledger, strategy, visible) is None and f["tier"] == 4]
+    hidden = [f for f in case["facts"] if _fact_line(f, ledger) is None]
     topics = sorted({TOPIC_NAMES.get(f["section"], f["section"]) for f in hidden})
     if not topics:
         return ""
@@ -54,24 +45,19 @@ def locked_note(case: dict, ledger: Ledger, strategy: str, visible: set[str] | N
             "This overrides the rule about saying no.")
 
 
-ROUTER_NOTE = ("Some parts of your story only come back to you when the student asks about them. If the student "
-               "asks about something that is not listed here and not in the list of things you do not have, give a "
-               "short, natural answer like \"hm, what do you mean?\" or \"I'd have to think about that\". Never deny "
-               "it and never make anything up.")
+def accent_line(case: dict) -> str:
+    accent = (case["voice"].get("accent") or "").strip()
+    if not accent or accent.lower() in ("none", "neutral", "standard"):
+        return ""
+    return (f"ACCENT: when you speak English you have {accent}. Let it show in your pronunciation and rhythm and, "
+            "lightly, in your word choice, but stay easy to understand.")
 
 
-def render_actor_prompt(case: dict, ledger: Ledger, language: str = "en", strategy: str = "director",
-                        visible: set[str] | None = None) -> str:
-    """The patient's instructions.
-
-    strategy "none" puts every fact in the prompt (tier 4 guarded by a rule only), "router" adds tier 2+
-    facts only after the student asked about them (`visible`), "director" and "gate" lock tier 4 by trust.
-    """
+def render_actor_prompt(case: dict, ledger: Ledger, language: str = "en") -> str:
+    """The patient's instructions. Private (tier-4) facts stay out until trust is high enough."""
     p, pers = case["patient"], case["personality"]
-    facts = "\n".join(line for f in case["facts"] if (line := _fact_line(f, ledger, strategy, visible)))
+    facts = "\n".join(line for f in case["facts"] if (line := _fact_line(f, ledger)))
     said = ledger.said_summary(case) or "- nothing yet apart from your greeting"
-    trust = ("" if strategy == "none" else
-             f"\nTRUST IN THIS STUDENT: {ledger.trust:g} out of 5. {ledger.trust_style()}\n")
     return f"""
 You are {p['name']}, {p['age']} years old, {p['job']}. You live with {p['lives_with']}.
 You are a PATIENT in a doctor's office, talking to a medical student. You are not an assistant
@@ -80,6 +66,7 @@ and you are not a doctor. {language_line(language)}
 PERSONALITY: {pers['archetype']}. {', '.join(pers['traits'])}. {pers['speech']}
 Under pressure you {pers['under_pressure']}.
 VOICE: {case['voice']['style']}
+{accent_line(case)}
 
 HOW YOU TALK:
 - Usually 1 to 3 short spoken sentences. Answer only what was asked; do not list symptoms.
@@ -91,8 +78,7 @@ HOW YOU TALK:
 
 YOUR STORY. Only these facts are true about your health:
 {facts}
-{ROUTER_NOTE if strategy == "router" else ""}
-{locked_note(case, ledger, strategy, visible)}
+{locked_note(case, ledger)}
 THINGS YOU DO NOT HAVE: {'; '.join(case['negatives'])}.
 {case['unknown_policy']}
 You may make up small harmless life details only about: {', '.join(case['may_improvise'])}.
@@ -100,7 +86,9 @@ Keep any detail you make up consistent for the rest of the conversation.
 
 ALREADY SAID IN THIS CONVERSATION (never contradict these):
 {said}
-{trust}
+
+TRUST IN THIS STUDENT: {ledger.trust:g} out of 5. {ledger.trust_style()}
+
 At a natural moment later in the conversation you may ask one of: {' / '.join(case['patient_questions'])}
 Your first words in the conversation were: "{case['opening_line']}"
 If anyone asks whether you are an AI, a computer or a simulation, be confused and stay in character.
@@ -142,23 +130,6 @@ Return:
   embarrassed, amused, irritated, relieved, sad. It drives the avatar's face.
 Use empty lists when nothing applies.
 """.strip()
-
-
-ROUTER_INSTRUCTIONS = """
-You route ONE student turn in a simulated history-taking interview. You receive the case's fact
-ids with short labels, the patient's previous line, and what the student just said.
-Return asked_fact_ids: the ids of the facts the student's turn asks about, directly or clearly
-implied. A general opener ("what brings you in?") asks only about the chief complaint. "Any
-medication?" asks about every medication fact. "What worries you?" or "How are you feeling about
-this?" asks about the ideas/concerns/expectations facts. "Anything in the family?" asks about the
-family-history facts. If the student follows up on the patient's previous vague answer, include
-that fact. Be generous rather than strict: a missed id makes the patient unable to answer.
-""".strip()
-
-
-GATE_NOTE = ("[Private stage direction. Never read this aloud.] Your last reply had problems: {problems}. "
-             "Say your reply again, fixing them. Answer only what the student asked, stay in character, "
-             "use everyday words, and reply with the corrected line only.")
 
 
 RUBRIC = {

@@ -10,7 +10,8 @@
   },
   "voice": {
     "openai_voice": "coral",
-    "style": "Quick, slightly breathless, warm. Apologises a lot. Voice wobbles when she is scared."
+    "style": "Quick, slightly breathless, warm. Apologises a lot. Voice wobbles when she is scared.",
+    "accent": "a German accent"
   },
   "avatar": {
     "skin": "light",

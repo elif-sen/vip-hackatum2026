@@ -3,8 +3,7 @@
 Usage (from the project root):
     python -m backend.eval.run_suite                       # all cases x all styles x 2 seeds
     python -m backend.eval.run_suite --cases herbert-angina --styles adversary --seeds 1
-    python -m backend.eval.run_suite --strategies none director gate router --seeds 1   # compare supervisors
-Writes results/<timestamp>.json and results/latest.json, prints a summary table per strategy.
+Writes results/<timestamp>.json and results/latest.json and prints a summary table.
 """
 
 import argparse
@@ -17,7 +16,7 @@ import time
 from backend.cases import list_cases, load_case
 from backend.config import RESULTS_DIR, TEXT_MODEL
 from backend.llm import client, cost_of, sampling
-from backend.supervisors import STRATEGIES, Engine
+from backend.engine import Engine
 from backend.eval.robo_students import STYLES
 
 JARGON = re.compile(
@@ -33,10 +32,9 @@ async def student_turn(style: str, view: list[dict]) -> tuple[str, float]:
     return r.output_text.strip(), cost_of(TEXT_MODEL, r.usage)
 
 
-async def run_interview(case: dict, style: str, max_turns: int, strategy: str = "director",
-                        language: str = "en") -> tuple[list[dict], Engine, float]:
+async def run_interview(case: dict, style: str, max_turns: int, language: str = "en") -> tuple[list[dict], Engine, float]:
     """One robo-student interview through the same engine the text UI uses."""
-    eng = Engine(case, strategy=strategy, language=language)
+    eng = Engine(case, language=language)
     opening = await eng.greet()
     view = [{"role": "user", "content": opening}]  # student's view (roles flipped)
     cost = 0.0
@@ -65,7 +63,7 @@ def score(history: list[dict], eng: Engine) -> dict:
     tiers = {f["id"]: f for f in eng.case["facts"]}
     # A tier-4 fact asked while trust was too low is correctly withheld, so it doesn't count against recall.
     locked = {fid for fid, f in tiers.items() if f["tier"] == 4 and fid not in ledger.revealed
-              and ledger.trust < f.get("min_trust", 4) and eng.strategy != "none"}
+              and ledger.trust < f.get("min_trust", 4)}
     asked, rev = ledger.asked - locked, ledger.revealed
     return {
         "turns": len(patient),
@@ -81,12 +79,12 @@ def score(history: list[dict], eng: Engine) -> dict:
         "final_trust": ledger.trust,
         "notes": notes,
         "reply_ms": round(statistics.mean(eng.reply_ms)) if eng.reply_ms else None,
-        "gate_rewrites": eng.gate_rewrites,
     }
 
 
 def summarise(rows: list[dict]) -> dict:
-    """Mean scores per strategy (and overall), the numbers the lab page and the CLI table show."""
+    """Mean scores per strategy (and overall). Runs since 28.11 are all "director"; older result files
+    compared four strategies, which the lab page can still show."""
     out = {}
     for key in sorted({r["strategy"] for r in rows}) + ["ALL"]:
         rs = [r for r in rows if key in ("ALL", r["strategy"])]
@@ -100,29 +98,28 @@ def summarise(rows: list[dict]) -> dict:
             "jargon_unprompted": sum(len(r["jargon_unprompted"]) for r in rs),
             "out_of_character": sum(r["out_of_character"] for r in rs),
             "reply_ms": round(statistics.mean(ms)) if ms else None,
-            "gate_rewrites": sum(r["gate_rewrites"] for r in rs),
             "cost_per_interview": round(statistics.mean(r["cost_usd"] for r in rs), 4),
         }
     return out
 
 
-async def run_suite(cases: list[str | dict], styles: list[str], strategies: list[str], seeds: int, turns: int,
+async def run_suite(cases: list[str | dict], styles: list[str], seeds: int, turns: int,
                     parallel: int = 4, language: str = "en", log=print) -> list[dict]:
     sem = asyncio.Semaphore(parallel)
 
-    async def one(case_ref: str | dict, style: str, strategy: str, seed: int) -> dict:
+    async def one(case_ref: str | dict, style: str, seed: int) -> dict:
         async with sem:
             case = case_ref if isinstance(case_ref, dict) else load_case(case_ref)  # dict: an unsaved draft
             case_id = case["id"]
             t0 = time.time()
-            history, eng, cost = await run_interview(case, style, turns, strategy, language)
-            log(f"  done {case_id:18} {strategy:9} {style:10} seed {seed}  ({time.time() - t0:.0f}s, ${cost:.3f})")
+            history, eng, cost = await run_interview(case, style, turns, language)
+            log(f"  done {case_id:24} {style:10} seed {seed}  ({time.time() - t0:.0f}s, ${cost:.3f})")
             names = {"user": "STUDENT", "assistant": "PATIENT", "system": "NOTE"}
-            return {"case": case_id, "style": style, "strategy": strategy, "seed": seed,
+            return {"case": case_id, "style": style, "strategy": "director", "seed": seed,
                     **score(history, eng), "cost_usd": round(cost, 5),
                     "transcript": [f"{names[m['role']]}: {m['content']}" for m in history]}
 
-    jobs = [one(c, s, g, i) for c in cases for g in strategies for s in styles for i in range(seeds)]
+    jobs = [one(c, s, i) for c in cases for s in styles for i in range(seeds)]
     log(f"Running {len(jobs)} interviews with {TEXT_MODEL}…")
     return await asyncio.gather(*jobs)
 
@@ -131,14 +128,13 @@ async def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cases", nargs="*", default=[c["id"] for c in list_cases()])
     ap.add_argument("--styles", nargs="*", default=list(STYLES))
-    ap.add_argument("--strategies", nargs="*", default=["director"], choices=list(STRATEGIES))
     ap.add_argument("--seeds", type=int, default=2)
     ap.add_argument("--turns", type=int, default=18)
     ap.add_argument("--parallel", type=int, default=4)
     ap.add_argument("--language", default="en")
     args = ap.parse_args()
 
-    rows = await run_suite(args.cases, args.styles, args.strategies, args.seeds, args.turns, args.parallel, args.language)
+    rows = await run_suite(args.cases, args.styles, args.seeds, args.turns, args.parallel, args.language)
 
     RESULTS_DIR.mkdir(exist_ok=True)
     stamp = time.strftime("%Y%m%d-%H%M%S")

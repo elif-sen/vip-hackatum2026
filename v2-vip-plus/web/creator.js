@@ -70,7 +70,8 @@ function renderForm(c) {
   $("#f_goal").value = c.teaching_goal; $("#f_open").value = c.opening_line;
   $("#f_arch").value = c.personality.archetype; $("#f_traits").value = c.personality.traits.join(", ");
   $("#f_speech").value = c.personality.speech; $("#f_press").value = c.personality.under_pressure;
-  $("#f_voice").innerHTML = st.opts.voices.map((v) => opt(v, v, v === c.voice.openai_voice)).join("");
+  $("#f_voice").innerHTML = st.opts.voices.map((v) => opt(v, st.opts.voice_labels[v] || v, v === c.voice.openai_voice)).join("");
+  $("#f_accent").innerHTML = st.opts.accents.map((a) => opt(a, a, a === c.voice.accent)).join("");
   $("#f_vstyle").value = c.voice.style; $("#f_trust").value = c.trust.start;
   for (const [k, values] of Object.entries(st.opts.avatar)) {
     $(`#a_${k}`).innerHTML = values.map((v) => opt(v, v.replace("_", " "), v === c.avatar?.[k])).join("");
@@ -109,7 +110,7 @@ function readForm() {
   c.teaching_goal = $("#f_goal").value.trim(); c.opening_line = $("#f_open").value.trim();
   c.personality = { archetype: $("#f_arch").value.trim(), traits: $("#f_traits").value.split(",").map((x) => x.trim()).filter(Boolean),
                     speech: $("#f_speech").value.trim(), under_pressure: $("#f_press").value.trim() };
-  c.voice = { openai_voice: $("#f_voice").value, style: $("#f_vstyle").value.trim() };
+  c.voice = { openai_voice: $("#f_voice").value, style: $("#f_vstyle").value.trim(), accent: $("#f_accent").value };
   c.trust = { start: +$("#f_trust").value, max: 5 };
   c.avatar = Object.fromEntries(Object.keys(st.opts.avatar).map((k) => [k, $(`#a_${k}`).value]));
   c.avatar.glasses = $("#a_glasses").value === "true";
@@ -174,7 +175,7 @@ async function remix(mode) {
 async function check() {
   const c = await currentCase();
   $("#checkOut").innerHTML = '<p class="muted">Three robo-students are interviewing the patient… (about a minute)</p>';
-  const r = await api("/api/creator/check", { case: c, strategy: $("#chkStrat").value });
+  const r = await api("/api/creator/check", { case: c });
   st.checked = r;
   const s = r.summary, ok = (k) => (r.checks[k] ? "check-ok" : "check-bad");
   $("#checkOut").innerHTML = `
@@ -212,6 +213,15 @@ async function loadList() {
   $("#loadSel").innerHTML = cases.map((c) => opt(c.id, `${c.name} (${c.age}, ${c.archetype})`)).join("");
 }
 
+// A short spoken sample of the chosen voice and accent (cached on the server, costs a fraction of a cent once).
+let previewAudio;
+function listen() {
+  const url = `/api/voices/${encodeURIComponent($("#f_voice").value)}/preview?accent=${encodeURIComponent($("#f_accent").value)}`;
+  previewAudio?.pause();
+  previewAudio = new Audio(url);
+  previewAudio.play().catch((e) => banner(e.message, "error"));
+}
+
 // ------------------------------------------------------------------ init
 async function init() {
   try {
@@ -220,9 +230,8 @@ async function init() {
     if (!h.has_key) banner("No OpenAI key on the server: generating, remixing and checking need OPENAI_API_KEY in .env. Editing and saving work without it.");
     $("#persSel").innerHTML += o.personalities.map((p) => opt(p, p.replace("_", " "))).join("");
     $("#rxPers").innerHTML = o.personalities.map((p) => opt(p, p.replace("_", " "))).join("");
-    $("#voiceSel").innerHTML += o.voices.map((v) => opt(v)).join("");
-    $("#rxVoice").innerHTML += o.voices.map((v) => opt(v)).join("");
-    $("#chkStrat").innerHTML = Object.entries(o.strategies).map(([k, v]) => opt(k, `${k}: ${v}`, k === "director")).join("");
+    $("#voiceSel").innerHTML += o.voices.map((v) => opt(v, o.voice_labels[v] || v)).join("");
+    $("#rxVoice").innerHTML += o.voices.map((v) => opt(v, o.voice_labels[v] || v)).join("");
   } catch (e) { banner(e.message, "error"); }
 
   $("#genBtn").addEventListener("click", (e) => busy(e.target, "Writing the case…", generate));
@@ -237,6 +246,7 @@ async function init() {
     if (st.draft) preview(readForm());
   }));
   document.querySelectorAll(".emo").forEach((b) => b.addEventListener("click", () => st.avatar?.setEmotion(b.dataset.e)));
+  $("#listenBtn").addEventListener("click", listen);
   $("#talkBtn").addEventListener("click", () => st.avatar?.speak(st.draft?.opening_line || "Hello doctor, nice to meet you."));
 }
 

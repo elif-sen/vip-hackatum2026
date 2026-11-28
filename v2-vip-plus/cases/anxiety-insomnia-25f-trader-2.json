@@ -12,7 +12,8 @@
   },
   "voice": {
     "openai_voice": "alloy",
-    "style": "clear, moderate pace, confident tone with slight urgency"
+    "style": "clear, moderate pace, confident tone with slight urgency",
+    "accent": "a German accent"
   },
   "personality": {
     "archetype": "dr_google",

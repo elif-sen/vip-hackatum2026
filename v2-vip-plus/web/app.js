@@ -153,7 +153,7 @@ async function examine(part) {
   renderNotes();
   if (r.reaction) {
     addMsg("patient", r.reaction);
-    if (r.audio_url) playPatient(r.audio_url); else st.avatar?.speak(r.reaction);
+    st.avatar?.speak(r.reaction);
   } else if (r.note && st.dc?.readyState === "open") {
     sendSystemNote(r.note);
     st.dc.send(JSON.stringify({ type: "response.create" }));
@@ -437,122 +437,6 @@ function sendTypedInVoice(text) {
   st.t0 = performance.now();
 }
 
-// ------------------------------------------------------------------ cascade voice ("Voice+")
-// Mic -> simple energy VAD -> MediaRecorder clip -> /api/cascade/turn (STT -> engine -> TTS) -> play the mp3.
-const VAD = { threshold: 0.03, bargeIn: 0.09, silenceMs: 750, minSpeechMs: 350 };
-
-function patientAudio() {
-  if (!st.patAudio) {
-    st.patAudio = new Audio();
-    st.patAudio.addEventListener("playing", () => {
-      st.playing = true;
-      setStatus("patient speaking", true);
-      if (st.t0 != null) { recordLatency(performance.now() - st.t0); st.t0 = null; }
-    });
-    st.patAudio.addEventListener("ended", () => { st.playing = false; setStatus("your turn", true); });
-    try {  // lip-sync: route the TTS audio through an analyser
-      st.actx = st.actx || new AudioContext();
-      const an = st.actx.createAnalyser(); an.fftSize = 512;
-      const src = st.actx.createMediaElementSource(st.patAudio);
-      src.connect(an); an.connect(st.actx.destination);
-      const buf = new Uint8Array(an.fftSize);
-      const loop = () => {
-        an.getByteTimeDomainData(buf);
-        let sum = 0; for (const x of buf) sum += (x - 128) ** 2;
-        st.avatar?.setLevel(st.playing ? Math.min(1, (Math.sqrt(sum / buf.length) / 128) * 6) : 0);
-        st.lipRaf = requestAnimationFrame(loop);
-      };
-      loop();
-    } catch (e) { console.warn("lip-sync off", e); }
-  }
-  return st.patAudio;
-}
-
-function playPatient(url) {
-  if (!url) return;
-  const a = patientAudio();
-  a.src = url;  // streamed mp3: playback starts with the first chunk
-  st.actx?.resume();
-  a.play().catch((e) => banner(`Click anywhere to allow audio (${e.message})`));
-}
-
-function stopPatientAudio() {
-  if (st.patAudio && !st.patAudio.paused) { st.patAudio.pause(); st.playing = false; }
-}
-
-async function startCascade(s) {
-  addMsg("patient", s.opening_line);
-  playPatient(s.audio_url);
-  st.mic = await navigator.mediaDevices.getUserMedia({
-    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-  });
-  st.actx = st.actx || new AudioContext();
-  const an = st.actx.createAnalyser(); an.fftSize = 1024;
-  st.actx.createMediaStreamSource(st.mic).connect(an);
-  const buf = new Uint8Array(an.fftSize);
-  let rec = null, chunks = [], speechStart = 0, lastVoice = 0;
-  const loop = () => {
-    an.getByteTimeDomainData(buf);
-    let sum = 0; for (const x of buf) sum += (x - 128) ** 2;
-    const rms = Math.sqrt(sum / buf.length) / 128;
-    const now = performance.now();
-    const micOn = st.mic?.getTracks()[0]?.enabled;
-    // while the patient talks, only a clearly louder voice counts (barge-in), so the speaker's echo doesn't
-    const loud = micOn && rms > (st.playing ? VAD.bargeIn : VAD.threshold);
-    if (loud) {
-      lastVoice = now;
-      if (!rec) {
-        stopPatientAudio();
-        chunks = [];
-        rec = new MediaRecorder(st.mic);
-        rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-        rec.start();
-        speechStart = now;
-        setStatus("listening…", true);
-      }
-    } else if (rec && now - lastVoice > VAD.silenceMs) {
-      const r = rec, spoken = lastVoice - speechStart;
-      rec = null;
-      r.onstop = () => {
-        if (spoken < VAD.minSpeechMs) return setStatus("your turn", true);
-        st.t0 = performance.now();
-        setStatus("thinking…", true);
-        const blob = new Blob(chunks, { type: r.mimeType });
-        st.queue = st.queue.then(() => sendCascade({ blob })).catch((e) => banner(e.message, "error"));
-      };
-      r.stop();
-    }
-    st.cascadeRaf = requestAnimationFrame(loop);
-  };
-  loop();
-}
-
-const toB64 = (blob) => new Promise((res) => {
-  const fr = new FileReader();
-  fr.onload = () => res(String(fr.result).split(",")[1]);
-  fr.readAsDataURL(blob);
-});
-
-async function sendCascade({ blob, text }) {
-  const body = { session_id: st.session.session_id };
-  let studentEl = null;
-  if (blob) { body.audio_b64 = await toB64(blob); body.mime = blob.type || "audio/webm"; studentEl = addMsg("student", "…", true); }
-  else { body.text = text; studentEl = addMsg("student", text); st.t0 = performance.now(); }
-  const wait = addMsg("patient", "…", true);
-  const r = await api("/api/cascade/turn", body);
-  if (r.skipped) { studentEl.remove(); wait.remove(); setStatus("your turn", true); return; }
-  setMsg(studentEl, r.student);
-  setMsg(wait, r.reply);
-  playPatient(r.audio_url);
-  const t = r.timing;
-  $("#latStats").title = `speech-to-text ${t.stt_s ?? "–"} s · reply ${t.reply_s} s · then streamed speech`;
-  // the Director's audit lands a moment later: chart, trust, the avatar's emotion, correction notes
-  const a = await api("/api/cascade/settle", { session_id: st.session.session_id });
-  renderLedger(a.ledger);
-  logDirector(a.audit, a.delta, a.note, r);
-  setTextCost(a.text_cost);
-}
-
 // ------------------------------------------------------------------ text mode
 function sendText(text) {
   // questions typed while the patient is still answering are queued, never dropped
@@ -592,27 +476,22 @@ async function start() {
   $("#startBtn").disabled = true;
   setStatus("connecting…");
   try {
-    const wanted = $("#stratSel").value;
     const s = await api("/api/session", {
-      case_id: (st.lastCaseId = pickCase()), mode: st.mode, strategy: wanted,
+      random: $("#caseSel").value === RANDOM,
+      case_id: (st.lastCaseId = pickCase()), mode: st.mode,
       language: $("#langSel").value, voice: $("#voiceSel").value || null, advanced: st.level === "advanced",
     });
     st.session = s;
     const p = s.patient;
     $("#pName").textContent = p.name;
     $("#pMeta").textContent = `${p.age} · ${p.job}`;
-    $("#stratTag").textContent = `${s.strategy} · ${s.language} · voice ${s.voice}`;
-    if (s.strategy !== wanted) banner(`Voice mode runs with the ${s.strategy} supervisor; ${wanted} works in text mode and the lab.`);
+    $("#stratTag").textContent = `${s.language} · ${st.options.voice_labels[s.voice] || s.voice}`;
     mountAvatar(s.avatar, s.patient);
     renderLedger(s.ledger);
     setTextCost(s.text_cost);
     if (st.mode === "voice") {
       await startVoice(s);
       $("#muteBtn").hidden = false;
-    } else if (st.mode === "cascade") {
-      await startCascade(s);
-      $("#muteBtn").hidden = false;
-      setStatus("Voice+ · talk when you're ready", true);
     } else {
       addMsg("patient", s.opening_line);
       st.avatar?.speak(s.opening_line);
@@ -632,8 +511,6 @@ async function start() {
 
 function stopMedia() {
   cancelAnimationFrame(st.raf);
-  cancelAnimationFrame(st.cascadeRaf);
-  stopPatientAudio();
   st.avatar?.stopSpeaking();
   st.mic?.getTracks().forEach((t) => t.stop());
   st.dc?.close(); st.pc?.close();
@@ -755,7 +632,7 @@ function renderReport(r) {
   <div class="rbox" style="margin-top:1rem"><div class="rubric-head"><h3>Communication rubric <span class="muted small">· same for every patient</span></h3></div>
     <table class="hist rubric">${r.rubric.map((x) => `<tr class="${x.passed ? "pass" : "fail"}">
       <td>${x.passed ? "✓" : "✗"} ${esc(x.id)}</td><td><b>${esc(x.criterion)}</b><br><span class="muted">${esc(x.comment)}</span></td></tr>`).join("")}</table>
-    <p class="muted">Supervisor used: ${esc(r.strategy)}</p></div>
+</div>
   <div class="rbox" style="margin-top:1rem"><h3>Auto-generated history</h3><table class="hist">${hist}</table></div>`;
 }
 
@@ -772,9 +649,7 @@ async function init() {
     fillPatients();
     $("#langSel").innerHTML = Object.entries(o.languages).map(([k, v]) =>
       `<option value="${k}">${k === "auto" ? "Auto (follow student)" : esc(v)}</option>`).join("");
-    $("#voiceSel").innerHTML += o.voices.map((v) => `<option value="${v}">${v}</option>`).join("");
-    $("#stratSel").innerHTML = Object.entries(o.strategies).map(([k, v]) =>
-      `<option value="${k}" ${k === "director" ? "selected" : ""}>${esc(k)}: ${esc(v)}</option>`).join("");
+    $("#voiceSel").innerHTML += o.voices.map((v) => `<option value="${v}">${esc(o.voice_labels[v] || v)}</option>`).join("");
     const wanted = new URLSearchParams(location.search).get("case");
     if (wanted && cases.some((c) => c.id === wanted)) $("#caseSel").value = wanted;
     if (cases.length) showPatient($("#caseSel").value);
@@ -816,7 +691,6 @@ async function init() {
     if (!text || !st.session) return;
     $("#typeInput").value = "";
     if (st.mode === "voice" && st.dc?.readyState === "open") sendTypedInVoice(text);
-    else if (st.mode === "cascade") st.queue = st.queue.then(() => sendCascade({ text })).catch((e) => banner(e.message, "error"));
     else if (st.mode === "text") sendText(text);
   });
   document.addEventListener("keydown", (e) => {

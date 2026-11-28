@@ -38,5 +38,5 @@ LANGUAGES = {
     "en": "English", "de": "German", "tr": "Turkish", "fr": "French",
     "es": "Spanish", "ar": "Arabic", "auto": "auto",
 }
-# Text-to-speech for the cascade voice mode (emotion-steerable).
+# Text-to-speech, only for the voice previews in the Patient Constructor.
 TTS_MODEL = os.getenv("TTS_MODEL", "gpt-4o-mini-tts")

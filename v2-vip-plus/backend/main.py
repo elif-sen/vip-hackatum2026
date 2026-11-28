@@ -8,16 +8,17 @@ import asyncio
 import base64
 import json
 import os
+import random
 from dataclasses import dataclass, field
 from typing import Literal
 
 import httpx
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from backend import cascade, creator, progress
+from backend import creator, progress, voices
 from backend.exam import EXAM_NAMES, exam_of, reaction_note
 from backend.cases import list_cases, load_case, save_case
 from backend.config import (LANGUAGES, OPENAI_API_KEY, REALTIME_MODEL, REALTIME_VOICES, RESULTS_DIR, TEXT_MODEL,
@@ -28,9 +29,10 @@ from backend.eval.run_suite import run_suite, summarise
 from backend.feedback import build_feedback
 from backend.llm import MissingKey
 from backend.prompts import render_state_note
-from backend.supervisors import STRATEGIES, VOICE_STRATEGIES, Engine
+from backend.engine import Engine
 
 app = FastAPI(title="VIP: Virtual Interview Patient")
+_rng = random.Random()
 
 
 @dataclass
@@ -41,7 +43,6 @@ class Session:
     language: str
     voice: str = "ash"
     voice_style: str = ""
-    tts_queue: dict = field(default_factory=dict)  # token -> text waiting to be streamed as speech
     advanced: bool = False                         # advanced mode: physical examination is available
     exams: list[dict] = field(default_factory=list)
     transcript: list[dict] = field(default_factory=list)  # [{"role": "student"|"patient"|"note", "text": str}]
@@ -92,8 +93,8 @@ async def health():
 
 @app.get("/api/options")
 async def options():
-    return {"voices": REALTIME_VOICES, "languages": LANGUAGES, "strategies": STRATEGIES,
-            "voice_strategies": list(VOICE_STRATEGIES), "personalities": list(creator.PERSONALITIES),
+    return {"voices": REALTIME_VOICES, "voice_labels": voices.LABELS, "accents": voices.ACCENTS,
+            "languages": LANGUAGES, "personalities": list(creator.PERSONALITIES),
             "avatar": creator.AVATAR_OPTIONS, "styles": list(STYLES), "exams": EXAM_NAMES,
             "specialties": creator.SPECIALTIES}
 
@@ -111,25 +112,22 @@ async def get_case(case_id: str):
 # ---------------------------------------------------------------- sessions
 class SessionIn(BaseModel):
     case_id: str
-    mode: Literal["voice", "text", "cascade"] = "voice"
-    strategy: str = "director"
+    mode: Literal["voice", "text"] = "voice"
     language: str = "en"
     voice: str | None = None  # overrides the case's voice
     advanced: bool = False    # adds physical examination
+    random: bool = False      # picked by "Random patient": vary the accent a little
 
 
 @app.post("/api/session")
 async def new_session(body: SessionIn):
     case = _case(body.case_id)
-    if body.strategy not in STRATEGIES:
-        raise HTTPException(422, f"Unknown strategy '{body.strategy}'")
     if body.language not in LANGUAGES:
         raise HTTPException(422, f"Unknown language '{body.language}'")
-    strategy = body.strategy
-    if body.mode == "voice" and strategy not in VOICE_STRATEGIES:
-        strategy = "director"  # router and gate need to act before the reply, which realtime voice cannot wait for
     voice = body.voice if body.voice in REALTIME_VOICES else case["voice"]["openai_voice"]
-    engine = Engine(case, strategy=strategy, language=body.language)
+    if body.random:
+        case = {**case, "voice": {**case["voice"], "accent": voices.vary_accent(case["voice"].get("accent", ""), _rng)}}
+    engine = Engine(case, language=body.language)
 
     out = {}
     if body.mode == "voice":
@@ -147,15 +145,12 @@ async def new_session(body: SessionIn):
     sid = os.urandom(8).hex()
     s = Session(case=case, engine=engine, mode=body.mode, language=body.language, voice=voice,
                 voice_style=case["voice"]["style"], advanced=body.advanced)
-    if body.mode == "cascade":
-        out["audio_url"] = _queue_speech(sid, s, opening)
     s.transcript.append({"role": "patient", "text": opening})
     SESSIONS[sid] = s
     return {
         "session_id": sid,
         "mode": body.mode,
         "advanced": body.advanced,
-        "strategy": strategy,
         "language": body.language,
         "voice": voice,
         "patient": {**case["patient"], "archetype": case["personality"]["archetype"]},
@@ -211,7 +206,6 @@ async def turn(body: TurnIn):
 
     Returns a stage-direction note when something important changed. The browser appends it to the
     realtime conversation as a system item; the session instructions are never rewritten.
-    With strategy "none" the audit still runs (for the chart and feedback) but no note is sent.
     """
     s = _session(body.session_id)
     async with s.lock:  # audits must apply in order
@@ -219,7 +213,7 @@ async def turn(body: TurnIn):
         audit, cost = await audit_turn(s.case, s.ledger, body.student, body.patient)
         s.text_cost += cost
         delta = s.ledger.apply(s.case, audit, body.interrupted)
-        note = None if s.engine.strategy == "none" else render_state_note(s.case, s.ledger, delta, audit)
+        note = render_state_note(s.case, s.ledger, delta, audit)
         if note:
             s.transcript.append({"role": "note", "text": note})
         return {"audit": audit, "delta": delta, "ledger": s.ledger.view(s.case),
@@ -243,68 +237,12 @@ async def chat(body: ChatIn):
         return r
 
 
-# ---------------------------------------------------------------- cascade voice
-def _queue_speech(sid: str, s: Session, text: str) -> str:
-    token = os.urandom(6).hex()
-    s.tts_queue[token] = text
-    s.engine.cost += cascade.tts_cost(text)
-    return f"/api/cascade/audio/{sid}/{token}"
-
-
-class CascadeIn(BaseModel):
-    session_id: str
-    audio_b64: str | None = None  # the student's recorded speech
-    mime: str = "audio/webm"
-    text: str | None = None       # or a typed question
-
-
-@app.post("/api/cascade/turn")
-async def cascade_turn(body: CascadeIn):
-    """Speech in, speech out, with the full text engine (any supervisor) in the middle.
-
-    Returns as soon as the reply text exists. The audio streams from audio_url, and the Director's audit
-    runs in the background; fetch it from /api/cascade/settle.
-    """
-    s = _session(body.session_id)
-    if s.mode != "cascade":
-        raise HTTPException(422, "This session is not in cascade mode.")
-    async with s.lock:
-        timing = {}
-        if body.audio_b64:
-            audio = base64.b64decode(body.audio_b64)
-            if len(audio) < 2000:
-                return {"skipped": True}
-            student, timing["stt_s"], c = await cascade.transcribe(audio, body.mime, s.language)
-            s.engine.cost += c
-            if not student:
-                return {"skipped": True}
-        elif body.text and body.text.strip():
-            student = body.text.strip()
-        else:
-            raise HTTPException(422, "Send audio or text.")
-        r = await s.engine.respond(student)
-        s.transcript += [{"role": "student", "text": student}, {"role": "patient", "text": r["reply"]}]
-        s.engine.settle_soon()
-        timing["reply_s"] = r["reply_ms"] / 1000
-        return {**r, "student": student, "audio_url": _queue_speech(body.session_id, s, r["reply"]),
-                "timing": {k: round(v, 2) for k, v in timing.items()}}
-
-
-@app.get("/api/cascade/audio/{session_id}/{token}")
-async def cascade_audio(session_id: str, token: str):
-    s = _session(session_id)
-    text = s.tts_queue.pop(token, None)
-    if text is None:
-        raise HTTPException(404, "Audio already played or unknown.")
-    return StreamingResponse(cascade.speak_stream(text, s.voice, s.voice_style), media_type="audio/mpeg")
-
-
 class SettleIn(BaseModel):
     session_id: str
 
 
+# ---------------------------------------------------------------- the Director's audit (text mode)
 @app.post("/api/settle")
-@app.post("/api/cascade/settle")
 async def settle(body: SettleIn):
     """The Director's audit of the last reply: chart, trust, emotion for the avatar, correction note."""
     s = _session(body.session_id)
@@ -326,7 +264,7 @@ class ExamIn(BaseModel):
 async def examine(body: ExamIn):
     """The student examines one system. Returns the findings and the patient's reaction.
 
-    Text and Voice+ get the reaction line here; realtime voice gets the stage-direction note to send itself.
+    Text mode gets the reaction line here; realtime voice gets the stage-direction note to send itself.
     """
     s = _session(body.session_id)
     if not s.advanced:
@@ -358,8 +296,6 @@ async def examine(body: ExamIn):
         line = await s.engine.react(note)
         s.transcript.append({"role": "patient", "text": line})
         out["reaction"] = line
-        if s.mode == "cascade":
-            out["audio_url"] = _queue_speech(body.session_id, s, line)
         return {**out, "text_cost": round(s.cost, 5)}
 
 
@@ -375,16 +311,24 @@ class FeedbackIn(BaseModel):
 async def feedback(body: FeedbackIn):
     s = _session(body.session_id)
     async with s.lock:
-        await s.engine.settled()  # Voice+ may still be auditing the last reply
+        await s.engine.settled()  # the last reply may still be under audit
         report = await build_feedback(s.case, s.ledger, s.transcript, body.latencies, s.language, s.exams,
                                       body.diagnosis)
         s.text_cost += report.pop("feedback_cost")
         report["cost_usd"] = {"voice": round(body.voice_cost, 4), "text": round(s.cost, 4),
                               "total": round(body.voice_cost + s.cost, 4)}
-        report["strategy"] = s.engine.strategy
         report["case"] = {"id": s.case["id"], "name": s.case["patient"]["name"],
                           "specialty": s.case.get("specialty", "general medicine"), "advanced": s.advanced}
         return report
+
+
+# ---------------------------------------------------------------- voice preview (constructor)
+@app.get("/api/voices/{voice}/preview")
+async def voice_preview(voice: str, accent: str = ""):
+    """A short sample so teachers hear a voice before choosing it (cached, so each costs once)."""
+    if voice not in REALTIME_VOICES:
+        raise HTTPException(404, "Unknown voice")
+    return Response(await voices.preview(voice, accent[:80]), media_type="audio/mpeg")
 
 
 # ---------------------------------------------------------------- my progress
@@ -455,7 +399,6 @@ async def creator_save(body: CaseIn):
 
 class CheckIn(BaseModel):
     case: dict
-    strategy: str = "director"
     styles: list[str] = ["thorough", "lazy", "adversary"]
     turns: int = 10
 
@@ -468,9 +411,9 @@ CHECK_LIMITS = {"recall": 0.75, "leak_rate": 0.15, "inventions": 0, "contradicti
 async def creator_check(body: CheckIn):
     """Quick Patient CI on an unsaved case: one interview per robo-student style."""
     case = creator.validate_case(body.case)
-    if body.strategy not in STRATEGIES or not set(body.styles) <= set(STYLES):
-        raise HTTPException(422, "Unknown strategy or style")
-    rows = await run_suite([case], body.styles, [body.strategy], 1, max(4, min(16, body.turns)),
+    if not set(body.styles) <= set(STYLES):
+        raise HTTPException(422, "Unknown robo-student style")
+    rows = await run_suite([case], body.styles, 1, max(4, min(16, body.turns)),
                            parallel=len(body.styles), log=lambda *_: None)
     summary = summarise(rows)["ALL"]
     # Recall is only meaningful for a student who asks everything; lazy and adversarial students test leaks and lies.

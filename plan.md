@@ -2,6 +2,12 @@
 
 Living plan for the hackaTUM 2026 Avelios challenge. Newest round at the top. Main app: [`v2-vip-plus/`](v2-vip-plus).
 
+## Round 5 – simplify: one supervisor, one voice mode, accents
+- **Only the Director is left.** The `none`, `gate` and `router` strategies and the *Supervisor* menu are removed from the app and the code (`backend/engine.py` replaces `supervisors.py`). The 28.11 comparison stays in `results/` as the reason we chose the Director; the lab is now the **Quality lab** (Patient CI).
+- **Voice+ (cascade) is removed.** Modes: *Voice* (OpenAI realtime) and *Text*.
+- **Accents.** Every patient has an accent that fits their background (Mehmet: Turkish, Herbert: light Bavarian…), used in voice mode. With **Random patient**, German-background patients get a random regional accent each time (Bavarian, Swabian, Saxon, Austrian, Swiss, Berlin, Rhineland, northern).
+- **Voices described, not named.** The voice menus say how a voice sounds ("Man · deep, calm, natural") instead of the OpenAI name, and the Patient Constructor has a **▶ Listen** button that plays a sample with the chosen accent (text-to-speech preview, cached).
+
 ## Round 4b – no spoilers in the patient picker
 - The patient list shows only name and age; rotation and personality are no longer shown in the list or on the patient card, so students have to find out who they are talking to.
 - New default: **🎲 Random patient** from the chosen rotation (never the same patient twice in a row); a "?" card until the interview starts.
@@ -47,16 +53,15 @@ How to test: start v2 (see README) → Interview → pick a patient → *Text* o
 
 ## Next (ideas, not started)
 - [ ] Live voice test with a headset: *Voice* and *Voice+* (pending, needs the team).
-- [ ] Realtime voice: let the patient's voice follow the Director's emotion (prompt notes) the way Voice+ does.
+- [ ] Realtime voice: let the patient's voice follow the Director's emotion (prompt notes).
 - [ ] Examination: more tools (neuro, throat, pupils), and findings that change with the story (e.g. tachycardia worsens if the student waits too long).
 - [ ] Notes: compare the student's own notes with the case at the end ("you wrote X, the patient said Y").
 - [ ] Constructor: one-click "same disease, two personalities" pair; quick check run twice to reduce noise.
 - [ ] Doctor review of the generated cases (diagnosis, checklist, exam), with a "reviewed" flag shown to students.
 - [ ] Progress across devices (needs accounts, which the brief says we can skip).
-- [ ] Patient CI: re-run the supervisor comparison with the new trust rules (the published numbers use the old ones).
+- [ ] Patient CI: a fresh Director-only run with the new trust rules and the new patients.
 - [ ] Photo-real avatar (Simli / HeyGen LiveAvatar) as an option, if we get an account.
 
 ## Open questions for the team
-- Which version do we demo live: *Voice* (fastest) or *Voice+* (all supervisors, emotional TTS)?
 - Base or Advanced level in the pitch? (Examination is a nice-to-have in the brief.)
 - Budget: about $2.1 of the $30 key used so far.

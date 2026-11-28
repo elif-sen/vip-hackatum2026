@@ -12,7 +12,8 @@
   },
   "voice": {
     "openai_voice": "cedar",
-    "style": "A warm, slightly fast Munich accent with a friendly and chatty tone, occasionally drifting off into tangents but generally understandable."
+    "style": "Warm, slightly fast, friendly and chatty, drifts off into tangents but easy to follow",
+    "accent": "a Turkish accent"
   },
   "personality": {
     "archetype": "rambler",

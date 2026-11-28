@@ -33,7 +33,8 @@
   },
   "voice": {
     "openai_voice": "coral",
-    "style": "soft-spoken, hesitant with long pauses, shy German female accent"
+    "style": "Soft-spoken, hesitant, long pauses, flat and tired",
+    "accent": "a German accent"
   },
   "personality": {
     "archetype": "shy",

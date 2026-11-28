@@ -271,3 +271,7 @@ details.transcript-box pre { white-space: pre-wrap; font-family: var(--mono); fo
 
 .mystery { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 50%; background: var(--sunken);
   font-size: 5rem; font-weight: 800; color: var(--soft); border: 2px dashed var(--line); aspect-ratio: 1; }
+
+.voice-pick { display: flex; gap: .3rem; }
+.voice-pick select { flex: 1; min-width: 0; }
+.voice-pick button { padding: .3rem .6rem; white-space: nowrap; }

@@ -14,6 +14,7 @@ import re
 
 from backend.config import REALTIME_VOICES, TEXT_MODEL
 from backend.exam import EXAM_SCHEMA, exam_of
+from backend.voices import ACCENTS
 from backend.llm import client, cost_of, sampling
 
 MALE_VOICES = {"ash", "ballad", "echo", "verse", "cedar"}
@@ -69,8 +70,9 @@ CASE_SCHEMA = {
                     "required": ["name", "age", "sex", "job", "lives_with"],
                     "properties": {"name": _S, "age": {"type": "integer"}, "sex": {"type": "string", "enum": ["male", "female"]},
                                    "job": _S, "lives_with": _S}},
-        "voice": {"type": "object", "additionalProperties": False, "required": ["openai_voice", "style"],
-                  "properties": {"openai_voice": {"type": "string", "enum": REALTIME_VOICES}, "style": _S}},
+        "voice": {"type": "object", "additionalProperties": False, "required": ["openai_voice", "style", "accent"],
+                  "properties": {"openai_voice": {"type": "string", "enum": REALTIME_VOICES}, "style": _S,
+                                 "accent": {"type": "string", "enum": ACCENTS}}},
         "personality": {"type": "object", "additionalProperties": False,
                         "required": ["archetype", "traits", "speech", "under_pressure"],
                         "properties": {"archetype": _S, "traits": _SL, "speech": _S, "under_pressure": _S}},
@@ -113,7 +115,9 @@ Rules for the case file:
 - The medicine must be realistic and internally consistent. No contradictions between facts.
 - patient.name: a realistic full name (first and last name) that fits the setting (default: Munich, Germany).
 - voice.openai_voice must fit the patient's sex: male {", ".join(sorted(MALE_VOICES))}; female {", ".join(sorted(FEMALE_VOICES))};
-  alloy is neutral. voice.style describes tone, pace, accent and emotion.
+  alloy is neutral. voice.style describes tone, pace and emotion. voice.accent: how this person
+  sounds when speaking English, fitting their background (a Munich clinic: many patients have a
+  German, Bavarian, Turkish, Polish, Italian... accent; pick "no particular accent" only if it fits).
 - Never split one fact into two (e.g. "meds_surface" + "meds"): a tier-3 fact already holds both
   the vague surface answer and the truth.
 - avatar describes how the patient looks (consistent with age and sex).
@@ -261,6 +265,8 @@ def validate_case(case: dict) -> dict:
         else:
             f.pop("min_trust", None)
     case["red_flags"] = sorted({r[:-8] if r.endswith("_surface") else r for r in case.get("red_flags", [])} & seen)
+    if case["voice"].get("accent") not in ACCENTS:
+        case["voice"]["accent"] = ACCENTS[0]
     voice, sex = case["voice"].get("openai_voice"), case["patient"].get("sex")
     if voice not in REALTIME_VOICES or (sex == "female" and voice in MALE_VOICES) or (sex == "male" and voice in FEMALE_VOICES):
         case["voice"]["openai_voice"] = "ash" if sex == "male" else "coral"

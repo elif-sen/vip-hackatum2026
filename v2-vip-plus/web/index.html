@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VIP · Virtual Interview Patient</title>
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body class="app">
 <header class="bar">
   <div class="brand"><span class="logo">VIP</span><span>Virtual Interview Patient</span></div>
-  <nav class="nav"><a href="/" aria-current="page">Interview</a><a href="/progress.html">My progress</a><a href="/creator.html">Patient Constructor</a><a href="/lab.html">Supervisor lab</a></nav>
+  <nav class="nav"><a href="/" aria-current="page">Interview</a><a href="/progress.html">My progress</a><a href="/creator.html">Patient Constructor</a><a href="/lab.html">Quality lab</a></nav>
   <label class="toggle team" title="For the team and judges: the full case chart (also what is still hidden) and the Director's turn-by-turn log. Gives the case away, so keep it off when practising."><input type="checkbox" id="xray"> Team view</label>
 </header>
 
@@ -17,12 +17,10 @@
   <label class="field" title="Practise like on a clinical rotation: only patients from this specialty">Rotation <select id="rotSel"><option value="">All rotations</option></select></label>
   <label class="field">Patient <select id="caseSel"></select></label>
   <label class="field">Language <select id="langSel"></select></label>
-  <label class="field">Voice <select id="voiceSel"><option value="">case default</option></select></label>
-  <label class="field" title="How the patient is kept honest. Realtime voice supports none and director.">Supervisor <select id="stratSel"></select></label>
+  <label class="field">Voice <select id="voiceSel"><option value="">patient's own voice</option></select></label>
   <div class="field">Mode
     <div class="seg" role="radiogroup" aria-label="Mode">
       <button type="button" data-mode="voice" aria-pressed="true" title="OpenAI realtime: lowest latency">Voice</button>
-      <button type="button" data-mode="cascade" aria-pressed="false" title="Speech-to-text → text engine (any supervisor) → emotional TTS">Voice+</button>
       <button type="button" data-mode="text" aria-pressed="false">Text</button>
     </div>
   </div>
@@ -77,7 +75,7 @@
         </div>
       </div>
       <form id="typeForm" class="typeform">
-        <input id="typeInput" autocomplete="off" placeholder="Type a question (works in voice modes too)" disabled>
+        <input id="typeInput" autocomplete="off" placeholder="Type a question (works in voice mode too)" disabled>
         <button type="submit" id="sendBtn" class="primary" disabled>Send</button>
       </form>
     </div>
@@ -129,8 +127,8 @@
 </section>
 
 <audio id="remoteAudio" autoplay></audio>
-<script src="avatar.js?v=10"></script>
-<script src="exam.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="avatar.js?v=11"></script>
+<script src="exam.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

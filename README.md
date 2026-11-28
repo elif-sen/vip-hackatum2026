@@ -7,7 +7,7 @@ This repo keeps the different versions side by side so we can compare them and p
 | Folder | What it is | Voice | Status |
 |---|---|---|---|
 | [`v1-original-realtime/`](v1-original-realtime) | The first MVP (written by Mykhailo): OpenAI realtime voice patient, a Director that audits every turn, facts that unlock in stages, trust, feedback, Patient CI | OpenAI realtime | Works, unchanged copy |
-| [`v2-vip-plus/`](v2-vip-plus) | v1 plus everything we added: Patient Constructor for teachers, avatar with emotions, four supervision strategies, supervisor lab, Voice+ cascade mode with emotional TTS, 6 languages, OSCE rubric, bug fixes | OpenAI realtime **or** Voice+ (STT → engine → TTS) | **Main version.** Text mode, constructor, lab and Voice+ (typed) tested; live voice with a mic not yet |
+| [`v2-vip-plus/`](v2-vip-plus) | v1 plus everything we added: Patient Constructor, avatar with emotions, examination (advanced level), rotations, diagnosis check, case checklists, My progress, accents, 6 languages, Quality lab | OpenAI realtime | **Main version.** Text mode, constructor and lab tested; live voice with a mic not yet |
 | [`v3-elevenlabs-agents/`](v3-elevenlabs-agents) | No-code alternative: two ElevenLabs agents (same case, two personalities) with 17 evaluation criteria and 14 data-collection fields, configs exported as JSON | ElevenLabs (expressive, multilingual) | Agents live in the ElevenLabs account; text-tested |
 | [`results/`](results) | Patient CI runs comparing the supervision strategies | – | See below |
 
@@ -15,14 +15,14 @@ What changed in each round and what's next: [`plan.md`](plan.md).
 
 ## Which version for what
 
-- **Live demo at the table:** v2, *Voice* mode (lowest latency) with the `director` supervisor, X-ray on so judges see facts unlock.
-- **Showing that the patient is safe, not just one lucky run:** v2 supervisor lab + the results below.
+- **Live demo at the table:** v2, *Voice* mode, *Team view* on so judges see facts unlock.
+- **Showing that the patient is safe, not just one lucky run:** v2 Quality lab + the results below.
 - **Teacher story:** v2 Patient Constructor: write a brief → generate → remix the personality → quick check → interview.
 - **If OpenAI realtime fails or the room is loud:** v2 *Text* mode, or v3 (ElevenLabs) as a backup.
 
-## The alternatives we built and compared (in v2)
+## How we chose the supervision (history)
 
-Supervision, i.e. how the patient is kept honest:
+On 28.11 we built and compared four ways to keep the patient honest. **Only the Director is kept in v2**; the others were removed on 28.11 evening to keep the app simple:
 
 | Strategy | How it works | Trade-off |
 |---|---|---|
@@ -31,7 +31,7 @@ Supervision, i.e. how the patient is kept honest:
 | `gate` | Director + a gate: a reply with a leak, invention, contradiction or jargon is rewritten before the student hears it | Safest; slower when it rewrites |
 | `router` | A router reads the question first; only the facts it asks about enter the prompt, so the patient cannot leak what it does not know | No leaks by design; one extra call before every reply |
 
-Voice pipelines: **Voice** (OpenAI realtime, ~1 s, `none`/`director` only) and **Voice+** (speech-to-text → any supervisor → streamed emotional TTS, ~3 s).
+We also tried a "Voice+" pipeline (speech-to-text → text engine → emotional text-to-speech, ~3 s); it was removed in favour of the faster realtime voice.
 
 ### Results (Patient CI, 28.11.2026)
 
@@ -55,8 +55,8 @@ cp .env.example .env          # paste the OpenAI key (never commit .env)
 .venv/bin/uvicorn backend.main:app --port 8000
 ```
 
-Open http://localhost:8000 in Chrome: Interview, Patient Constructor (`/creator.html`), Supervisor lab (`/lab.html`).
-Compare supervisors: `.venv/bin/python -m backend.eval.run_suite --strategies none director gate router --seeds 1 --turns 12`.
+Open http://localhost:8000 in Chrome: Interview, My progress, Patient Constructor (`/creator.html`), Quality lab (`/lab.html`).
+Patient CI: `.venv/bin/python -m backend.eval.run_suite --seeds 1 --turns 12`.
 
 ## Budget
 

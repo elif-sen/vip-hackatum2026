@@ -4,30 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VIP · Supervisor lab</title>
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <header class="bar">
   <div class="brand"><span class="logo">VIP</span><span>Virtual Interview Patient</span></div>
-  <nav class="nav"><a href="/">Interview</a><a href="/progress.html">My progress</a><a href="/creator.html">Patient Constructor</a><a href="/lab.html" aria-current="page">Supervisor lab</a></nav>
+  <nav class="nav"><a href="/">Interview</a><a href="/progress.html">My progress</a><a href="/creator.html">Patient Constructor</a><a href="/lab.html" aria-current="page">Quality lab</a></nav>
   <div class="controls"><label>Run <select id="runSel"></select></label></div>
 </header>
 <div id="banner" class="banner" hidden></div>
 <main class="page">
   <section class="card">
-    <h2>Which supervision keeps the patient most real?</h2>
-    <p class="muted">Robo-students (thorough, lazy, jargon, adversarial) interview every patient under each strategy. Same cases, same students, only the supervision changes.</p>
-    <table class="hist" style="margin-top:.6rem">
-      <tr><td><b>none</b></td><td>Prompt only: every fact in one long prompt, no checks (like a plain voice agent).</td></tr>
-      <tr><td><b>director</b></td><td>A second model audits each reply after it is said, tracks trust and sends correction notes. Private facts stay out of the prompt until trust is high.</td></tr>
-      <tr><td><b>gate</b></td><td>Director + a gate: a reply with a leak, invention or jargon is rewritten before the student hears it.</td></tr>
-      <tr><td><b>router</b></td><td>A router reads the question first and only the facts it asks about enter the prompt, so the patient cannot leak what it does not know.</td></tr>
-    </table>
-    <p class="muted" style="margin-top:.6rem">Produce a run with <code>python -m backend.eval.run_suite --strategies none director gate router --seeds 1</code></p>
+    <h2>Is the patient reliable? (Patient CI)</h2>
+    <p class="muted">Robo-students (thorough, lazy, jargon-heavy, adversarial) interview every patient and we measure: does it answer what is asked (recall), does it tell things nobody asked (leaks), does it invent or contradict, does it use jargon, how fast is it.</p>
+    <p class="muted">The patient runs with the <b>Director</b>: a second model audits every reply, tracks trust and sends correction notes. On 28.11 we compared it with three alternatives (prompt only, a rewrite gate, a fact router); pick the <code>supervisor-comparison</code> run above to see that comparison. The Director was the fastest with good honesty, so it is the only one kept.</p>
+    <p class="muted" style="margin-top:.6rem">New run: <code>python -m backend.eval.run_suite --seeds 1 --turns 12</code></p>
   </section>
   <div id="charts" class="rgrid"></div>
   <section class="card"><h3>Every interview</h3><div style="overflow-x:auto"><table class="facts-table" id="rowsTable"></table></div></section>
 </main>
-<script src="lab.js?v=10"></script>
+<script src="lab.js?v=11"></script>
 </body>
 </html>

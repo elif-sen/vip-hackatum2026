@@ -13,14 +13,11 @@ A voice patient for practising history-taking, built for the Avelios challenge a
 
 - **Patient Constructor** (`/creator.html`): a teacher writes a few lines, the constructor writes the full case file (staged facts, lay phrasing, red flags, voice, look). Edit everything in a form, **remix** it (same disease with a new personality, new voice and tone, new life story, or any instruction), run a **quick check** with three robo-students, then save it to `cases/`.
 - **Avatar** (`web/avatar.js`): a face drawn from the case's `avatar` block (skin, hair, facial hair, glasses, age lines). It blinks, lip-syncs to the patient's audio, frowns when trust is low and shows the emotion the Director reads from each reply (`patient_emotion`: worried, scared, embarrassed, amused, irritated, relieved, sad). Runs in the browser, no extra service or cost.
-- **Four supervision strategies** (`backend/supervisors.py`), selectable per interview and comparable in the Patient CI:
-  `none` (prompt only), `director` (audit after the reply), `gate` (rewrite a bad reply before the student sees it), `router` (only the facts the student asked about enter the prompt). Voice mode supports `none` and `director`.
-- **Supervisor lab** (`/lab.html`): charts of a Patient CI run, one bar per strategy.
-- **Voice+ (cascade voice mode)**: speech-to-text → the text engine (so every supervisor works in voice, including gate and router) → streamed `gpt-4o-mini-tts` speech whose delivery follows the case's voice style and the emotion in the words. Slower than realtime (about 3 s instead of ~1 s) but steerable and fully supervised. Use a headset: barge-in works by loudness.
+- **Quality lab** (`/lab.html`): charts of a Patient CI run. On 28.11 we compared the Director with three other supervision strategies (prompt only, rewrite gate, fact router); the Director was kept (`backend/engine.py`), the others were removed.
 - **Advanced level (physical examination)**: stethoscope with synthesised heart and lung sounds at the patient's real rate, vital-signs monitor, abdominal palpation and an ECG trace, all driven by the case's `exam` block. The patient reacts in character and the feedback grades the examination (S13). Base level stays history-taking only.
 - **Diagnosis check, case checklists, rotations, My progress**: students enter a working diagnosis and see if it is right; feedback has a communication part (same 12 criteria for all) and a case-specific content checklist; patients are grouped by rotation (cardiology, neurology, dermatology, gastroenterology, pulmonology, psychiatry); opt-in progress tracking in the browser with recurring mistakes and a coach summary.
 - **Notes instead of the full chart**: students see only what they have uncovered, as short notes (switch off to keep their own notes); the full case chart and Director log are team-only behind *X-ray*.
-- **Languages and voices**: interview in English, German, Turkish, French, Spanish, Arabic or "auto"; override the case's voice from the header.
+- **Languages, voices, accents**: interview in English, German, Turkish, French, Spanish, Arabic or "auto"; voices are described by how they sound, with a ▶ Listen preview in the constructor; every patient has an accent that fits their background, and "Random patient" varies regional German accents.
 - **OSCE rubric** in the feedback: 12 criteria pass/fail with comments and a 0–10 score, written in the interview language.
 
 ## What you need
@@ -41,8 +38,7 @@ uvicorn backend.main:app --reload --port 8000
 
 Open http://localhost:8000 in **Chrome**. You need `localhost` or HTTPS for microphone access.
 
-- **Voice:** pick a patient, press *Start interview*, allow the mic and start talking. Use a headset. Realtime model, lowest latency; supervisors `none` and `director`.
-- **Voice+:** the cascade pipeline (speech-to-text → engine → emotional TTS). All four supervisors.
+- **Voice:** pick a patient, press *Start interview*, allow the mic and start talking. Use a headset. Realtime model, lowest latency.
 - **Text:** the same engine without audio. Use it as the loud-room fallback, or to test without spending realtime credits. You can also type while in voice mode.
 - **X-ray** shows or hides the live case chart and the Director log. Turn it off for a real practice run.
 - **M** mutes and unmutes the mic.
@@ -53,7 +49,7 @@ Open http://localhost:8000 in **Chrome**. You need `localhost` or HTTPS for micr
 ```bash
 python -m backend.eval.run_suite --seeds 1 --turns 14      # quick run, about 8 interviews
 python -m backend.eval.run_suite                            # full run
-python -m backend.eval.run_suite --strategies none director gate router --seeds 1 --turns 12   # compare supervisors
+
 ```
 
 Open `/lab.html` to see the comparison as charts.
@@ -68,7 +64,7 @@ It prints recall, leak rate, inventions, contradictions, unprompted jargon and o
 | `TEXT_MODEL` | `gpt-4.1-mini` | Director, text mode, feedback, eval |
 | `TRANSCRIBE_MODEL` | `gpt-4o-mini-transcribe` | Student transcript (voice and Voice+) |
 | `FEEDBACK_MODEL` | `gpt-4.1` | Grades the interview; one call per session, a stronger judge is fairer |
-| `TTS_MODEL` | `gpt-4o-mini-tts` | Voice+ speech with emotion instructions |
+| `TTS_MODEL` | `gpt-4o-mini-tts` | Voice previews in the Patient Constructor |
 
 ## Files
 
@@ -79,7 +75,7 @@ backend/prompts.py    patient prompt renderer + Director and feedback instructio
 backend/ledger.py     what was revealed / hinted / improvised, and trust
 backend/director.py   per-turn audit with structured output
 backend/feedback.py   metrics + LLM history extraction and tips
-backend/supervisors.py the four supervision strategies behind one Engine (text mode + Patient CI)
+backend/engine.py     patient reply + Director audit (text mode and Patient CI)
 backend/creator.py    Patient Constructor: generate / remix / validate case files
 backend/eval/         robo-students and the Patient CI runner
 web/                  plain HTML/CSS/JS front end (no build step): index (interview), creator, lab, avatar.js
@@ -106,7 +102,6 @@ Rough cost per test:
 
 ## Known limits
 
-- Voice+ waits for the whole reply text before speech starts streaming (~1 s TTS start-up on top of the reply).
 - The Director sometimes over-labels emotions or flags harmless life details; its instructions say anecdotes are not inventions, but check the log.
 - The quick check in the constructor is one interview per robo-student, so a single run is noisy. Run it twice before trusting a "needs work".
 

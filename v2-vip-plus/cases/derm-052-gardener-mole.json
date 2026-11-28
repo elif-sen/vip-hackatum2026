@@ -32,7 +32,8 @@
   },
   "voice": {
     "openai_voice": "ash",
-    "style": "calm, slightly dry tone, moderate pace, German accent"
+    "style": "calm, slightly dry tone, moderate pace",
+    "accent": "a German accent"
   },
   "personality": {
     "archetype": "downplayer",

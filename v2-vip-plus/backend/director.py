@@ -5,7 +5,7 @@ import json
 from backend.config import DIRECTOR_MODEL
 from backend.ledger import Ledger
 from backend.llm import client, cost_of, sampling
-from backend.prompts import DIRECTOR_INSTRUCTIONS, ROUTER_INSTRUCTIONS
+from backend.prompts import DIRECTOR_INSTRUCTIONS
 
 _STR_LIST = {"type": "array", "items": {"type": "string"}}
 EMOTIONS = ["neutral", "worried", "scared", "embarrassed", "amused", "irritated", "relieved", "sad"]
@@ -30,13 +30,6 @@ AUDIT_SCHEMA = {
         "out_of_character": {"type": "boolean"},
         "patient_emotion": {"type": "string", "enum": EMOTIONS},
     },
-}
-
-ROUTE_SCHEMA = {
-    "type": "object",
-    "additionalProperties": False,
-    "required": ["asked_fact_ids"],
-    "properties": {"asked_fact_ids": _STR_LIST},
 }
 
 
@@ -66,21 +59,3 @@ async def audit_turn(case: dict, ledger: Ledger, student: str, patient: str) -> 
     )
     return json.loads(r.output_text), cost_of(DIRECTOR_MODEL, r.usage)
 
-
-async def route_turn(case: dict, ledger: Ledger, student: str, last_patient: str) -> tuple[set[str], float]:
-    """Router for just-in-time disclosure: which facts does this student turn ask about? Runs BEFORE the reply."""
-    payload = {
-        "facts": [{"id": f["id"], "section": f["section"], "label": f.get("chart", f["truth"])} for f in case["facts"]],
-        "patient_previous_line": last_patient,
-        "already_asked": sorted(ledger.asked),
-        "student_said": student,
-    }
-    r = await client().responses.create(
-        model=DIRECTOR_MODEL,
-        instructions=ROUTER_INSTRUCTIONS,
-        input=json.dumps(payload, ensure_ascii=False),
-        text={"format": {"type": "json_schema", "name": "route", "schema": ROUTE_SCHEMA, "strict": True}},
-        **sampling(DIRECTOR_MODEL, 0),
-    )
-    valid = {f["id"] for f in case["facts"]}
-    return set(json.loads(r.output_text)["asked_fact_ids"]) & valid, cost_of(DIRECTOR_MODEL, r.usage)

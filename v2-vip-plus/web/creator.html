@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VIP · Patient Constructor</title>
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <header class="bar">
   <div class="brand"><span class="logo">VIP</span><span>Virtual Interview Patient</span></div>
-  <nav class="nav"><a href="/">Interview</a><a href="/progress.html">My progress</a><a href="/creator.html" aria-current="page">Patient Constructor</a><a href="/lab.html">Supervisor lab</a></nav>
+  <nav class="nav"><a href="/">Interview</a><a href="/progress.html">My progress</a><a href="/creator.html" aria-current="page">Patient Constructor</a><a href="/lab.html">Quality lab</a></nav>
   <div class="controls"><span id="costLine" class="muted">$0.000 spent</span></div>
 </header>
 
@@ -81,7 +81,9 @@
       <label class="field">Under pressure they… <input id="f_press"></label>
     </div>
     <div class="row" style="margin-top:.5rem">
-      <label class="field" style="flex:0 1 140px">Voice <select id="f_voice"></select></label>
+      <label class="field" style="flex:0 1 250px">Voice <span class="voice-pick"><select id="f_voice"></select>
+        <button type="button" id="listenBtn" title="Hear this voice with the chosen accent">▶ Listen</button></span></label>
+      <label class="field" style="flex:0 1 230px">Accent (when speaking English) <select id="f_accent"></select></label>
       <label class="field">Voice style (tone, pace, emotion) <input id="f_vstyle"></label>
       <label class="field" style="flex:0 1 90px">Start trust <input id="f_trust" type="number" min="0" max="5" step="0.5"></label>
     </div>
@@ -170,7 +172,6 @@
       <h2>4 · Check and publish</h2>
       <p class="muted">Three robo-students (thorough, lazy, adversarial) interview the draft. A patient is ready when it answers what is asked, leaks little and never invents or contradicts.</p>
       <div class="row">
-        <label class="field">Supervisor <select id="chkStrat"></select></label>
         <button type="button" id="checkBtn">Run quick check</button>
       </div>
       <div id="checkOut" style="margin-top:.8rem"></div>
@@ -183,7 +184,7 @@
   </div>
 </main>
 
-<script src="avatar.js?v=10"></script>
-<script src="creator.js?v=10"></script>
+<script src="avatar.js?v=11"></script>
+<script src="creator.js?v=11"></script>
 </body>
 </html>
