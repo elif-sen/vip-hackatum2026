@@ -91,12 +91,12 @@ EMOTIONS = ["neutral", "worried", "scared", "embarrassed", "amused", "irritated"
 _STR_LIST = {"type": "array", "items": {"type": "string"}}
 AUDIT_SCHEMA = {
     "type": "object", "additionalProperties": False,
-    "required": ["student_act", "spikes_step", "jargon_terms", "false_reassurance", "info_dump",
+    "required": ["student_act", "spikes_steps", "jargon_terms", "false_reassurance", "info_dump",
                  "out_of_character", "patient_emotion"],
     "properties": {
         "student_act": {"type": "string", "enum": ["open", "closed", "empathy", "summary", "jargon", "dismissive",
                                                    "explaining", "other"]},
-        "spikes_step": {"type": "string", "enum": SPIKES_STEPS},
+        "spikes_steps": {"type": "array", "items": {"type": "string", "enum": SPIKES_STEPS}},
         "jargon_terms": _STR_LIST,
         "false_reassurance": {"type": "boolean"},
         "info_dump": {"type": "boolean"},
@@ -113,10 +113,12 @@ to tell the PATIENT (played by an AI) a serious diagnosis. You get the scenario 
   feelings, or deliberately gives room after the news), summary, jargon (medical terms a layperson would
   not know), dismissive (brushes feelings aside, rushes), explaining (gives information), other.
   If the student used jargon, choose jargon.
-- spikes_step: which SPIKES step this turn mainly belongs to: setting (introduction, privacy, who should be
+- spikes_steps: every SPIKES step this turn contains, in order (one turn can hold several, e.g. a warning shot
+  and the news in the same sentence: ["warning_shot", "news"]); ["other"] if none: setting (introduction, privacy, who should be
   there, sitting down), perception (asks what the patient knows or thinks), invitation (asks how much the
   patient wants to know), warning_shot ("I'm afraid the results are not what we hoped"), news (states the
-  diagnosis), emotions (responds to the patient's emotion), strategy (next steps, treatment, plan),
+  diagnosis), emotions (responds to the patient's emotion, gives room, or asks about their feelings or
+  worries after the news), strategy (next steps, treatment, plan),
   summary (sums up, checks understanding, offers questions or follow-up), other.
 - jargon_terms: medical terms the student used without explaining them. The name of the diagnosis itself
   is not jargon when the student says what it is in plain words (e.g. "Hodgkin lymphoma, a cancer of the lymph nodes").
@@ -160,15 +162,16 @@ def apply(case: dict, ledger: Ledger, audit: dict, interrupted: bool = False) ->
     before = ledger.trust
     ledger.trust = max(0.0, min(5.0, ledger.trust + delta))
     ledger.trust_history.append(ledger.trust)
-    ledger.acts.append(f"{act}/{audit['spikes_step']}")
+    steps = [x for x in audit["spikes_steps"] if x != "other"] or ["other"]
+    ledger.acts.append(f"{act}/{'+'.join(steps)}")
     ledger.student_jargon += audit["jargon_terms"]
     ledger.out_of_character += int(audit["out_of_character"])
     return {"trust_before": before, "trust_delta": round(ledger.trust - before, 2), "revealed": [], "surface": [],
-            "leaks": [], "spikes_step": audit["spikes_step"]}
+            "leaks": [], "spikes_steps": steps}
 
 
 def news_given(ledger: Ledger) -> bool:
-    return any(a.endswith("/news") for a in ledger.acts)
+    return any("news" in a.split("/", 1)[1].split("+") for a in ledger.acts if "/" in a)
 
 
 def state_note(case: dict, ledger: Ledger, delta: dict, audit: dict) -> str | None:
@@ -269,7 +272,7 @@ async def build_feedback(case: dict, ledger: Ledger, transcript: list[dict], lan
                               "comment": done.get(i, {}).get("comment", "not assessed")}
                              for i, x in enumerate(bn["must_cover"])]
     out["overall_score"] = max(0, min(10, out["overall_score"]))
-    steps = [a.split("/")[1] for a in ledger.acts if "/" in a]
+    steps = [x for a in ledger.acts if "/" in a for x in a.split("/", 1)[1].split("+")]
     out["steps"] = steps
     out["communication"] = {"final_trust": ledger.trust, "trust_history": ledger.trust_history,
                             "jargon_terms": sorted(set(ledger.student_jargon)), "interruptions": ledger.interruptions,

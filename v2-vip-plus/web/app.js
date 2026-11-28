@@ -175,8 +175,8 @@ function setLevel(level) {
 
 function logDirector(audit, delta, note, extra = {}) {
   setEmotion(audit.patient_emotion);
-  if (audit.spikes_step) markStep(audit.spikes_step);
-  const parts = [`act: ${audit.student_act}`, ...(audit.spikes_step ? [`step: ${audit.spikes_step}`] : []),
+  (audit.spikes_steps || []).forEach(markStep);
+  const parts = [`act: ${audit.student_act}`, ...(audit.spikes_steps ? [`step: ${audit.spikes_steps.join(" + ")}`] : []),
                  ...(audit.false_reassurance ? ["FALSE REASSURANCE"] : []), ...(audit.info_dump ? ["TOO MUCH AT ONCE"] : []), `trust ${delta.trust_delta >= 0 ? "+" : ""}${delta.trust_delta}`];
   if (extra.routed?.length) parts.push(`router → ${extra.routed.join(", ")}`);
   if (extra.rewritten) parts.push(`GATE rewrote draft (${extra.rewritten.problems.join("; ")})`);
