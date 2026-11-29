@@ -614,8 +614,13 @@ async function start() {
   $("#dirlog").innerHTML = "";
   $("#report").innerHTML = "";
   $("#reportWrap").hidden = true;
+<<<<<<< HEAD
   document.querySelectorAll("#spikes li").forEach((li) => li.classList.toggle("done", false));
   st.pending = []; st.turns = []; st.latencies = []; st.lastFacts = {}; st.t0 = null; st.exams = []; st.hints = [];
+=======
+  $("#presentInput").value = ""; $("#presentReport").innerHTML = ""; $("#presentBtn").textContent = "Check my presentation";
+  st.pending = []; st.turns = []; st.latencies = []; st.lastFacts = {}; st.t0 = null; st.exams = [];
+>>>>>>> origin/feature/case-presentation
   st.reply = null; st.audioStart = null; st.patientSpeaking = false;
   $("#myNotes").value = "";
   window.Exam?.stop();
@@ -857,6 +862,7 @@ function renderReport(r) {
     model and still need review by a physician. Full list: <code>docs/assessment-references.md</code>.</p></details>`;
 }
 
+<<<<<<< HEAD
 function renderBadNewsReport(r) {
   const m = r.communication;
   const band = r.overall_score >= 7 ? ["Good", "pass"] : r.overall_score >= 5 ? ["Borderline pass", "partly"] : ["Not there yet", "fail"];
@@ -900,6 +906,55 @@ function renderBadNewsReport(r) {
     NKLM communication objectives and is trained with simulated patients. Scenarios and results were written with an AI model and still need
     review by a physician.</p></details>
   <p class="muted small xray-only">Session cost ≈ $${r.cost_usd.total.toFixed(3)}</p>`;
+=======
+// ------------------------------------------------------------------ case presentation
+async function checkPresentation() {
+  const btn = $("#presentBtn"), text = $("#presentInput").value.trim();
+  if (!st.session || !text) { banner("Write or dictate your presentation first."); return; }
+  btn.disabled = true; btn.textContent = "Listening as your senior…";
+  try {
+    const r = await api("/api/presentation", { session_id: st.session.session_id, text });
+    const ok = r.items.filter((x) => x.done).length;
+    $("#presentReport").innerHTML = `
+      <div class="present-grid">
+        <div><p class="score"><b>${r.score}</b><span>/ 10</span></p>
+          <p class="muted small">${ok}/${r.items.length} points · ${r.words} words (~${Math.round(r.words / 2.4)} s spoken)</p>
+          <p><b>Next time:</b> ${esc(r.tip)}</p>
+          ${r.inaccurate.length ? `<p class="small"><b class="warn">Not what the patient said:</b></p><ul class="small">${r.inaccurate.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+        </div>
+        <ul class="crit">${r.items.map((x) => `<li class="${x.done ? "pass" : "fail"}"><span class="mark">${x.done ? "✓" : "✗"}</span>
+          <div><b>${esc(x.item)}</b><span class="muted small">${esc(x.comment)}</span></div></li>`).join("")}</ul>
+      </div>
+      <details class="fold" open><summary>A presentation of your interview</summary><p class="model-pres">${esc(r.model_presentation)}</p></details>`;
+    setTextCost((st.cost.text || 0) + r.cost_usd);
+  } catch (e) { banner(e.message, "error"); }
+  finally { btn.disabled = false; btn.textContent = "Check again"; }
+}
+
+async function toggleDictation() {
+  const btn = $("#dictateBtn");
+  if (st.rec) { st.rec.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const rec = new MediaRecorder(stream), chunks = [];
+    st.rec = rec;
+    rec.ondataavailable = (e) => chunks.push(e.data);
+    rec.onstop = async () => {
+      stream.getTracks().forEach((t) => t.stop());
+      st.rec = null;
+      btn.textContent = "Transcribing…"; btn.disabled = true;
+      try {
+        const blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
+        const b64 = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1]); fr.readAsDataURL(blob); });
+        const r = await api("/api/presentation/transcribe", { session_id: st.session.session_id, audio_b64: b64, mime: blob.type });
+        $("#presentInput").value = ($("#presentInput").value.trim() + " " + r.text).trim();
+      } catch (e) { banner(e.message, "error"); }
+      finally { btn.disabled = false; btn.textContent = "🎙 Dictate"; btn.classList.remove("recording"); }
+    };
+    rec.start();
+    btn.textContent = "■ Stop"; btn.classList.add("recording");
+  } catch (e) { micHelp(e); }
+>>>>>>> origin/feature/case-presentation
 }
 
 // ------------------------------------------------------------------ init
@@ -954,9 +1009,14 @@ async function init() {
   $("#hangBtn").addEventListener("click", hangUp);
   $("#muteBtn").addEventListener("click", toggleMute);
   $("#feedbackBtn").addEventListener("click", generateFeedback);
+<<<<<<< HEAD
   $("#hintBtn").addEventListener("click", showHint);
   try { $("#timerSel").value = localStorage.getItem("vip-timer") || "0"; } catch (_) {}
   $("#timerSel").addEventListener("change", (e) => { try { localStorage.setItem("vip-timer", e.target.value); } catch (_) {} });
+=======
+  $("#presentBtn").addEventListener("click", checkPresentation);
+  $("#dictateBtn").addEventListener("click", toggleDictation);
+>>>>>>> origin/feature/case-presentation
   $("#dxOn").addEventListener("change", (e) => {
     $("#dxField").hidden = !e.target.checked;
     if (!$("#feedbackBtn").textContent.startsWith("Regenerate"))

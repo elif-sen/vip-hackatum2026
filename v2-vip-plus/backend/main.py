@@ -18,7 +18,7 @@ from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from backend import bad_news, creator, guard, progress, voices
+from backend import bad_news, creator, guard, presentation, progress, voices
 from backend.exam import EXAM_NAMES, TESTS, exam_of, investigations_of, reaction_note, test_summary
 from backend.cases import list_cases, load_case, save_case
 from backend.config import (ROOT, LANGUAGES, OPENAI_API_KEY, REALTIME_MODEL, REALTIME_VOICES, RESULTS_DIR, TEXT_MODEL,
@@ -399,6 +399,44 @@ async def feedback(body: FeedbackIn):
         report["case"] = {"id": s.case["id"], "name": s.case["patient"]["name"],
                           "specialty": s.case.get("specialty", "general medicine"), "advanced": s.advanced}
         return report
+
+
+# ---------------------------------------------------------------- case presentation
+class PresentIn(BaseModel):
+    session_id: str
+    text: str
+
+
+@app.post("/api/presentation")
+async def present(body: PresentIn):
+    """The student presents the patient (as on a ward round); graded against what the patient actually said."""
+    s = _session(body.session_id)
+    if len(body.text.split()) < 8:
+        raise HTTPException(422, "Say a few sentences about the patient first.")
+    guard.check_budget()
+    out, cost = await presentation.grade(s.transcript, body.text[:6000], s.language,
+                                         {"name": s.case["patient"]["name"], "age": s.case["patient"]["age"]})
+    s.text_cost += cost
+    return {**out, "cost_usd": round(cost, 4)}
+
+
+class AudioIn(BaseModel):
+    session_id: str
+    audio_b64: str
+    mime: str = "audio/webm"
+
+
+@app.post("/api/presentation/transcribe")
+async def present_transcribe(body: AudioIn):
+    """Dictation for the presentation: the browser records, the server transcribes (the key stays here)."""
+    s = _session(body.session_id)
+    audio = base64.b64decode(body.audio_b64)
+    if len(audio) > 4_000_000:
+        raise HTTPException(413, "That recording is too long. Keep it to about two minutes.")
+    guard.check_budget()
+    text = await presentation.transcribe(audio, body.mime, s.language)
+    guard.add_cost(len(audio) / 16000 / 60 * 0.003)  # rough: ~16 kB per second of opus, $0.003 per minute
+    return {"text": text}
 
 
 # ---------------------------------------------------------------- voice preview (constructor)
