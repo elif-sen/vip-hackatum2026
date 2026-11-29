@@ -411,8 +411,8 @@ class PresentIn(BaseModel):
 async def present(body: PresentIn):
     """The student presents the patient (as on a ward round); graded against what the patient actually said."""
     s = _session(body.session_id)
-    if len(body.text.split()) < 8:
-        raise HTTPException(422, "Say a few sentences about the patient first.")
+    if len(body.text.split()) < 4:
+        raise HTTPException(422, "Too short to grade: write at least one full sentence about the patient (name, age, complaint).")
     guard.check_budget()
     out, cost = await presentation.grade(s.transcript, body.text[:6000], s.language,
                                          {"name": s.case["patient"]["name"], "age": s.case["patient"]["age"]})

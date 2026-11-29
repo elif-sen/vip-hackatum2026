@@ -618,7 +618,7 @@ async function start() {
   document.querySelectorAll("#spikes li").forEach((li) => li.classList.toggle("done", false));
   st.pending = []; st.turns = []; st.latencies = []; st.lastFacts = {}; st.t0 = null; st.exams = []; st.hints = [];
 =======
-  $("#presentInput").value = ""; $("#presentReport").innerHTML = ""; $("#presentBtn").textContent = "Check my presentation";
+  $("#presentInput").value = ""; $("#presentReport").innerHTML = ""; $("#presentBtn").textContent = "Check presentation";
   st.pending = []; st.turns = []; st.latencies = []; st.lastFacts = {}; st.t0 = null; st.exams = [];
 >>>>>>> origin/feature/case-presentation
   st.reply = null; st.audioStart = null; st.patientSpeaking = false;
@@ -911,7 +911,7 @@ function renderBadNewsReport(r) {
 async function checkPresentation() {
   const btn = $("#presentBtn"), text = $("#presentInput").value.trim();
   if (!st.session || !text) { banner("Write or dictate your presentation first."); return; }
-  btn.disabled = true; btn.textContent = "Listening as your senior…";
+  btn.disabled = true; btn.textContent = "Checking…"; $("#presentReport").innerHTML = "";
   try {
     const r = await api("/api/presentation", { session_id: st.session.session_id, text });
     const ok = r.items.filter((x) => x.done).length;
@@ -927,8 +927,8 @@ async function checkPresentation() {
       </div>
       <details class="fold" open><summary>A presentation of your interview</summary><p class="model-pres">${esc(r.model_presentation)}</p></details>`;
     setTextCost((st.cost.text || 0) + r.cost_usd);
-  } catch (e) { banner(e.message, "error"); }
-  finally { btn.disabled = false; btn.textContent = "Check again"; }
+  } catch (e) { $("#presentReport").innerHTML = `<p class="warn">${esc(e.message)}</p>`; }
+  finally { btn.disabled = false; btn.textContent = "Check presentation"; }
 }
 
 async function toggleDictation() {

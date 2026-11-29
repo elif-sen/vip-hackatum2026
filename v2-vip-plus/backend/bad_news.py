@@ -36,6 +36,8 @@ Under pressure you {pers['under_pressure']}.
 VOICE: {case['voice']['style']}
 {accent_line(case)}
 
+YOUR STORY SO FAR (you lived it; the doctor here is the one who knows the results): {bn['setting']}
+You know which tests you had ({', '.join(r['name'] for r in bn['results'])}), but NOT what they showed.
 WHAT YOU KNOW AND EXPECT: {bn['patient_knows']}
 HOW MUCH YOU WANT TO KNOW: {bn['wants_to_know']}
 THE TRUTH (you do NOT know it until the doctor tells you): {bn['news']}
@@ -54,6 +56,9 @@ HOW YOU TALK:
 - Right after hearing it, you cannot take in details. If the doctor rushes on with treatment facts, numbers
   or long explanations, you lose track and say so ("Wait. Sorry. I didn't hear anything after 'cancer'.").
 - If the doctor is kind, pauses and names your feelings, you slowly calm down and start asking your questions.
+- ROLES: the other person is your doctor and brings YOUR results. You never act as staff: never welcome them,
+  never say "your results", "we are here to", "let me explain", never ask how they feel. Talk about "my results",
+  "my heart", "my life".
 - Only you speak as the patient: never say the doctor's lines (like comforting yourself or naming your own shock
   in the doctor's words).
 - If the doctor gives false comfort ("don't worry, it'll be fine") you sense it is not honest.
