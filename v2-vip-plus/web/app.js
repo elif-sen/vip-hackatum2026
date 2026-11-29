@@ -614,13 +614,9 @@ async function start() {
   $("#dirlog").innerHTML = "";
   $("#report").innerHTML = "";
   $("#reportWrap").hidden = true;
-<<<<<<< HEAD
   document.querySelectorAll("#spikes li").forEach((li) => li.classList.toggle("done", false));
-  st.pending = []; st.turns = []; st.latencies = []; st.lastFacts = {}; st.t0 = null; st.exams = []; st.hints = [];
-=======
   $("#presentInput").value = ""; $("#presentReport").innerHTML = ""; $("#presentBtn").textContent = "Check presentation";
-  st.pending = []; st.turns = []; st.latencies = []; st.lastFacts = {}; st.t0 = null; st.exams = [];
->>>>>>> origin/feature/case-presentation
+  st.pending = []; st.turns = []; st.latencies = []; st.lastFacts = {}; st.t0 = null; st.exams = []; st.hints = [];
   st.reply = null; st.audioStart = null; st.patientSpeaking = false;
   $("#myNotes").value = "";
   window.Exam?.stop();
@@ -862,7 +858,6 @@ function renderReport(r) {
     model and still need review by a physician. Full list: <code>docs/assessment-references.md</code>.</p></details>`;
 }
 
-<<<<<<< HEAD
 function renderBadNewsReport(r) {
   const m = r.communication;
   const band = r.overall_score >= 7 ? ["Good", "pass"] : r.overall_score >= 5 ? ["Borderline pass", "partly"] : ["Not there yet", "fail"];
@@ -906,7 +901,8 @@ function renderBadNewsReport(r) {
     NKLM communication objectives and is trained with simulated patients. Scenarios and results were written with an AI model and still need
     review by a physician.</p></details>
   <p class="muted small xray-only">Session cost ≈ $${r.cost_usd.total.toFixed(3)}</p>`;
-=======
+}
+
 // ------------------------------------------------------------------ case presentation
 async function checkPresentation() {
   const btn = $("#presentBtn"), text = $("#presentInput").value.trim();
@@ -954,7 +950,6 @@ async function toggleDictation() {
     rec.start();
     btn.textContent = "■ Stop"; btn.classList.add("recording");
   } catch (e) { micHelp(e); }
->>>>>>> origin/feature/case-presentation
 }
 
 // ------------------------------------------------------------------ init
@@ -1009,14 +1004,11 @@ async function init() {
   $("#hangBtn").addEventListener("click", hangUp);
   $("#muteBtn").addEventListener("click", toggleMute);
   $("#feedbackBtn").addEventListener("click", generateFeedback);
-<<<<<<< HEAD
   $("#hintBtn").addEventListener("click", showHint);
   try { $("#timerSel").value = localStorage.getItem("vip-timer") || "0"; } catch (_) {}
   $("#timerSel").addEventListener("change", (e) => { try { localStorage.setItem("vip-timer", e.target.value); } catch (_) {} });
-=======
   $("#presentBtn").addEventListener("click", checkPresentation);
   $("#dictateBtn").addEventListener("click", toggleDictation);
->>>>>>> origin/feature/case-presentation
   $("#dxOn").addEventListener("change", (e) => {
     $("#dxField").hidden = !e.target.checked;
     if (!$("#feedbackBtn").textContent.startsWith("Regenerate"))
